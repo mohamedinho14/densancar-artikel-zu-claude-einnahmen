@@ -20,7 +20,7 @@ def netz(B,P,N,C,U=None,X=None,sk=None):
 w=np.load(Z+'/welt.npz'); P,N,C,L,O=(w[k].copy() for k in 'PNCLO')
 # duenne dunkle Draehte in der Luft bekommen Schicht 248 (werden in der Ferne verbreitert)
 _t=P.reshape(-1,3,3); _k=np.stack([np.linalg.norm(_t[:,i]-_t[:,(i+1)%3],axis=1) for i in range(3)],1); _d=(_k.min(1)<.05)&(_t[:,:,2].min(1)>2.6)&(L.reshape(-1,3)[:,0]==250)&(C.reshape(-1,3,3).max((1,2))<.06); L[np.repeat(_d,3)]=248; print('Draehte',_d.sum())
-ce=P.reshape(-1,3,3).mean(1); ye=max(p[1] for p in json.load(open(Z+'/wege.json'))['rand']); fern=(ce[:,1]<-135)|(ce[:,1]>ye+25)|(np.abs(ce[:,0]+.692*ce[:,1])>130); key=np.where(fern,-1,(np.floor((ce[:,0]+200)/36)*1000+np.floor((ce[:,1]+200)/36))).astype(int); B=Bin('welt'); META['welt']=[]
+ce=P.reshape(-1,3,3).mean(1); RA_=[p[1] for p in json.load(open(Z+'/wege.json'))['rand']]; ye,ys=max(RA_),min(RA_); fern=(ce[:,1]<ys-30)|(ce[:,1]>ye+25)|(np.abs(ce[:,0]+.692*ce[:,1])>130); key=np.where(fern,-1,(np.floor((ce[:,0]+200)/36)*1000+np.floor((ce[:,1]+400)/36))).astype(int); B=Bin('welt'); META['welt']=[]
 col=np.c_[u8(srgb(C)),L]; nn=np.c_[n8(N),(O//2).astype('i1')]
 for k in np.unique(key): s=np.repeat(key==k,3); META['welt'].append(netz(B,P[s],nn[s],col[s]))
 print('Welt',len(P)//3,'Dreiecke',len(META['welt']),'Felder'); B.zu()

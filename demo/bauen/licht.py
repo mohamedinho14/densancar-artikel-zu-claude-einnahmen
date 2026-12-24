@@ -28,7 +28,7 @@ if NACHT: # Mond aus, dunkler Stadthimmel, Laternen und Laeden an
     if os.path.exists(mj): bx,by,ba=json.load(open(mj))['bude']; p=Vector((bx,by,2.25)); licht(p,p-Vector((0,0,1)),220,NEON,.4,2.9)
     print('Lampen',len(LAMPEN),flush=True); json.dump(LAMPEN,open(ZIEL+'/lampen.json','w'))
 # Gitter an die schraege Strasse geschert: x' = x + SCHER*y
-SCHER,GX0,GX1,GY0,GY1=json.loads(os.environ.get('GITTER','[0.692,-80,80,-108,400]')); BX0,BY0,BB,BH=GX0-2.,GY0+3.,GX1-GX0+4.,GY1-GY0-3.; json.dump(dict(scher=SCHER,x0=GX0,y0=GY0,boden=[BX0,BY0,BB,BH]),open(ZIEL+'/gitter.json','w'))
+SCHER,GX0,GX1,GY0,GY1=json.loads(os.environ.get('GITTER','[0.692,-80,80,-246,400]')); BX0,BY0,BB,BH=GX0-2.,GY0+3.,GX1-GX0+4.,GY1-GY0-3.; json.dump(dict(scher=SCHER,x0=GX0,y0=GY0,boden=[BX0,BY0,BB,BH]),open(ZIEL+'/gitter.json','w'))
 GX=np.arange(GX0,GX1+1,2.); GY=np.arange(GY0,GY1+1,2.); GZ=4*(np.exp(.2375*np.arange(12))-1)+.3
 def unsichtbar(o):
     for a in('visible_diffuse','visible_glossy','visible_transmission','visible_volume_scatter','visible_shadow'): setattr(o,a,False)

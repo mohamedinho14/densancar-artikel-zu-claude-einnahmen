@@ -365,7 +365,7 @@ def mauer(b,p,r,art=0):
             for x in range(int((L-.4)/.13)): b.tube([(.25+x*.13,0,H+.05),(.25+x*.13,0,2.4)],.008,'iron',4)
             for z in(H+.2,2.25): b.box(.18,-.015,z,L-.18,.015,z+.03,'iron')
     a=p[-1]; b.M=Matrix.Translation((*a,.13)); b.box(-.18,-.18,0,.18,.18,2.55,'plaster'); b.box(-.23,-.23,2.55,.23,.23,2.66,'concrete'); b.M=Matrix.Identity(4)
-MEER=EK and os.environ.get('MEER','1')=='1'
+MEER=EK and os.environ.get('MEER','1')=='1'; SUED=float(os.environ.get('SUED','244'))
 def main():
     global START
     t0=time.time(); bpy.ops.wm.read_factory_settings(use_empty=True); mats.build(); gmats.build(); echt.HEIL=3.*EK; echt.materialien(); (ekmat(),ek_farben(),EE.farben(),meer.materialien()) if EK else None; tuktuk.materialien(); autos.materialien(); autorund.materialien(); mikrobus.materialien(); sc=bpy.context.scene; C=City(); r=C.r; V=box(-85,-105,85,125)
@@ -374,7 +374,8 @@ def main():
         from shapely.affinity import translate
         A_=json.load(open(HG+'/achse_ekbal.json')); vx,vz=A_['neben']; E_=E; AX=LineString([(x-OX,OZ-z) for x,z in A_['mitte']+(A_.get('meer',[]) if MEER else [])]); E=[(c,min(w,6),translate(l,vx,-vz),n) for c,w,l,n in E if n!=WEG and c<8 and c!=1]
         if MEER:
-            HV=weg([(4,FAHR,AX,WEG)],WEG,box(-600,-105,600,600)); ME=meer.Meer(D,P,HV,A_['neben']); V=unary_union([V,ME.V]); V=max(getattr(V,'geoms',[V]),key=lambda g:g.area); E+=[(1,13.,g,'طريق الجيش') for g in ME.fahr]; EE.B0=AX.project(Point(HV.coords[0])); START=START+EE.B0-461; print('B0',round(EE.B0,1),'Start',round(START,1))
+            HV=weg([(4,FAHR,AX,WEG)],WEG,box(-600,-105,600,600)); ME=meer.Meer(D,P,HV,A_['neben']); from shapely.ops import substring; HV=weg([(4,FAHR,AX,WEG)],WEG,box(-600,-SUED,600,600)); V=unary_union([V,ME.V,substring(AX,0,AX.project(Point(0,0))).intersection(box(-600,-SUED,600,-90)).buffer(38,cap_style=2)]); # nach Sueden Richtung Abu Qir verlaengert
+            V=max(getattr(V,'geoms',[V]),key=lambda g:g.area); E+=[(1,13.,g,'طريق الجيش') for g in ME.fahr]; EE.B0=AX.project(Point(HV.coords[0])); START=START+EE.B0-461; print('B0',round(EE.B0,1),'Start',round(START,1))
         E+=[(4,FAHR,AX,WEG)]
     hw=lambda c,w:((w/2+(.9 if c<8 else 0) if c>4 else w/2+2.2 if w!=FAHR else FAHR/2+GEHW) if EK else w/2 if c>4 else w/2+.8); road=unary_union([l.buffer(hw(c,w)) for c,w,l,_ in E]); names=[(n,l) for c,w,l,n in E if n]
     platz=road.buffer(.05 if EK else .9,join_style=2)
@@ -557,7 +558,7 @@ def main():
             for i in SI_:
                 t_=pos_(i); q1=HA.project(Point(t_.x,t_.y)); h0=HA.interpolate(q1); h1=HA.interpolate(min(HA.length,q1+.5)); h2=HA.interpolate(max(0,q1-.5)); li=(h1.x-h2.x)*(t_.y-h0.y)-(h1.y-h2.y)*(t_.x-h0.x)>0; ab_=math.hypot(t_.x-h0.x,t_.y-h0.y)
                 if li==ost and ab_<17: paar.append((abs(q1-q0)+max(0,ab_-8)*1.2,j,i,round(q1-q0)))
-        jj,ii={q_-signs.E1 for q_ in FEST}|{signs.IDX('SPOONZ')-signs.E1},set(); wo=[] # SPOONZ: echter Name unbekannt
+        jj,ii={q_-signs.E1 for q_ in FEST}|{signs.IDX(n_)-signs.E1 for n_ in('SPOONZ','الكنيسة الإنجيلية بالسراي')},set(); wo=[] # SPOONZ: echter Name unbekannt; die Kirche ist kein Laden
         for d_,j,i,v_ in sorted(paar):
             if j in jj or i in ii or d_>24: continue
             jj.add(j); ii.add(i); C.inst[i]=(f'SIGN_{signs.E1+j:02}',*C.inst[i][1:]); wo.append((signs.EK_ECHT[j][3],v_))

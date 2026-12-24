@@ -7,6 +7,14 @@ from mathutils import Matrix,Vector
 B0=461. # Meter der Achse am Anfang der gebauten Strecke; Achse = B0 - s
 HAUS={
  370:dict(stil=0,col='#b9ae9e',laden=[('CANDY',2,'ek_weiss','SHOP_glass',1),('TAHONA',2,'ek_grau','SHOP_glass','ELSOGHAIRA')]),
+ # Abschnitt Nr. 11 - 20 Richtung Abu Qir, Laeden nach Hausnummern
+ 476:dict(stil=0,col='#b5ad9e',laden=[('LAMISA BEAUTY',2,'ek_weiss','SHOP_glass',0),('TUER',1)]),
+ 448:dict(stil=2,col='#c3bbac',laden=[('KANAWATI MOBILE',2,'ek_weiss','SHOP_glass',0),('TUER',1),('صيدلية الخليلي',2,'ek_weiss','SHOP_glass',0)]),
+ 101:dict(stil=1,col='#aca394',laden=[('كوافير نارديا',1,'ek_schwarz','SHOP_glass',0),('TUER',1)]),
+ 343:dict(stil=2,col='#cbc4b6',laden=[('بنك المحروسة',3,'ek_weiss','SHOP_glass',0)]),
+ 336:dict(stil=1,col='#b7b0a2',laden=[('CHOCO ZONE',1,'ek_braun','SHOP_cafe','LIVE SPORT GYM'),('الغرباني',1,'ek_bronze','SHOP_glass','CARETTA BEAUTY')]),
+ 83:dict(stil=0,col='#c0b8a9',laden=[('ماركت الحميدي',2,'ek_weiss','SHOP_glass',0)]),
+ 450:dict(stil=5,col='#cfc7b8',seiten={2:[('البنك الوطني المصري',3,'ek_weiss','SHOP_glass',0),('TUER',1)]}),
  238:dict(stil=1,col='#b3aa9b',laden=[('MERMAIDA',1,'ek_weiss','SHOP_glass',0),('VODACALL',2,'ek_rot','SHOP_glass','FAIRVIEW GUEST HOUSE')],seiten={3:[('TUER',1)]}),
  320:dict(stil=0,col='#aba395',laden=[('WAFA TIJARI BANK',2,'ek_weiss','SHOP_glass','MOTIVA GYM'),('MANDARIN',1,'ek_schwarz','SHOP_glass',0)],seiten={2:[('الحسيناوي للملابس',1,'ek_schwarz','SHOP_glass',0),('TUER',1)]}),
  126:dict(stil=0,col='#94806b',laden=[("MACDAOUD'S",2,'ek_rot','SHOP_burger','DENTAL CLINIC'),('DIVINA BOUTIQUE',1,'ek_schwarz','SHOP_glass','BARBARA BEAUTY CENTER')],seiten={2:[('صيدليات المنى',1,'ek_weiss','SHOP_glass',0)]}),
