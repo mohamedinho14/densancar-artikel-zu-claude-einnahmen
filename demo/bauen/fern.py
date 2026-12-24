@@ -32,13 +32,13 @@ def kaesten(P,N,U,L,weit=0):
 for f in sorted(glob.glob(Z+'/teile_*.npz')):
     d=np.load(f); auto='auto' in f
     for i,n in enumerate(d['namen']):
-        s=d['T']==i; P,U,L=d['P'][s],d['U'][s],d['L'][s]; k=len(P); n=str(n)
+        s=(d['T']==i)&(d['L']!=249); P,U,L=d['P'][s],d['U'][s],d['L'][s]; k=len(P); n=str(n)
         bau='bau' in os.path.basename(f)
-        if k<(1500 if auto else 80 if bau else 260) or n in('SHOP_roll','SHOP_burger'): continue # Rolltor bleibt, wie es ist
+        if k<(1500 if auto else 80 if bau or n.startswith('BAUM_') else 260) or n in('SHOP_roll','SHOP_burger'): continue # Rolltor bleibt, wie es ist
         if n.startswith('SHOP_'): q=P[:,:,1].max(1)>-.4; P,U,L,Nn=P[q],U[q],L[q],d['N'][s][q] # aus der Ferne sieht man nicht hinein
         else: Nn=d['N'][s]
         r=kaesten(P,Nn,U,L) if bau else grob(P,U,L,2600 if auto else max(90,int(k*(.5 if 'PALME' in n else .16))))
         aus.update({f'{n}|{b}':x for b,x in zip('PNUL',r)}); n0+=k; n1+=len(r[0])
-        r2=kaesten(P,Nn,U,L,1) if bau and n!='BM_rail' else grob(P,U,L,260) if n.startswith('BAUM_') and 'PALME' not in n else None # noch einfacher, ab 95 m
+        r2=kaesten(P,Nn,U,L,1) if bau and n!='BM_rail' else grob(P,U,L,260) if n.startswith('BAUM_') and 'PALME' not in n else grob(P,U,L,int(k*.2)) if 'PALME' in n else grob(P,U,L,720) if auto else None # noch einfacher, ab 95 m
         if r2 is not None and len(r2[0])<.8*len(r[0]): aus.update({f'{n}~2|{b}':x for b,x in zip('PNUL',r2)}); print(n,k,len(r[0]),len(r2[0]),end='; ')
 print('Fern',len(aus)//4,'Teile',n0,'->',n1,'Dreiecke'); np.savez(Z+'/fern.npz',**aus)
