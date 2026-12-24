@@ -102,17 +102,17 @@ void gehweg(inout vec3 a,inout vec3 q){ vec2 w=vWP.xy; float g=fbm(w*.42+3.),k=f
  vec2 c=floor(w/.4); float r=h21(c); a*=.88+.24*r; if(r>.965) a*=.45; float o=smoothstep(.58,.7,fbm(w*.95+13.)); a*=1.-.5*o; q.b=mix(q.b,.5,o*.5); vec2 c2=floor(w*3.1),v=fract(w*3.1)-.5-.6*(vec2(h21(c2),h21(c2+9.))-.5); a*=1.-.55*(1.-smoothstep(.05,.1,length(v)))*step(.72,h21(c2+2.))*clamp(1.4-f/14.,0.,1.); a=mix(a,vec3(.34,.285,.21)*(.7+.6*k),.42*smoothstep(.42,.68,k*.6+g*.5)); }
 // Hauswand in Meeresluft: Farbton je Haus, Regenstreifen, ueberstrichene Felder, abgeplatzter Putz, nasser Sockel, Risse
 void fassade(inout vec3 a,inout vec3 q,vec2 w,float off,float st){ float z=w.y,f=length(vWP-cameraPosition),h=h21(vec2(off*91.7,3.3)),h2=h21(vec2(off*57.1,8.9)),g=fbm(w*.19+off*13.),k=fbm(w*1.6+off*7.),fe=fbm(w*6.3); float y=dot(a,vec3(.3,.59,.11));
- a=mix(vec3(y),a,.78+.3*h2)*mix(vec3(.90,.95,1.),vec3(1.03,.97,.87),h)*(.72+.26*h2)*(.74+.46*g);
+ a=mix(vec3(y),a,.78+.3*h2)*mix(vec3(.93,.97,1.),vec3(1.02,.98,.93),h)*(.72+.26*h2)*(.74+.46*g);
  // ueberstrichen
  { vec2 c=vec2(4.7,3.2),i=floor(w/c+vec2(off*5.,0.)),u=w/c+vec2(off*5.,0.)-i; float r=h21(i+off*31.),r2=h21(i+7.7); if(r<.24*st){ vec2 e=abs(u-vec2(.3+.4*r2,.45))-vec2(.16+.26*r2,.2+.22*h21(i+2.)); float n=1.-smoothstep(-.004,.012,max(e.x,e.y)+(fe-.45)*.03); a*=mix(vec3(1.),r<.12?vec3(1.13,1.12,1.1):vec3(.80,.79,.77),n*.8); } }
  // Regenstreifen: laufen von Kanten senkrecht herunter
  { float t=fract((z-.4)/3.1),s1=rau(vec2(w.x*7.+off*40.,floor((z-.4)/3.1)*3.7)),s2=rau(vec2(w.x*2.1+off*11.,z*.16)); float m=smoothstep(.55,.95,s1)*pow(t,1.7)*smoothstep(.3,.65,s2); a*=1.-.5*m*st; a*=1.-.36*st*smoothstep(.48,.78,fbm(vec2(w.x*1.5+off*3.,z*.09))); }
  // Putz abgeplatzt: grauer Zement, heller Bruchrand
- { float p=fbm(w*.62+off*21.)+.35*(fe-.45)+.13*smoothstep(3.2,.3,z),e=smoothstep(.655,.668,p)*st,rd=smoothstep(.635,.655,p)*st-e; vec3 ze=vec3(.30,.285,.26)*(.65+.8*k); a=mix(a,ze,e*.88); a*=1.+.22*rd; q.b=mix(q.b,.96,e); q.xy+=vec2(rd*.10,-rd*.10); }
+ { float p=fbm(w*.62+off*21.)+.35*(fe-.45)+.13*smoothstep(3.2,.3,z),e=smoothstep(.765,.778,p)*st,rd=smoothstep(.745,.765,p)*st-e; vec3 ze=vec3(.30,.285,.26)*(.65+.8*k); a=mix(a,ze,e*.88); a*=1.+.22*rd; q.b=mix(q.b,.96,e); q.xy+=vec2(rd*.10,-rd*.10); }
  // Sockel: Naesse und Salz steigen hoch
  { float ho=.45+1.5*fbm(vec2(w.x*.55+off*9.,2.))+.3*(k-.45),n=smoothstep(ho+.05,ho-.35,z),r=smoothstep(.16,.0,abs(z-ho)); a=mix(a,a*vec3(.56,.52,.46),n*.8*st); a=mix(a,vec3(.62,.59,.53),r*.2*st); }
  // feine Risse
- if(f<45.){ vec2 e=w+vec2(fbm(w*2.2)-.5,fbm(w*2.2+8.)-.5)*.9; float l1=abs(e.x-floor(e.x/5.3+.5)*5.3+(rau(vec2(e.y*.5,floor(e.x/5.3+.5)*5.))-.5)*2.); a*=1.-.5*st*(1.-smoothstep(.003+f*.0004,.010+f*.0016,l1))*smoothstep(.45,.6,fbm(w*.4+30.))*clamp(1.4-f/32.,0.,1.); }
+ if(f<45.){ vec2 e=w+vec2(fbm(w*2.2)-.5,fbm(w*2.2+8.)-.5)*.9; float l1=abs(e.x-floor(e.x/5.3+.5)*5.3+(rau(vec2(e.y*.5,floor(e.x/5.3+.5)*5.))-.5)*2.); a*=1.-.28*st*(1.-smoothstep(.003+f*.0004,.010+f*.0016,l1))*smoothstep(.45,.6,fbm(w*.4+30.))*clamp(1.4-f/32.,0.,1.); }
  a*=.9+.2*fe;
 }
 // Haeuser in der Ferne: Achsen mit Fenstern, Balkonen, Klimageraeten und Waesche statt einer Tapete

@@ -170,7 +170,7 @@ def labeluv(me):
 def materialien():
     from mats import N,h; import tuktuk2,os,bpy,schrift; from PIL import Image,ImageDraw
     ob=lambda s:s.n('ShaderNodeTexCoord').outputs['Object']; HG=os.path.dirname(os.path.abspath(__file__))
-    tuktuk2.lack('lack_flick',None,1.1,.35,1.)
+    tuktuk2.lack('lack_flick',None,.8,.12,.35)
     s=N('kappe'); o=ob(s); c,r_,m=tuktuk2.dreck(s,s.mix(s.ramp(s.noise(o,30,6,.7),.6,.66),h('#a7a9a8'),h('#4d4b47')),o,.38,1.); s.pbr(c,r_,None,.35)
     s=N('lampengrund'); s.pbr(h('#c4c6c4'),.33,None,.45)
     s=N('teppich'); o=ob(s); s.pbr(s.mix(s.noise(o,60,4),h('#5e1216'),h('#8c2226')),.95,s.bump(s.noise(o,300,3),.8,.006))

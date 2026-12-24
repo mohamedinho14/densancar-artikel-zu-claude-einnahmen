@@ -228,7 +228,7 @@ def labeluv(me):
             for i,q in zip(p.loop_indices,((0,0),(1,0),(1,1),(0,1))): l[i].uv=q
 def materialien():
     from mats import N,h; import tuktuk2,os,bpy,schrift; from PIL import Image,ImageDraw
-    tuktuk2.lack('lack_auto',None,1.1,0,1.); tuktuk2.lack('lack_gelb','#c78300',1.1,0,1.); tuktuk2.lack('lack_schwarz','#0c0c0d',.9,0,1.)
+    tuktuk2.lack('lack_auto',None,.8,0,.35); tuktuk2.lack('lack_gelb','#c78300',1.1,0,1.); tuktuk2.lack('lack_schwarz','#0c0c0d',.9,0,1.)
     ob=lambda s:s.n('ShaderNodeTexCoord').outputs['Object']
     for n,c0,ro,me,k in(('felge_hell','#a9a48f',.42,.1,1.),('sitz_auto','#2a2624',.75,0,.3),('himmel','#b9b0a0',.9,0,.2)): s=N(n); o=ob(s); c,r_,m=tuktuk2.dreck(s,h(c0),o,ro,k); s.pbr(c,r_,s.bump(s.noise(o,200,2),.2,.002),me)
     s=N('spiegel'); s.pbr(h('#d5dadd'),.03,None,1.); s=N('reflektor'); s.pbr(h('#d9dcdd'),.16,None,1.)
