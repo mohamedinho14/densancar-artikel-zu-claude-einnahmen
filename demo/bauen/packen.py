@@ -25,6 +25,9 @@ col=np.c_[u8(srgb(C)),L]; nn=np.c_[n8(N),(O//2).astype('i1')]
 for k in np.unique(key): s=np.repeat(key==k,3); META['welt'].append(netz(B,P[s],nn[s],col[s]))
 print('Welt',len(P)//3,'Dreiecke',len(META['welt']),'Felder'); B.zu()
 # --- Bauteile, Fahrzeuge
+def grob(t,i,g=.024):
+    """einfaches Netz fuer die Ferne: Ecken in 2,4-cm-Zellen zusammenfassen (Naht im Bild bleibt erhalten)"""
+    P,N,U=t[0],t[1],t[2]; h=P[:,1].max(); z=np.where(P[:,1:2]>h-.24,.015,g); k=np.c_[np.floor(P/z),np.round(U[:,:2]/65535*24),N[:,3]].astype('i4'); _,v,inv=np.unique(k,axis=0,return_index=True,return_inverse=True); q=v[inv.ravel()][np.asarray(i).reshape(-1,3)]; ok=(q[:,0]!=q[:,1])&(q[:,1]!=q[:,2])&(q[:,0]!=q[:,2]); q=q[ok]; _,a=np.unique(np.sort(q,1),axis=0,return_index=True); q=q[np.sort(a)]; print('  fern',len(np.asarray(i))//3,'->',len(q)); return q.reshape(-1).astype(np.asarray(i).dtype)
 def ndi_med(r): return np.median(np.stack([np.roll(r,k) for k in range(-3,4)]),0)*1.02
 def rad(P,N,R):
     """Raeder erkennen: Reifen- und Felgendreiecke nach Radmittelpunkt gruppieren; alles innerhalb des Reifens dreht mit"""
@@ -134,8 +137,8 @@ for f in sorted(glob.glob(Z+'/fig_*.npz')):
                 P=np.r_[P,pp[tr].astype('f')]; M_=np.r_[M_,M_[iq[tr]]]; la=np.r_[la,la[iq[tr]]]; print('  Bund',int(ok_.sum()))
     kopf=np.zeros(len(P),'u1')
     if 'HL' in d:
-        wu=np.r_[0,np.cumsum(d['HL'])[:-1]].astype(int); lg=np.linalg.norm(d['HP'][np.minimum(wu+d['HL'].astype(int)-1,len(d['HP'])-1)]-d['HP'][wu],axis=1); D=cKDTree(d['HP'][wu]); mass=1. if P[:,hoch].max()<5 else 10.; k_=np.array([len(x) for x in D.query_ball_point(P,.011*mass)]); kopf=(np.clip(k_/7.,0,1)*255).astype('u1'); kopf[M_!=2]=0; print('  Kopfhaut',(kopf>128).mean().round(3),'Strang',lg.mean())
-    t=[P.astype('f'),np.c_[n8(d['N'].reshape(-1,3)),d['M'].reshape(-1).astype('i1')],np.round(np.clip(d['U'].reshape(-1,2),0,1)*65535).astype('u2'),d['J'].reshape(-1,4).astype('u1'),u8(d['W'].reshape(-1,4)),np.c_[kopf,kopf,kopf,kopf]]; t,i=verschweissen(t); e=dict(zip('pnujwc',(B.add(x) for x in t)),i=B.add(i)); K=d['K']; e['k']=B.add(K.reshape(len(K),-1,12).astype('f2' if 0 else 'f')); e['bilder']=len(K); e['knochen']=K.shape[1]
+        wu=np.r_[0,np.cumsum(d['HL'])[:-1]].astype(int); lg=np.linalg.norm(d['HP'][np.minimum(wu+d['HL'].astype(int)-1,len(d['HP'])-1)]-d['HP'][wu],axis=1) if len(wu) else np.zeros(1); wu=wu[d['HA']] if 'HA' in d else wu; D=cKDTree(d['HP'][wu]) if len(wu) else cKDTree([[99.,99.,99.]]); mass=1. if P[:,hoch].max()<5 else 10.; k_=np.array([len(x) for x in D.query_ball_point(P,.011*mass)]); kopf=(np.clip(k_/7.,0,1)*255).astype('u1'); kopf[M_!=2]=0; print('  Kopfhaut',(kopf>128).mean().round(3),'Strang',lg.mean())
+    t=[P.astype('f'),np.c_[n8(d['N'].reshape(-1,3)),d['M'].reshape(-1).astype('i1')],np.round(np.clip(d['U'].reshape(-1,2),0,1)*65535).astype('u2'),d['J'].reshape(-1,4).astype('u1'),u8(d['W'].reshape(-1,4)),np.c_[kopf,kopf,kopf,kopf]]; t,i=verschweissen(t); e=dict(zip('pnujwc',(B.add(x) for x in t)),i=B.add(i)); e['i2']=B.add(grob(t,i)); K=d['K']; e['k']=B.add(K.reshape(len(K),-1,12).astype('f2' if 0 else 'f')); e['bilder']=len(K); e['knochen']=K.shape[1]
     if 'HL' in d: e.update(hp=B.add(d['HP'].astype('f')),hr=B.add(d['HR'].astype('f')),hl=B.add(d['HL'].astype('u1')),hj=B.add(d['HJ'].astype('u1')),hw=B.add(u8(d['HW'])))
     META['figuren'][n]=e; B.zu()
 META['clips']=json.load(open(Z+'/clips.json')); j=json.load(open(Z+'/welt.json')); META['groesse']=j['groesse']; META['schichten']=j['schichten']; META.update(json.load(open(Z+'/sonne.json')))

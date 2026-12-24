@@ -5,8 +5,8 @@ for f in sorted(glob.glob(Z+'/teile_*.npz')):
     d=np.load(f); auto='auto' in f
     for i,n in enumerate(d['namen']):
         s=d['T']==i; P,U,L=d['P'][s],d['U'][s],d['L'][s]; k=len(P); lb=L==249
-        if k<(1500 if auto else 260): continue
-        ziel=2600 if auto else max(90,int(k*(.5 if 'PALME' in str(n) else .16))); q=P.reshape(-1,3); v,iv=np.unique(np.round(q,4),axis=0,return_inverse=True); iv=iv.ravel(); me=bpy.data.meshes.new('f'); t=iv.reshape(-1,3); gut=(t[:,0]!=t[:,1])&(t[:,1]!=t[:,2])&(t[:,0]!=t[:,2])&~lb; t=t[gut]; u=U[gut].reshape(-1,2); l=L[gut]
+        if k<(1500 if auto else 260) or str(n).startswith('SHOP_'): continue # Laeden: Boden, Waende und Lamellen werden beim Vereinfachen zu Pyramiden
+        ziel=2600 if auto else max(90,int(k*(.5 if 'PALME' in str(n) or n=='AC' else .16))); q=P.reshape(-1,3); v,iv=np.unique(np.round(q,4),axis=0,return_inverse=True); iv=iv.ravel(); me=bpy.data.meshes.new('f'); t=iv.reshape(-1,3); gut=(t[:,0]!=t[:,1])&(t[:,1]!=t[:,2])&(t[:,0]!=t[:,2])&~lb; t=t[gut]; u=U[gut].reshape(-1,2); l=L[gut]
         me.vertices.add(len(v)); me.vertices.foreach_set('co',v.astype('f').ravel()); me.loops.add(len(t)*3); me.loops.foreach_set('vertex_index',t.ravel().astype('i')); me.polygons.add(len(t)); me.polygons.foreach_set('loop_start',np.arange(0,len(t)*3,3,'i')); me.update(calc_edges=True)
         a=me.uv_layers.new(name='U'); a.data.foreach_set('uv',u.astype('f').ravel()); ar=np.unique(l)
         for m in ar: me.materials.append(bpy.data.materials.new(str(m)))

@@ -76,6 +76,10 @@ def pose(V,sets,P):
             s=b.split('.'); e=NEXT.get(s[0]); d=(hd[e+'.'+s[1]] if e else tl[b])-hd[b]; g=rot(g@d,np.array(P[b],float))@g
         tw=P.get('dreh',0) if s_(b) in('lowerarm02','wrist') else 0
         if tw: d=g@(tl[b]-hd[b]); g=axis(d,tw*(1 if b.endswith('.L') else -1)*.5)@g
+        if P.get('griff') and b.startswith('finger'): # Finger locker kruemmen und zusammenlegen
+            sd=b[-1]; k=int(b[6]); j=int(b[8]); hd_=lambda n:hd[f'{n}.{sd}']; lang=hd_('finger3-1')-hd_('wrist'); quer=hd_('finger5-1')-hd_('finger2-1'); w_=P['griff']*{1:.35,2:.85,3:1.,4:1.1,5:1.2}[k]*{1:.8,2:1.15,3:.75}[j]; nrm=np.cross(quer,lang); nrm/=np.linalg.norm(nrm); innen=1. if np.dot(tl[f'finger3-3.{sd}']-hd_('finger3-1'),nrm)*1.>np.dot(lang,nrm) else -1.
+            if j==1 and k>1: d=g@(tl[b]-hd[b]); z=G[SK['bones'][b]['parent']]@(tl[f'finger3-1.{sd}']-hd_('finger3-1')); d/=np.linalg.norm(d); z/=np.linalg.norm(z); m_=d*.35+z*.65; g=rot(d,m_)@g
+            g=axis(G[SK['bones'][b]['parent']]@quer if j==1 else g@quer,w_*innen*P.get('griffsinn',1.))@g
         G[b]=g; T[b]=h
     for b in BN: go(b)
     A=np.array([G[b] for b in BN]); H=np.array([hd[b] for b in BN]); Q=np.array([T[b] for b in BN]); O=Q-np.einsum('bij,bj->bi',A,H); out=[]
@@ -201,7 +205,7 @@ def bildmat(n,dif,nor=None,tint=(1,1,1,1),ro=.8,alpha=False,sub=0.):
     elif not dif: g=s.n('ShaderNodeTexCoord').outputs['Object']; nm=s.bump(s.math('ADD',s.noise(s.map(g,(1,1,.25)),7,4),s.math('MULTIPLY',s.noise(g,300,1),.03)),.3,.03)
     if n.startswith('kl_') and not alpha: # Stoff: Gewebe, Zugfalten, verwaschen, leichte Flecken
         g=s.n('ShaderNodeTexCoord').outputs['Object']; X=s.n('ShaderNodeSeparateXYZ',{0:uv}).outputs; ge=s.math('MULTIPLY',s.math('SINE',s.math('MULTIPLY',X[0],5200.)),s.math('SINE',s.math('MULTIPLY',X[1],5200.))); f1=s.math('ABSOLUTE',s.math('SUBTRACT',s.noise(s.map(g,(1.2,1.2,.75)),7.,4,.5),.5)); f2=s.noise(s.map(g,(1,1,.5)),16,4,.55)
-        hh=s.math('ADD',s.math('ADD',s.math('MULTIPLY',s.math('MINIMUM',f1,.09),6.),s.math('MULTIPLY',f2,.5)),s.math('MULTIPLY',ge,.012)); q={'Height':hh,'Strength':.75,'Distance':.012}
+        hh=s.math('ADD',s.math('ADD',s.math('MULTIPLY',s.math('MINIMUM',f1,.09),6.),s.math('MULTIPLY',f2,.5)),s.math('MULTIPLY',ge,.012)); q={'Height':hh,'Strength':.42,'Distance':.012}
         if nm is not None: q['Normal']=nm
         nm=s.n('ShaderNodeBump',q).outputs[0]; from mats import h; c=s.mix(s.math('MULTIPLY',s.ramp(s.noise(g,3.5,6,.65),.4,.75),.28),c,s.mix(.6,c,h('#a89c8c'))); c=s.mix(s.math('MULTIPLY',s.math('SUBTRACT',.09,s.math('MINIMUM',f1,.09)),4.),c,s.mix(1,c,(.55,.55,.55,1),'MULTIPLY')); ro=.88
     p=s.pbr(c,ro,nm)

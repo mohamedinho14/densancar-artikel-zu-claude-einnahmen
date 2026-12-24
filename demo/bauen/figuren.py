@@ -21,6 +21,26 @@ def knochen(V,P):
     """Matrizen (3x4) je Knochen, gleiche Rechnung wie leute.pose"""
     e=np.zeros((4,3)); e[1:]=np.eye(3); W=np.eye(len(L.BN)); aus=[]
     q=L.pose(V,[(np.tile(p,(len(L.BN),1)),W) for p in e],P); o=q[0]; return np.stack([q[1]-o,q[2]-o,q[3]-o,o],2)
+def starr(w):
+    """Gesichtsknochen bewegen sich nur mit dem Kopf, Zehen nur mit dem Fuss: zusammenfassen, sonst reissen beim Kuerzen auf vier Knochen die Lippen"""
+    w=w.copy(); hk={b:L.BN.index(b) for b in('head','foot.L','foot.R')}
+    for i,b in enumerate(L.BN):
+        p=b
+        while p and p not in hk: p=L.SK['bones'][p]['parent']
+        if p and p!=b: w[:,hk[p]]+=w[:,i]; w[:,i]=0
+    return w
+def unter_stoff(me,q,vers):
+    """Haut unter der Kleidung etwas nach innen, damit sie nicht durchsticht"""
+    from mathutils.bvhtree import BVHTree
+    ha={i for i,x in enumerate(me.materials) if x.name.startswith('hautf')}; st=[p.vertices[:] for p in me.polygons if p.material_index not in ha and not me.materials[p.material_index].name.startswith(('auge','kl_eyel'))]; hv={v for p in me.polygons if p.material_index in ha for v in p.vertices}
+    BV=BVHTree.FromPolygons([v.co[:] for v in me.vertices],st); n=0; neu={}
+    for i in hv:
+        v=me.vertices[i]
+        if v.co.z>me_kinn: continue
+        a=BV.ray_cast(v.co-v.normal*.001,v.normal,.03)[3]; b=BV.ray_cast(v.co+v.normal*.001,-v.normal,.014)[3]
+        if a is not None or b is not None: neu[i]=v.co-v.normal*(.010+(b or 0)); n+=1
+    for i,c in neu.items(): me.vertices[i].co=c
+    me.update(); print('  Haut unter Stoff',n)
 def nah(ref,w,q):
     from scipy.spatial import cKDTree
     d,i=cKDTree(ref).query(q,k=4); g=1/np.maximum(d,1e-4); g/=g.sum(1,keepdims=True); return (w[i]*g[:,:,None]).sum(1)
@@ -33,8 +53,65 @@ def figur(name):
     ref=np.concatenate([v for v,w in ganz['sets'] if len(v)>1]); W=np.concatenate([w for v,w in ganz['sets'] if len(v)>1]); r=V[L.SK['joints']['upperleg01.L____head']].mean(0)*.1
     # Netz zurueck in Figurkoordinaten (x links, y oben, z vorne, Dezimeter); Verschiebung aus dem Augpunkt
     E=(V[L.SK['joints']['eye.L____head']].mean(0)+V[L.SK['joints']['eye.R____head']].mean(0))/2; dz=min(v[1] for v in V[[q for i in L.region(['body']) for q in L.BF[i][0]]]); auge=L.AUGE.get(name); vers=np.array(auge)-np.array([E[2],E[0],E[1]])*.1 if auge else np.array([0,0,-P[:,2].min()+0]); 
-    q=(P-vers)[:,[1,2,0]]*10; w=nah(ref,W,q); return me,V,q,w,vers,E
-def atlas(me,name,NN):
+    q=(P-vers)[:,[1,2,0]]*10; w=nah(ref,W,q)
+    return me,V,q,w,vers,E
+def ohne_futter(me,V,vers,E):
+    """Kopftuch und Galabeya sind doppelwandig. Die Innenseite sieht niemand, sie blitzt nur durch: weg damit (ausser am Saum)"""
+    import bmesh; from mathutils.bvhtree import BVHTree; from mathutils.kdtree import KDTree
+    st=[i for i,x in enumerate(me.materials) if x.name.startswith(('robe_','tuch_'))]
+    if not st: return
+    ids=sorted({q for i in L.region(['body']) for q in L.BF[i][0]}); B=V[ids]; tr=lambda c:((c[1]-vers[1])*10,(c[2]-vers[2])*10,(c[0]-vers[0])*10); kd=KDTree(len(B)); [kd.insert(p,i) for i,p in enumerate(B)]; kd.balance(); weg=[]
+    bm=bmesh.new(); bm.from_mesh(me); bm.faces.ensure_lookup_table()
+    for m in st:
+        F=[f for f in bm.faces if f.material_index==m]; mi=[f.calc_center_median() for f in F]; wert={};rand=KDTree(len(F))
+        for k,(f,c) in enumerate(zip(F,mi)):
+            p=Vector(tr(c)); n=Vector((f.normal[1],f.normal[2],f.normal[0])); q=sum((Vector(x[0]) for x in kd.find_n(p,6)),Vector())/6; d=p-q; w=d.normalized().dot(n) if d.length>1e-6 else 1; wert[f.index]=w
+            if abs(w)<.3 or (E is not None and m!=st[0] and p.z>E[2]-.3 and abs(p.x)<.95 and abs(p.y-E[1]+.1)<1.25): rand.insert(c,k)
+        nb={f.index:[g.index for e in f.edges for g in e.link_faces if g is not f and g.index in wert] for f in F}
+        for _ in range(8): wert={i:.4*w+.6*(sum(wert[j] for j in nb[i])/len(nb[i]) if nb[i] else w) for i,w in wert.items()} # Falten: Nachbarn entscheiden mit
+        inn=[k for k,f in enumerate(F) if wert[f.index]<-.3]
+        rand.balance(); weg+=[F[k] for k in inn if (rand.find(mi[k])[2] or 9)>.012]
+    print('  Futter weg',len(weg),'von',len(bm.faces)); bmesh.ops.delete(bm,geom=weg,context='FACES'); bm.to_mesh(me); bm.free()
+def stoff_kuerzen(me,ziel):
+    """nur die Kleidung vereinfachen, Haut und Gesicht bleiben fein"""
+    haut_=[i for i,x in enumerate(me.materials) if x.name.startswith(('hautf','auge'))]; ns=nh=0; o=bpy.data.objects.new('d',me); bpy.context.scene.collection.objects.link(o); g=o.vertex_groups.new(name='h'); hv=set()
+    for p in me.polygons:
+        k=len(p.vertices)-2
+        if p.material_index in haut_: nh+=k; hv.update(p.vertices)
+        else: ns+=k
+    if ns<=ziel: bpy.data.objects.remove(o); return me
+    import bmesh; teile_=[]
+    for drin in(True,False):
+        m2=me.copy(); bm=bmesh.new(); bm.from_mesh(m2); bmesh.ops.delete(bm,geom=[f for f in bm.faces if (f.material_index in haut_)!=drin],context='FACES'); bm.to_mesh(m2); bm.free(); q=bpy.data.objects.new('t',m2); bpy.context.scene.collection.objects.link(q)
+        if not drin: w=q.modifiers.new('d','DECIMATE'); w.ratio=ziel/ns; m3=bpy.data.meshes.new_from_object(q.evaluated_get(bpy.context.evaluated_depsgraph_get())); q.modifiers.clear(); q.data=m3
+        teile_.append(q)
+    bpy.data.objects.remove(o); bpy.ops.object.select_all(action='DESELECT'); [q.select_set(True) for q in teile_]; bpy.context.view_layer.objects.active=teile_[0]; bpy.ops.object.join(); r=teile_[0].data; bpy.data.objects.remove(teile_[0]); print('  Haut',nh,'Stoff',ns,'->',ziel); return r
+def bemalen(A,u,lm,me,q,m,E,D,ST,rng):
+    """Augenbrauen, Bartstoppeln und Haaransatz Haar fuer Haar in die Hauttextur malen"""
+    from scipy.spatial import cKDTree
+    from PIL import ImageDraw
+    NN=len(A); hf=[i for i,x in enumerate(m) if x.startswith('hautf')]; me.calc_loop_triangles(); T=[t for t in me.loop_triangles if lm[t.loops[0]] in hf and q[t.vertices[0],1]>E[1]-1.6 and u[t.loops[0],0]<.5]
+    X=[];C=[]
+    for t in T:
+        a=u[list(t.loops)]*NN-.5; x0,y0=np.floor(a.min(0)).astype(int); x1,y1=np.ceil(a.max(0)).astype(int); gx,gy=np.meshgrid(np.arange(x0,x1+1),np.arange(y0,y1+1)); d=(a[1,1]-a[2,1])*(a[0,0]-a[2,0])+(a[2,0]-a[1,0])*(a[0,1]-a[2,1])
+        if abs(d)<1e-9: continue
+        l0=((a[1,1]-a[2,1])*(gx-a[2,0])+(a[2,0]-a[1,0])*(gy-a[2,1]))/d; l1=((a[2,1]-a[0,1])*(gx-a[2,0])+(a[0,0]-a[2,0])*(gy-a[2,1]))/d; ok=(l0>-.02)&(l1>-.02)&(l0+l1<1.02); w=np.stack([l0[ok],l1[ok],1-l0[ok]-l1[ok]],1); X.append(np.c_[gx[ok],gy[ok]]); C.append(w@q[list(t.vertices)])
+    X=np.concatenate(X); C=np.concatenate(C); KT=cKDTree(C); r=C-E; x,y,z=np.abs(r[:,0]),r[:,1],r[:,2]; ss=haare.ss; rau=haare.rausch
+    t=np.clip((x-.115)/.44,0,1); frau=D.get('sex')=='female'; mi=.175+.095*np.sin(t*2.2)-.035*t; br=.040*(.72 if frau else 1.)*(1-.65*t**2); mb=((x>.10)&(x<.58)&(z>-.45))*np.exp(-((y-mi)/br)**2*1.1)*np.clip((.57-x)/.10,0,1)*np.clip((x-.10)/.06,0,1)
+    mund=((x/.27)**2+((y+.70)/.085)**2)<1; wange=ss(-y,np.interp(x,[0,.25,.45,.7],[.45,.50,.60,.42]),np.interp(x,[0,.25,.45,.7],[.50,.58,.75,.62])); mt_=np.where(mund,0,wange*ss(y,-1.42,-1.18)*(z>-.95)*(x<.80)*(.6+.4*np.clip(rau(C,9,8)+.6,0,1)))
+    fa=np.array(D.get('haarfarbe',(.012,.008,.006))); gr=D.get('grau',0.); B=np.zeros((NN,NN),'f'); S_=3; G=np.zeros((NN,NN,3),'f')
+    def striche(ma,n,lg,ri,al):
+        P0=C[rng.choice(len(C),n,p=ma/ma.sum())]; Dn=np.array([ri(p-E) for p in P0])+rng.normal(size=(n,3))*.16; Dn/=np.linalg.norm(Dn,axis=1,keepdims=True); L_=lg*rng.uniform(.6,1.2,n); pt=[KT.query(P0+Dn*(L_*k/4)[:,None]) for k in range(5)]; im=Image.new('L',(NN*2,NN*2),0); d=ImageDraw.Draw(im)
+        for i in range(n):
+            w=[tuple((X[pt[k][1][i]]*2+1).tolist()) for k in range(5) if pt[k][0][i]<.03]
+            w=[a for k,a in enumerate(w) if k==0 or math.dist(a,w[k-1])<24]
+            if len(w)>1: d.line(w,fill=int(255*rng.uniform(.55,1.)),width=2 if NN>=2048 else 1)
+        return np.asarray(im.resize((NN,NN),Image.LANCZOS),'f')/255*al
+    k=striche(mb,520 if frau else 900,.075,lambda R:(np.sign(R[0]),.55-1.3*np.clip((abs(R[0])-.15)/.4,0,1),0),.92); g=np.zeros((NN,NN),'f'); g[X[:,1],X[:,0]]=mb*(.34 if frau else .45); B=np.maximum(k,g)
+    if ST.get('bart'):
+        v=ST.get('bartl',.022); k=striche(mt_,int(16000*(1. if v>.03 else .8)),max(.03,v*.9),lambda R:(R[0]*.2,-1,.1),.8); g=np.zeros((NN,NN),'f'); g[X[:,1],X[:,0]]=mt_*.42; B=np.maximum(B,np.maximum(k,g))
+    f_=fa if gr<.3 else fa*(1-gr)+np.array([.45,.43,.40])*gr; B=np.clip(B,0,.95)[:,:,None]; A[:]=A*(1-B)+f_[None,None]*B; print('  bemalt',len(X),'Bildpunkte im Gesicht')
+def atlas(me,name,NN,q=None,E=None):
     """je Material ein Feld im Atlas; Koerper bekommt das groesste"""
     bpy.ops.object.select_all(action='DESELECT'); o=bpy.data.objects.new(name,me); bpy.context.scene.collection.objects.link(o); m=[x.name for x in me.materials]; n=len(me.polygons); mi=np.empty(n,'i'); me.polygons.foreach_get('material_index',mi); uvn=me.uv_layers[0].name; at=me.uv_layers.new(name='ATLAS'); me.uv_layers.active=at; bpy.context.view_layer.objects.active=o; o.select_set(True)
     u=np.empty(len(me.loops)*2,'f'); me.uv_layers[uvn].data.foreach_get('uv',u); u=u.reshape(-1,2).copy(); lm=np.empty(len(me.loops),'i')
@@ -45,15 +122,20 @@ def atlas(me,name,NN):
         import bmesh; bpy.ops.object.mode_set(mode='EDIT'); bm=bmesh.from_edit_mesh(me); bm.select_mode={'FACE'}
         for f in bm.faces: f.select_set(f.material_index in st)
         bmesh.update_edit_mesh(me); bpy.ops.uv.smart_project(angle_limit=1.15,island_margin=.004); bpy.ops.object.mode_set(mode='OBJECT'); z=np.empty(len(me.loops)*2,'f'); me.uv_layers['ATLAS'].data.foreach_get('uv',z); z=z.reshape(-1,2); s=np.isin(lm,st); u[s]=z[s]
-    gr=lambda x:0 if x.startswith('hautf') or x.startswith('haut_') or x.startswith('robe_') else 1; big=[i for i,x in enumerate(m) if gr(x)==0]; kl=[i for i,x in enumerate(m) if gr(x) and not x.startswith(('auge','kl_shoes','kl_wimper'))]; mini=[i for i,x in enumerate(m) if i not in big and i not in kl]; F={}
+    # Kopfhaut bekommt ein eigenes grosses Feld, Haende und Fuesse ein kleines
+    hi=[i for i,x in enumerate(m) if x.startswith('hautf')]
+    if hi and q is not None:
+        vl=np.empty(len(me.loops),'i'); me.loops.foreach_get('vertex_index',vl); vf=np.array([(p.material_index in hi) and all(q[v][1]>E[1]-1.75 for v in p.vertices) and all(u[l][0]>.62 and .13<u[l][1]<.84 for l in p.loop_indices) for p in me.polygons]); lk=np.repeat(vf,[p.loop_total for p in me.polygons]); print('  Kopfflaechen',int(vf.sum())); lm=lm.copy(); lo=lm.copy(); lm[lk]=len(m); m=m+['kopf_']
+    gr=lambda x:0 if x.startswith(('kopf_','robe_')) else 1; big=sorted([i for i,x in enumerate(m) if gr(x)==0],key=lambda i:m[i]!='kopf_'); kl=[i for i,x in enumerate(m) if gr(x) and not x.startswith(('auge','kl_shoes','kl_wimper','kl_eyel','haut'))]; mini=[i for i,x in enumerate(m) if i not in big and i not in kl]; F={}
     slots=[(0,.5,.5),(.5,.5,.5),(0,0,.5),(.5,0,.25),(.75,0,.25),(.5,.25,.25),(.75,.25,.25)]; hier=big+kl; k=0
     for i in hier[:3]: F[i]=slots[k]; k+=1
     k=3
     for i in hier[3:]+mini: F[i]=slots[min(k,6)]; k+=1
     for i,(x,y,s) in F.items():
-        q=lm==i
-        if not q.any(): continue
-        a,b=u[q].min(0),u[q].max(0); f=lambda t:np.clip((t-a)/np.maximum(b-a,1e-6),0,1) if (a.min()<-.001 or b.max()>1.001 or (b-a).max()<.55) else np.clip(t,0,1); r=3/NN; u[q]=np.array([x+r,y+r])+f(u[q])*(s-2*r)
+        q_=lm==i
+        if not q_.any(): continue
+        a,b=u[q_].min(0),u[q_].max(0); f=lambda t:np.clip((t-a)/np.maximum(b-a,1e-6),0,1) if m[i]=='kopf_' or (a.min()<-.001 or b.max()>1.001 or (b-a).max()<.55) else np.clip(t,0,1); r=3/NN; u[q_]=np.array([x+r,y+r])+f(u[q_])*(s-2*r)
+    if hi and q is not None: lm=lo; m=m[:-1]
     me.uv_layers['ATLAS'].data.foreach_set('uv',u.ravel()); me.uv_layers[uvn].active_render=True; sc=bpy.context.scene; sc.render.engine='CYCLES'; sc.cycles.samples=3; sc.cycles.use_denoising=False; sc.render.threads_mode='FIXED'; sc.render.threads=int(os.environ.get('KERNE','2')); im=bpy.data.images.new('b',NN,NN,float_buffer=True); im.colorspace_settings.name='Non-Color'; aus=[]
     for was in('Base Color','Normal'):
         tmp=[]
@@ -67,29 +149,39 @@ def atlas(me,name,NN):
             tmp.append((t,ti,em,out,vor))
         bpy.ops.object.bake(type='NORMAL' if was=='Normal' else 'EMIT',margin=5,uv_layer='ATLAS'); a=np.empty(NN*NN*4,'f'); im.pixels.foreach_get(a); aus.append(a.reshape(NN,NN,4)[:,:,:3].copy())
         for t,ti,em,out,vor in tmp: t.links.new(vor,out.inputs[0]); t.nodes.remove(ti); em and t.nodes.remove(em)
+    if q is not None and MAL is not None: bemalen(aus[0],u,lm,me,q,m,E,*MAL)
     srgb=lambda a:np.where(a<=.0031308,a*12.92,1.055*np.clip(a,1e-6,None)**(1/2.4)-.055)
     for a,s in((srgb(aus[0]),'a'),(aus[1],'n')): i=Image.fromarray((np.clip(a,0,1)*255+.5).astype('u1')[::-1]); i=i.resize((NN//2,)*2,Image.LANCZOS) if s=='n' else i; i.save(f'{WEB}/fig_{name}_{s}.jpg',quality=88)
     return u,lm,m
+_str=haare.straehnen
+def _merk(*a,**k): o=_str(*a,**k); haare.LETZT=[len(x[0]) for x in o]; return o
+haare.straehnen=_merk
 bpy.ops.wm.read_factory_settings(use_empty=True); mats.build()
 for name in namen:
+    MAL=None
     ST=haare.STIL.get(L.LEUTE[name].get('stil'),{}); held=name=='karim'; alt=dict(ST); f=.42 if held else .16; br=1.55 if held else 2.6
     for k in('kopf','bart'):
         if ST.get(k): ST[k]=int(ST[k]*f)
     ST['braue']=620 if held else 260; ST['brd']=.0017
     if 'dick' not in ST: ST['dick']=.0042*br
     me,V,q,w,vers,E=figur(name); ST.clear(); ST.update(alt); D=sum(len(p.vertices)-2 for p in me.polygons); hc=L.HAARE.get(name)
-    if D>26000 and name!='karim':
+    ohne_futter(me,V,vers,E); q0,w0=q,w; me=stoff_kuerzen(me,30000 if held else 15000); q=(np.array([v.co[:] for v in me.vertices])-vers)[:,[1,2,0]]*10; me_kinn=(E[1]-1.55)*.1+vers[2]; unter_stoff(me,q,vers); q=(np.array([v.co[:] for v in me.vertices])-vers)[:,[1,2,0]]*10; w=starr(nah(q0,w0,q)); MAL=(L.LEUTE[name],alt,np.random.default_rng(7+len(name)))
+    if False:
         o=bpy.data.objects.new('d',me); bpy.context.scene.collection.objects.link(o); m=o.modifiers.new('d','DECIMATE'); m.ratio=22000/D; r=bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(o); q0,w0=q,w; me=r; q=(np.array([v.co[:] for v in me.vertices])-vers)[:,[1,2,0]]*10; w=nah(q0,w0,q)
-    u,lm,m=atlas(me,name,2048 if held else 1024); me.calc_loop_triangles(); li=np.array([t.loops[:] for t in me.loop_triangles]); vi=np.array([t.vertices[:] for t in me.loop_triangles]); N=np.empty(len(me.loops)*3,'f'); me.corner_normals.foreach_get('vector',N); N=N.reshape(-1,3)[:,[1,2,0]]
+    u,lm,m=atlas(me,name,2048,q,E); me.calc_loop_triangles(); li=np.array([t.loops[:] for t in me.loop_triangles]); vi=np.array([t.vertices[:] for t in me.loop_triangles]); N=np.empty(len(me.loops)*3,'f'); me.corner_normals.foreach_get('vector',N); N=N.reshape(-1,3)[:,[1,2,0]]
     top=np.argsort(-w,1)[:,:4]; tw=np.take_along_axis(w,top,1); tw/=np.maximum(tw.sum(1,keepdims=True),1e-6); mt=np.array([dict(auge=1).get(x,2 if x.startswith('hautf') else 0) for x in m]); alpha=np.array([x.startswith('kl_wimper') for x in m]); keep=~alpha[lm[li[:,0]]]; li,vi=li[keep],vi[keep]
     out=dict(P=q[vi]*.1,N=N[li],U=u[li],J=top[vi],W=tw[vi],M=mt[lm[li]])
     if hc:
-        pn=np.array([c.points_length for c in hc.curves]); st=np.r_[0,np.cumsum(pn)[:-1]]; pt=np.empty(pn.sum()*3,'f'); hc.position_data.foreach_get('vector',pt); pt=((pt.reshape(-1,3)-vers)[:,[1,2,0]]); rd=np.empty(pn.sum(),'f'); hc.attributes['radius'].data.foreach_get('value',rd); rw=nah(q,w,pt[st]*10); rt=np.argsort(-rw,1)[:,:4]; rg=np.take_along_axis(rw,rt,1); rg/=rg.sum(1,keepdims=True); hp=[];hs=[];hj=[]
+        pn=np.array([c.points_length for c in hc.curves]); st=np.r_[0,np.cumsum(pn)[:-1]]; pt=np.empty(pn.sum()*3,'f'); hc.position_data.foreach_get('vector',pt); pt=((pt.reshape(-1,3)-vers)[:,[1,2,0]]); rd=np.empty(pn.sum(),'f'); hc.attributes['radius'].data.foreach_get('value',rd); rw=starr(nah(q,w,pt[st]*10)); rt=np.argsort(-rw,1)[:,:4]; rg=np.take_along_axis(rw,rt,1); rg/=rg.sum(1,keepdims=True); hp=[];hs=[];hj=[]
+        kat=np.repeat(np.arange(len(haare.LETZT)),haare.LETZT); AR=[k for k in('kopf','bart','braue') if (k=='braue' or alt.get(k))]; KA=[]
         for i,(a,k) in enumerate(zip(st,pn)):
+            if AR[kat[i]]=='braue' and not held: continue
+            KA.append(AR[kat[i]]=='kopf')
             idx=np.unique(np.linspace(0,k-1,4 if k>5 else 2).round().astype(int)); hp.append(pt[a+idx]); hs.append(rd[a+idx]); hj+=[i]
-        LN=np.array([len(x) for x in hp]); out.update(HP=np.concatenate(hp),HR=np.concatenate(hs),HL=LN,HJ=rt,HW=rg)
+        LN=np.array([len(x) for x in hp])
+        if hp: out.update(HP=np.concatenate(hp),HR=np.concatenate(hs),HL=LN,HJ=rt[hj],HW=rg[hj],HA=np.array(KA))
     Hz=min(q[:,1]); KN=[]
-    for P,dy in FO: P={'dreh':1.2,**P}; K=knochen(V,P); K[:,:,3]*=.1; KN.append((K,dy))
+    for i_,(P,dy) in enumerate(FO): P={**(dict(dreh=.35,griff=.34) if i_<44 else dict(dreh=.3,griff=.75) if i_<64 else dict(dreh=1.2,griff=.8) if i_==64 else dict(dreh=.9,griff=.4) if i_==65 else dict(dreh=.9,griff=.5)),**P}; K=knochen(V,P); K[:,:,3]*=.1; KN.append((K,dy))
     # Fuesse auf den Boden: tiefster Punkt je Bild
     A=[]
     for i,(K,dy) in enumerate(KN):
