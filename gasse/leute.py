@@ -151,7 +151,10 @@ def falten(r,art,E,koerper):
             c,nn,_,d=koerper.find_nearest(Vector(P[i]),.08)
             if c is None: continue
             ziel=np.array(c)+np.array(nn)*(.0045+.013*(1-eng[i])); P[i]+=(ziel-P[i])*kopf[i]*(.45+.5*eng[i])
-        w1=rho*11+rn(P,26,1)*1.1+y*18; w2=np.hypot(y+.045,(z+.10)*1.25)*150+rn(P,17,2)*1.5; h=kopf*(.0036*grat(w1)*ss(rho,1.02,1.35)+.0012*rn(P,75,3))+(1-kopf)*(.0125*grat(w2)*(.55+.45*rn(P,11,4))+.0022*rn(P,55,5))
+        # Haarknoten hinten am Kopf, darueber Falten vom Scheitel zum Nacken; vorne Bahnen, die unter dem linken Ohr zusammenlaufen
+        hint=ss(-x,.07,.16); bu=np.exp(-((y/.058)**2+((z+.030)/.055)**2))*hint; P+=np.c_[-np.ones(n),np.zeros(n),np.zeros(n)]*(bu*.030)[:,None]
+        w1=rho*11+rn(P,26,1)*1.1+y*18; w3=np.arctan2(z+.20,y-.02)*8.5+rn(P,13,6)*1.5; h1=.0036*grat(w1)*ss(rho,1.02,1.35)*(1-hint)+.0042*grat(w3)*hint*ss(-z,-.085,-.02)+.0012*rn(P,75,3)
+        vorn=ss(x,-.13,-.04); a1=np.arctan2(z+.105,y-.075); r1=np.hypot(z+.105,y-.075); w2=a1*15+rn(P,12,2)*1.7+r1*9; w4=np.arctan2(y,-x-.02)*10+rn(P,12,7)*1.6; h=kopf*h1+(1-kopf)*((.0115*grat(w2)*vorn+.0120*grat(w4)*(1-vorn))*(.45+.55*rn(P,11,4))*ss(r1,.012,.07)+.0022*rn(P,55,5))
     else:
         t=ss(-z,.45,1.15); w=np.arctan2(y,x+.02)*13+rn(P*np.array([1,1,.35]),7,6)*2.4; h=.016*grat(w)*t+(1-.6*t)*.010*(1-np.abs(rn(P*np.array([1,1,.7]),13,7)))**2+.0025*rn(P,38,8)
     P+=N*h[:,None]; r.vertices.foreach_set('co',P.ravel()); r.update()

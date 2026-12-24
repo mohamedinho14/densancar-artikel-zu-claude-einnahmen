@@ -1,5 +1,6 @@
 // Texte der Geschichte: [Arabisch (aegyptisch), Englisch, Deutsch]
 const X={
+k8:['الراديو','Car radio','Autoradio'],radio_aus:['الراديو مقفول','Radio off','Radio aus'],radio_mahraganat:['راديو الحارة','Radio El-Hara','Radio El-Hara'],radio_tarab:['راديو زمان','Radio Zaman','Radio Zaman'],radio_alex:['راديو البحر','Radio El-Bahr','Radio El-Bahr'],
 neu:['من الأول','Start over','Von vorn'],sprich:['كلّم %s','Talk to %s','Sprich mit %s'],
 w_karim:['كريم','Karim','Karim'],w_mama:['أم كريم','Umm Karim','Umm Karim'],w_shawky:['المعلم شوقي','Boss Shawky','Meister Shawky'],w_zizo:['زيزو','Zizo','Zizo'],w_bolya:['بُلية','Bolya','Bolya'],
 sammle_geld:['لم الفلوس من المحلات','Collect the money from the shops','Hol das Geld bei den Läden ab'],sammle_ware:['لم الشنط قبل البوليس','Grab the bags before the police do','Hol die Taschen, bevor die Polizei kommt'],

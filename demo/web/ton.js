@@ -1,13 +1,16 @@
 // Alle Geraeusche werden im Browser erzeugt, keine Tondateien
+import {Radio} from './radio.js'; const RD=new Radio();
 let sir=null,A=null,out,mot=null,rausch,still=false,ls=0,lh=0,lk=0;
 const ort=(x,y,p,l=26)=>1/(1+((x-p.x)**2+(y-p.y)**2)/l);
 function huell(g,t,a,h,r,v){ g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v,t+a); g.gain.setValueAtTime(v,t+a+h); g.gain.exponentialRampToValueAtTime(.0001,t+a+h+r); }
 function ger(f,q,v,l,typ='bandpass'){ const s=A.createBufferSource(),b=A.createBiquadFilter(),g=A.createGain(); s.buffer=rausch; s.loop=true; b.type=typ; b.frequency.value=f; b.Q.value=q; huell(g,A.currentTime,.004,.01,l,v); s.connect(b).connect(g).connect(out); s.start(A.currentTime,Math.random()); s.stop(A.currentTime+l+.1); }
 export const Ton={
   start(){ if(A){ A.resume(); return; } try{ A=new AudioContext(); }catch{ return; } out=A.createGain(); out.gain.value=.55; const k=A.createDynamicsCompressor(); out.connect(k).connect(A.destination); rausch=A.createBuffer(1,A.sampleRate*2,A.sampleRate); const d=rausch.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+    RD.start(A,out,rausch);
     // Stadt: fernes Brummen und Meer
     for(const [f,q,v,w] of[[140,.6,.1,.07],[480,.5,.025,.13]]){ const s=A.createBufferSource(),b=A.createBiquadFilter(),g=A.createGain(),l=A.createOscillator(),m=A.createGain(); s.buffer=rausch; s.loop=true; b.type='lowpass'; b.frequency.value=f; b.Q.value=q; g.gain.value=v; l.frequency.value=w; m.gain.value=v*.5; l.connect(m).connect(g.gain); s.connect(b).connect(g).connect(out); s.start(); l.start(); }
     const o=A.createOscillator(),o2=A.createOscillator(),n=A.createBufferSource(),ng=A.createGain(),f=A.createBiquadFilter(),g=A.createGain(); o.type='sawtooth'; o2.type='square'; n.buffer=rausch; n.loop=true; ng.gain.value=.25; f.type='lowpass'; f.frequency.value=400; g.gain.value=0; o.connect(f); o2.connect(f); n.connect(ng).connect(f); f.connect(g).connect(out); o.start(); o2.start(); n.start(); mot={o,o2,f,g,art:'',z:0}; setInterval(()=>{ if(mot&&A.currentTime-mot.z>.2) g.gain.setTargetAtTime(0,A.currentTime,.12); },150); },
+  radio(){ return RD.weiter(); }, imAuto(b){ RD.im(b); },
   motor(a){ if(mot) mot.art=a; },
   dreh(v,g){ if(!mot) return; const t=A.currentTime,tt=mot.art==='TUKTUK',gang=tt?3.4:6.5,n=Math.min(3,Math.floor(v/gang)),x=(v-n*gang)/gang,f=tt?34+x*62+g*10:22+x*44+g*7; mot.z=t; mot.o.frequency.setTargetAtTime(f,t,.06); mot.o2.frequency.setTargetAtTime(f*(tt?.5:2.01),t,.06); mot.f.frequency.setTargetAtTime((tt?620:260)+f*(tt?9:5)+g*350,t,.08); mot.g.gain.setTargetAtTime((tt?.12:.13)+g*.09,t,.08); },
   hupe(x,y,p,art){ if(!A) return; const t=A.currentTime; if(t-lh<.12) return; lh=t; const v=.16*ort(x,y,p,120); if(v<.006) return; const tt=art==='TUKTUK',f=tt?[520]:art==='karim'?[950]:[395,498],n=art==='karim'?1:1+Math.floor(Math.random()*3); for(let i=0;i<n;i++) for(const q of f){ const o=A.createOscillator(),b=A.createBiquadFilter(),g=A.createGain(); o.type=art==='karim'?'sine':'sawtooth'; o.frequency.value=q*(1+Math.random()*.012); b.type='bandpass'; b.frequency.value=art==='karim'?1000:1500; b.Q.value=.7; const l=.07+Math.random()*.16; huell(g,t+i*.2,.008,l,.05,v); o.connect(b).connect(g).connect(out); o.start(t+i*.2); o.stop(t+i*.2+l+.12); } },
