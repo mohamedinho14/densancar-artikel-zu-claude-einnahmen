@@ -13,7 +13,7 @@
 ## Dateien
 
 - `bauen.py`: Straßen, Häuser, Kabel, Wimpel, Verkehr, Leute, Licht
-- `tuktuk.py`: das Tuktuk, eigener Entwurf ohne Marke
+- `tuktuk2.py`: das Tuktuk nach Fotos, ohne Marke; `tuktuk.py`: Hilfsfunktionen dazu
 - `leute.py`: Menschen mit Haltung, Kleidung, Galabeya und Kopftuch
 - `gmats.py`: Oberflächen, `schrift.py`: arabische Schriften, `karte.json`: Kartenausschnitt
 
@@ -64,3 +64,11 @@ Diese Schicht gilt für die Blender-Bilder. Für Unreal ist sie noch nicht neu e
 - Allgemeine Namen stehen wie im Original auf den Schildern. Logos, Marken und Namen von Privatpersonen sind nicht übernommen.
 - Maße sind aus den Fotos geschätzt.
 - Schriften Aref Ruqaa und Amiri: SIL Open Font License, Texte in `../corniche/fonts`.
+
+## Tuktuk, zweite Fassung (`tuktuk2.py`)
+
+Neu gebaut nach Fotos der in Ägypten üblichen Bauart, ohne Marke und Logo: gewölbte Frontschale, Scheibe mit Spiegelung, Kunstlederdach auf Bügeln, Stahlfelgen, Lack mit Kratzern, Beulen und Straßendreck. Das Kennzeichen ist erfunden. `tuktuk.py` liefert nur noch Hilfsfunktionen.
+
+- Formvorlage: „Bajaj RE 4S CNG – Three-wheeler – New Delhi 2014-05-06 0889“, Biswarup Ganguly, Wikimedia Commons, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Das Foto selbst ist nicht im Spiel.
+- `python bild.py sonne1,sonne2 1500 1000 26` stellt das Tuktuk für das Bild an die sonnige Ecke.
+- Noch nicht nach Unreal übertragen.

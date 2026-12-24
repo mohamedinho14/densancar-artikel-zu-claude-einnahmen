@@ -5,7 +5,7 @@ import bpy,shapely
 from shapely.geometry import Polygon,LineString,Point,box
 from shapely.ops import unary_union
 from mathutils import Matrix,Vector
-import echt,mats,modules,gmats,schrift,tuktuk,cars2,leute,props
+import echt,mats,modules,gmats,schrift,tuktuk2 as tuktuk,cars2,leute,props
 from modules import reveal,room,casement,shutter
 from mb import MB
 from city import City,tri,sweep
@@ -147,7 +147,7 @@ def weg(E,name,V):
     from shapely.ops import linemerge
     m=linemerge([l for _,_,l,n in E if n==name]).intersection(V); m=max(getattr(m,'geoms',[m]),key=lambda g:g.length); return m if m.coords[0][1]>m.coords[-1][1] else LineString(m.coords[::-1])
 def main():
-    t0=time.time(); bpy.ops.wm.read_factory_settings(use_empty=True); mats.build(); gmats.build(); echt.materialien(); sc=bpy.context.scene; C=City(); r=C.r; V=box(-85,-105,85,125)
+    t0=time.time(); bpy.ops.wm.read_factory_settings(use_empty=True); mats.build(); gmats.build(); echt.materialien(); tuktuk.materialien(); sc=bpy.context.scene; C=City(); r=C.r; V=box(-85,-105,85,125)
     E=[(e['c'],e['w'],LineString(P(e['p'])),e['n'][0]) for e in D['e'] if len(e['p'])>3]; hw=lambda c,w:(w/2 if c>4 else w/2+.8); road=unary_union([l.buffer(hw(c,w)) for c,w,l,_ in E]); names=[(n,l) for c,w,l,n in E if n]
     platz=road.buffer(.9,join_style=2)
     # Haeuser aus der Karte, dann Luecken zwischen den Strassen fuellen
@@ -230,10 +230,10 @@ def main():
         bes.append((x,y,rad)); C.put(mod,x,y,hz(x,y)*.6,a+da,col); return True
     print('Laenge Hauptgasse',HA.length); HERO=mats.h('#144a94'); S0=START
     bes+=[(*an(q/2,0)[:2],.6) for q in range(int(HA.length*2))]
-    x,y,a=an(S0,.55); bes.append((x,y,1.6)); C.put('TUKTUK',x,y,.0,a+math.pi+.06,HERO); hero=(x,y,a+math.pi+.06); FM=Matrix.Translation((x,y,0))@Matrix.Rotation(a+math.pi+.06,4,'Z')@Matrix.Translation((.13,0,.74)); C.inst.append(('P_karim_fahrer',FM,(1,1,1,1)))
+    x,y,a=an(S0,.55); bes.append((x,y,1.6)); C.put('TUKTUK',x,y,.0,a+math.pi+.06,HERO); hero=(x,y,a+math.pi+.06); FM=Matrix.Translation((x,y,0))@Matrix.Rotation(a+math.pi+.06,4,'Z')@Matrix.Translation((.07,0,.70)); C.inst.append(('P_karim_fahrer',FM,(1,1,1,1)))
     x,y,a=an(S0-9.5,0); w1=wand(x,y,math.sin(a),-math.cos(a),0); w2=wand(x,y,-math.sin(a),math.cos(a),0); dw=math.dist(w1[:2],(x,y)); dv=math.dist(w2[:2],(x,y)); print('Wandabstand',dw,dv)
     xs_,ys_,as_=an(S0-9.5,-dw+1.55); bes.append((xs_,ys_,1.5)); C.put('FALAFEL',xs_,ys_,.0,as_); C.put('P_mama' if ORT=='gasse' else 'P_verkaeufer',*an(S0-9.75,-dw+.72)[:2],.0,as_+math.pi/2+.1)
-    for s,off,da in((S0+15,-1.6,.05),(S0-22,1.75,math.pi-.04),(S0-31,-1.7,.08),(S0+27,1.7,math.pi),(S0-44,1.6,math.pi+.1),(S0+40,-1.5,0)): stell('TUKTUK2',s,off,da,r.choice(COL)) and da and C.inst.append(('P_fahrer2',C.inst[-1][1]@Matrix.Translation((.13,0,.74)),(1,1,1,1)))
+    for s,off,da in((S0+15,-1.6,.05),(S0-22,1.75,math.pi-.04),(S0-31,-1.7,.08),(S0+27,1.7,math.pi),(S0-44,1.6,math.pi+.1),(S0+40,-1.5,0)): stell('TUKTUK2',s,off,da,r.choice(COL)) and da and C.inst.append(('P_fahrer2',C.inst[-1][1]@Matrix.Translation((.07,0,.70)),(1,1,1,1)))
     stell('CAR_TAXI',S0-14.5,1.85,math.pi+.02,mats.h('#111112'),rad=2.)
     stell('PH_covered_car',S0-24.5,-1.75,.03,rad=2.1); stell('PH_covered_car',S0+33,1.7,math.pi,rad=2.1)
     for l in lines[1:]:
@@ -272,7 +272,7 @@ def main():
     for q in range(6,int(HA.length),17):
         x,y,a=an(q,.4 if q%2 else -.9)
         if not free.contains(Point(x,y)): continue
-        C.put('PH_water_manhole_cover',x,y,hz(x,y)+.004,q)
+        C.put('PH_water_manhole_cover',x,y,hz(x,y)-.034,q)
     C.big.append((lit.mesh('kleinmuell',0),(1,1,1,1)))
     # Ferne Umgebung
     f=MB(); fv=[]; CO=['#b98d6b','#a87a5c','#c7b7a2','#b7a486','#cdb48c']; far=[]
@@ -321,7 +321,9 @@ def main():
     sc.render.engine='CYCLES'; c=sc.cycles; c.device='CPU'; c.use_denoising=True; c.max_bounces=6; c.transparent_max_bounces=12; c.sample_clamp_indirect=4; c.caustics_reflective=c.caustics_refractive=False; sc.render.use_persistent_data=True; sc.view_settings.view_transform='AgX'; sc.view_settings.exposure=float(os.environ.get('BEL','.8')); sc.view_settings.look='AgX - Punchy' if os.environ.get('LOOK')=='p' else 'AgX - Medium High Contrast'; echt.kamera(sc)
     cam={}
     def kam(n,s,off,z,s2,off2,z2,f): x,y,_=an(s,off); u,v,_=an(s2,off2); cam[n]=((x,y,z),(u,v,z2),f)
-    kam('gasse',S0+7.5,-.9,1.7,S0-20,.3,2.6,24); kam('umm_karim',S0-10.7,min(dv-.5,-dw+4.6),1.6,S0-9.75,-dw+1.1,1.3,33); kam('tuktuk',S0-5.2,-.5,1.35,S0+.4,.6,.95,32); kam('spieler',S0+5.2,1.2,2.1,S0-14,.3,1.2,26); kam('oben',S0+13,.9,11.5,S0-16,-.2,1.,24)
+    kam('gasse',S0+7.5,-.9,1.7,S0-20,.3,2.6,24); kam('umm_karim',S0-10.7,min(dv-.5,-dw+4.6),1.6,S0-9.75,-dw+1.1,1.3,33); kam('tuktuk',S0-5.2,-.5,1.35,S0+.4,.6,.95,32); hf=Matrix.Translation((hero[0],hero[1],0))@Matrix.Rotation(hero[2],4,'Z')
+    for n_,p_,z_,f_ in(('tuktuk_nah',(3.1,1.9,1.45),(.25,0,.93),34),('tuktuk_nah2',(3.1,-1.9,1.45),(.25,0,.93),34),('karim',(2.1,.75,1.42),(.4,.05,1.22),42)): cam[n_]=(tuple(hf@Vector(p_)),tuple(hf@Vector(z_)),f_)
+    kam('spieler',S0+5.2,1.2,2.1,S0-14,.3,1.2,26); kam('oben',S0+13,.9,11.5,S0-16,-.2,1.,24)
     # Orte fuer das Spiel, Unreal-Achsen (cm, y gespiegelt)
     HL=[]
     for l in lines:
