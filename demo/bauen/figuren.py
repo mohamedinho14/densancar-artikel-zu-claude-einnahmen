@@ -35,7 +35,7 @@ def treffer(t):
 def panik(p):
     P,dy=gehen(p,1.); w=math.sin(p*2)*.12; P.update(ruecken(.16)); P.update({'upperarm01.L':(.75,.25+w,.3),'lowerarm01.L':(-.25,1,.12+w),'upperarm01.R':(-.75,.25-w,.3),'lowerarm01.R':(.25,1,.12-w),'griff':.15}); return P,dy
 def reden(p):
-    P,_=stehen(p); a=math.sin(p); b=math.sin(2*p+.6); c=max(0,math.sin(p-.8)); P.update({'upperarm01.R':(-.3,-1,.28+.12*b),'lowerarm01.R':(.12+.18*a,.28+.32*b,1),'upperarm01.L':(.22,-1,.02+.3*c),'lowerarm01.L':(.05-.1*c,-1+1.25*c,.25+.7*c),'griff':.7}); P.update(ruecken(.02*a,.03*b)); return P,0.
+    P,_=stehen(p); a=math.sin(p); b=math.sin(2*p+.6); c=max(0,math.sin(p-.8)); P.update({'upperarm01.R':(-.3,-1,.28+.12*b),'lowerarm01.R':(.12+.18*a,.28+.32*b,1),'upperarm01.L':(.22,-1,.02+.3*c),'lowerarm01.L':(.05-.1*c,-1+1.25*c,.25+.7*c),'griff':.85}); P.update(ruecken(.02*a,.03*b)); return P,0.
 def schimpfen(p):
     P,_=stehen(p); a=math.sin(p); b=math.sin(2*p); P.update(ruecken(.13+.03*b)); P.update({'upperarm01.R':(-.5,.12+.1*b,.75),'lowerarm01.R':(.1+.28*a,1,.45+.35*b),'upperarm01.L':(.4,-1,.2),'lowerarm01.L':(.15,.05+.25*a,1),'griff':.4,'neck01':(.05*a,1,.35)}); return P,0.
 FO+=[schlag(i/13) for i in range(14)]+[treffer(i/9) for i in range(10)]; PA=len(FO)
@@ -205,7 +205,7 @@ for name in namen:
         LN=np.array([len(x) for x in hp])
         if hp: out.update(HP=np.concatenate(hp),HR=np.concatenate(hs),HL=LN,HJ=rt[hj],HW=rg[hj],HA=np.array(KA))
     Hz=min(q[:,1]); KN=[]
-    for i_,(P,dy) in enumerate(FO): P={**(dict(dreh=.35,griff=.34) if i_<44 else dict(dreh=.3,griff=.75) if i_<64 else dict(dreh=1.2,griff=.8) if i_==64 else dict(dreh=.9,griff=.4) if i_==65 else dict(dreh=.9,griff=.5)),**P}; K=knochen(V,P); K[:,:,3]*=.1; KN.append((K,dy))
+    for i_,(P,dy) in enumerate(FO): P={**(dict(dreh=.42,griff=.64) if i_<44 else dict(dreh=.3,griff=.75) if i_<64 else dict(dreh=1.2,griff=.8) if i_==64 else dict(dreh=.9,griff=.4) if i_==65 else dict(dreh=.9,griff=.5)),**P}; K=knochen(V,P); K[:,:,3]*=.1; KN.append((K,dy))
     # Fuesse auf den Boden: tiefster Punkt je Bild
     A=[]
     for i,(K,dy) in enumerate(KN):
