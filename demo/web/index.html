@@ -35,6 +35,9 @@ dl div{display:flex;gap:10px}dt{font-weight:700;min-width:88px}dd{opacity:.85}
 #ziel{position:absolute;top:max(16px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);max-width:min(560px,58vw);text-align:center;background:var(--tief);padding:9px 18px;border-radius:4px;font-weight:600}
 #geld{position:absolute;top:max(16px,env(safe-area-inset-top));right:20px;font-size:1.4rem;font-weight:800;text-shadow:0 1px 6px rgba(0,0,0,.8);font-variant-numeric:tabular-nums}
 #tempo{position:absolute;right:20px;bottom:22px;font-size:1.7rem;font-weight:800;text-shadow:0 1px 6px rgba(0,0,0,.8);font-variant-numeric:tabular-nums}
+#rufe{position:absolute;inset:0;pointer-events:none;overflow:hidden}#rufe p{position:absolute;left:0;top:0;margin:0;padding:5px 11px;border-radius:9px;background:rgba(20,16,12,.72);text-align:center;opacity:0;width:max-content;max-width:min(300px,60vw)}#rufe b{display:block;font-size:1.02rem;line-height:1.35}#rufe span{display:block;font-size:.8rem;opacity:.82}.film #rufe{visibility:hidden}
+#leben{position:absolute;top:calc(max(16px,env(safe-area-inset-top)) + 40px);right:20px;width:132px;height:7px;border-radius:4px;background:rgba(20,16,12,.6);opacity:0;transition:opacity .4s;overflow:hidden}#leben i{display:block;height:100%;width:100%;background:#d8402f;transition:width .15s}
+#rot{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(ellipse at center,transparent 45%,rgba(150,10,0,.75))}
 #tipp,#meldung{position:absolute;left:50%;transform:translateX(-50%);text-align:center;font-weight:600;text-shadow:0 1px 6px #000,0 0 2px #000}
 #tipp{bottom:15%}#tipp.laden{display:block!important;font-size:1.1rem}#meldung{bottom:8%;font-size:1.15rem;opacity:0;transition:opacity .3s;width:min(620px,70vw)}#meldung.da{opacity:1}
 #sterne{position:absolute;top:calc(max(16px,env(safe-area-inset-top)) + 34px);right:20px;font-size:1.7rem;letter-spacing:.08em;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.9)}#sterne.blink{animation:bl .7s steps(2) infinite}@keyframes bl{50%{opacity:.25}}
@@ -60,7 +63,7 @@ dl div{display:flex;gap:10px}dt{font-weight:700;min-width:88px}dd{opacity:.85}
 <div id="menue"><h1 lang="ar" dir="rtl">إسكندرية</h1><p id="unter" data-t="unter"></p>
 <div id="reihe"><button id="start" disabled data-t="start"></button><button id="neu" data-t="neu"></button><div id="sprachen"><button data-s="ar" lang="ar">العربية</button><button data-s="en" lang="en">English</button><button data-s="de" lang="de">Deutsch</button></div></div>
 <div id="laden"><div id="leiste"><div id="balken"></div></div><p id="status"></p></div>
-<dl><div><dt>W A S D</dt><dd data-t="k1"></dd></div><div><dt data-t="maus"></dt><dd data-t="k4"></dd></div><div><dt>E</dt><dd data-t="k3"></dd></div><div><dt>Shift</dt><dd data-t="k2"></dd></div><div><dt data-t="leer"></dt><dd data-t="k5"></dd></div><div><dt>R</dt><dd data-t="k8"></dd></div><div><dt>N</dt><dd data-t="k9"></dd></div><div><dt>H</dt><dd data-t="k6"></dd></div><div><dt>C, M</dt><dd data-t="k7"></dd></div></dl>
+<dl><div><dt>W A S D</dt><dd data-t="k1"></dd></div><div><dt data-t="maus"></dt><dd data-t="k4"></dd></div><div><dt><span data-t="klick"></span>, Q</dt><dd data-t="k10"></dd></div><div><dt>E</dt><dd data-t="k3"></dd></div><div><dt>Shift</dt><dd data-t="k2"></dd></div><div><dt data-t="leer"></dt><dd data-t="k5"></dd></div><div><dt>R</dt><dd data-t="k8"></dd></div><div><dt>N</dt><dd data-t="k9"></dd></div><div><dt>H</dt><dd data-t="k6"></dd></div><div><dt>C, M</dt><dd data-t="k7"></dd></div></dl>
 <p id="klein" data-t="demo"></p></div>
 </main>
 <script type="module" src="spiel.js"></script>

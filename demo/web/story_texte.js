@@ -1,5 +1,6 @@
 // Texte der Geschichte: [Arabisch (aegyptisch), Englisch, Deutsch]
 const X={
+k10:['اضرب','Punch','Zuschlagen'],schlag:['اضرب','Punch','Schlag'],beute:['لقيت %s جنيه','You found %s EGP','Du findest %s Pfund'],ko:['اتضربت علقة','You got beaten up','Du wurdest verprügelt'],klick:['كليك','Click','Klick'],
 k9:['نهار / ليل','Day / night','Tag / Nacht'],k8:['الراديو','Car radio','Autoradio'],radio_aus:['الراديو مقفول','Radio off','Radio aus'],radio_mahraganat:['راديو الحارة','Radio El-Hara','Radio El-Hara'],radio_tarab:['راديو زمان','Radio Zaman','Radio Zaman'],radio_alex:['راديو البحر','Radio El-Bahr','Radio El-Bahr'],
 neu:['من الأول','Start over','Von vorn'],sprich:['كلّم %s','Talk to %s','Sprich mit %s'],
 w_karim:['كريم','Karim','Karim'],w_mama:['أم كريم','Umm Karim','Umm Karim'],w_shawky:['المعلم شوقي','Boss Shawky','Meister Shawky'],w_zizo:['زيزو','Zizo','Zizo'],w_bolya:['بُلية','Bolya','Bolya'],

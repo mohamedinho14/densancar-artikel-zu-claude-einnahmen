@@ -17,6 +17,30 @@ FO=[];
 for n,f in((16,stehen),(28,gehen),(20,lambda p:gehen(p,1.))): FO+=[f(2*math.pi*i/n) for i in range(n)]
 FO+=[(L.POSE['fahrer'],0.),(L.POSE['sitzt'],0.),(L.POSE['handy'],0.),(L.POSE['kocht'],0.),(L.POSE['huefte'],0.)]
 CLIPS=dict(steht=[0,16],geht=[16,28],rennt=[44,20],faehrt=[64,1],sitzt=[65,1],handy=[66,1],kocht=[67,1],huefte=[68,1])
+# --- Zuschlagen, einstecken, fluechten, reden, schimpfen
+def bahn(t,*pk):
+    for (a,p),(b,q) in zip(pk,pk[1:]):
+        if t<=b: k=(t-a)/(b-a); k=k*k*(3-2*k); return np.array(p,float)*(1-k)+np.array(q,float)*k
+    return np.array(pk[-1][1],float)
+def ruecken(vor,seite=0.): return {b:(seite*k,1,vor*k) for b,k in(('spine04',.7),('spine03',.9),('spine02',1.))}
+def schlag(t):
+    P=dict(L.POSE['steht']); P.update(ruecken(0,0)); v=float(bahn(t,(0,[.12]),(.2,[.02]),(.42,[.42]),(.6,[.36]),(1,[.12]))[0]); P.update(ruecken(v,-.05))
+    P['upperarm01.R']=bahn(t,(0,(-.28,-.95,.2)),(.2,(-.5,-.75,-.35)),(.42,(-.02,.02,1)),(.55,(-.02,.0,1)),(1,(-.28,-.95,.2))); P['lowerarm01.R']=bahn(t,(0,(.14,.8,.7)),(.2,(.1,.55,.85)),(.42,(.10,.04,1)),(.55,(.10,.02,1)),(1,(.14,.8,.7)))
+    P['upperarm01.L']=bahn(t,(0,(.28,-.95,.3)),(.42,(.42,-.9,-.05)),(1,(.28,-.95,.3))); P['lowerarm01.L']=(-.2,.85,.6)
+    P.update({'upperleg01.L':(.12,-1,.42+v*.3),'lowerleg01.L':(.0,-1,-.12-v*.2),'foot.L':(.05,-.3,1),'upperleg01.R':(-.16,-1,-.18-v*.3),'lowerleg01.R':(-.02,-1,-.42-v*.2),'foot.R':(-.35,-.75,1),'griff':1.55,'dreh':.5}); return P,0.
+def treffer(t):
+    P=dict(L.POSE['steht']); w=lambda a,b:bahn(t,(0,a),(.28,b),(1,a)); v=float(bahn(t,(0,[0]),(.25,[-.42]),(.6,[-.2]),(1,[0]))[0]); P.update(ruecken(v,.12*-v)); P['neck01']=(-v*.5,1,v*1.6)
+    P['upperarm01.L']=w((.2,-1,-.03),(.8,-.5,.35)); P['lowerarm01.L']=w((.09,-1,.2),(.3,.3,.9)); P['upperarm01.R']=w((-.2,-1,-.03),(-.6,-.55,.6)); P['lowerarm01.R']=w((-.05,-1,.3),(.35,.8,.5))
+    P['upperleg01.R']=w((-.1,-1,.02),(-.14,-1,-.35)); P['lowerleg01.R']=w((-.02,-1,-.03),(-.02,-1,-.45)); P['upperleg01.L']=w((.1,-1,.02),(.12,-1,.2)); return P,0.
+def panik(p):
+    P,dy=gehen(p,1.); w=math.sin(p*2)*.12; P.update(ruecken(.16)); P.update({'upperarm01.L':(.75,.25+w,.3),'lowerarm01.L':(-.25,1,.12+w),'upperarm01.R':(-.75,.25-w,.3),'lowerarm01.R':(.25,1,.12-w),'griff':.15}); return P,dy
+def reden(p):
+    P,_=stehen(p); a=math.sin(p); b=math.sin(2*p+.6); c=max(0,math.sin(p-.8)); P.update({'upperarm01.R':(-.3,-1,.28+.12*b),'lowerarm01.R':(.12+.18*a,.28+.32*b,1),'upperarm01.L':(.22,-1,.02+.3*c),'lowerarm01.L':(.05-.1*c,-1+1.25*c,.25+.7*c),'griff':.7}); P.update(ruecken(.02*a,.03*b)); return P,0.
+def schimpfen(p):
+    P,_=stehen(p); a=math.sin(p); b=math.sin(2*p); P.update(ruecken(.13+.03*b)); P.update({'upperarm01.R':(-.5,.12+.1*b,.75),'lowerarm01.R':(.1+.28*a,1,.45+.35*b),'upperarm01.L':(.4,-1,.2),'lowerarm01.L':(.15,.05+.25*a,1),'griff':.4,'neck01':(.05*a,1,.35)}); return P,0.
+FO+=[schlag(i/13) for i in range(14)]+[treffer(i/9) for i in range(10)]; PA=len(FO)
+for n,f in((16,panik),(28,reden),(14,schimpfen)): FO+=[f(2*math.pi*i/n) for i in range(n)]
+CLIPS.update(schlag=[69,14],treffer=[83,10],panik=[93,16],redet=[109,28],schimpft=[137,14])
 def knochen(V,P):
     """Matrizen (3x4) je Knochen, gleiche Rechnung wie leute.pose"""
     e=np.zeros((4,3)); e[1:]=np.eye(3); W=np.eye(len(L.BN)); aus=[]
@@ -186,7 +210,7 @@ for name in namen:
     A=[]
     for i,(K,dy) in enumerate(KN):
         sub=np.arange(0,len(q),3); pq=np.einsum('vk,vkij,vj->vi',tw[sub],K[top[sub]][:,:,:,:3],q[sub]*.1)+np.einsum('vk,vkij->vij',tw[sub],K[top[sub]][:,:,:,3:])[:,:,0]; lo=np.percentile(pq[:,1],.3); K=K.copy()
-        if i<64: K[:,1,3]-=pq[:,1].min()-(max(0,dy) if i>=44 else 0)
+        if i<64 or PA<=i<PA+16: K[:,1,3]-=pq[:,1].min()-(max(0,dy) if i>=44 else 0)
         elif i==64: r=V[L.SK['joints']['upperleg01.L____head']].mean(0)*.1; K[:,1,3]-=r[1]; K[:,2,3]-=r[2]
         else: K[:,1,3]-=pq[:,1].min()
         A.append(K)

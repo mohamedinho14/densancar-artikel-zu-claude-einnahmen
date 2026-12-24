@@ -17,6 +17,9 @@ export const Ton={
   schritt(t){ if(!A) return; const k=Math.floor(t); if(k!==ls){ ls=k; ger(240+Math.random()*120,1,.2,.07); ger(2600,.7,.035,.05); } },
   tuer(){ if(!A) return; ger(180,1.2,.7,.12); ger(1400,1,.12,.05); },
   krach(k,x,y,p){ if(!A||A.currentTime-lk<.15) return; lk=A.currentTime; const v=Math.min(1,k/8)*ort(x,y,p,90); ger(130,.8,1.1*v,.25); ger(900,2,.5*v,.2); ger(3800,1,.22*v,.35); },
+  faust(x,y,p){ if(!A) return; const v=ort(x,y,p,40); ger(95,.9,1.5*v,.12); ger(420,1.1,.7*v,.07); ger(1900,.9,.32*v,.045); }, luft(){ if(A) ger(700,.7,.12,.12); },
+  // Stimmen: die arabische Stimme des Geraets, falls es eine hat
+  sprich(t,frau,laut=1,hoch=1){ const q=window.speechSynthesis; if(!q||still||laut<.08) return; if(!q.getVoices().length) return; const V=q.getVoices().filter(v=>/^ar/i.test(v.lang)); if(!V.length) return; const f=/laila|mariam|salma|hoda|zariyah|female|amira/i,g=V.filter(v=>f.test(v.name)===!!frau),u=new SpeechSynthesisUtterance(t),l=g.length?g:V; u.voice=l.find(v=>/EG/i.test(v.lang))||l[0]; u.lang=u.voice.lang; u.volume=Math.min(1,laut); u.rate=1.12; u.pitch=(frau&&!g.length?1.55:1)*hoch; q.cancel(); q.speak(u); }, still(){ try{ window.speechSynthesis?.cancel(); }catch{} },
   kasse(){ if(!A) return; [880,1320].forEach((f,i)=>{ const o=A.createOscillator(),g=A.createGain(),t=A.currentTime+i*.09; o.frequency.value=f; huell(g,t,.005,.03,.35,.14); o.connect(g).connect(out); o.start(t); o.stop(t+.5); }); },
   sieg(){ if(!A) return; [523,659,784,1047].forEach((f,i)=>{ const o=A.createOscillator(),g=A.createGain(),t=A.currentTime+i*.13; o.type='triangle'; o.frequency.value=f; huell(g,t,.01,.1,i===3?1.1:.3,.2); o.connect(g).connect(out); o.start(t); o.stop(t+1.6); }); },
   pech(){ if(!A) return; [294,233,175].forEach((f,i)=>{ const o=A.createOscillator(),g=A.createGain(),t=A.currentTime+i*.28; o.type='sawtooth'; o.frequency.value=f; huell(g,t,.02,.16,.5,.08); o.connect(g).connect(out); o.start(t); o.stop(t+1); }); },
@@ -25,4 +28,4 @@ export const Ton={
   piep(f){ if(!A) return; const o=A.createOscillator(),g=A.createGain(),t=A.currentTime; o.type='square'; o.frequency.value=f; huell(g,t,.005,.12,.15,.07); o.connect(g).connect(out); o.start(t); o.stop(t+.5); },
   sirene(an){ if(!A) return; if(an&&!sir){ const o=A.createOscillator(),l=A.createOscillator(),m=A.createGain(),f=A.createBiquadFilter(),g=A.createGain(); o.type='sawtooth'; o.frequency.value=960; l.type='triangle'; l.frequency.value=.33; m.gain.value=380; l.connect(m).connect(o.frequency); f.type='bandpass'; f.frequency.value=1200; f.Q.value=.8; g.gain.value=0; o.connect(f).connect(g).connect(out); o.start(); l.start(); sir={o,l,g}; } else if(!an&&sir){ sir.g.gain.setTargetAtTime(0,A.currentTime,.4); const q=sir; setTimeout(()=>{ q.o.stop(); q.l.stop(); },2500); sir=null; } },
   sireneOrt(d){ if(sir) sir.g.gain.setTargetAtTime(.16/(1+d*d/700),A.currentTime,.1); },
-  stumm(){ still=!still; if(out) out.gain.value=still?0:.55; } };
+  stumm(){ still=!still; if(still) this.still(); if(out) out.gain.value=still?0:.55; } };
