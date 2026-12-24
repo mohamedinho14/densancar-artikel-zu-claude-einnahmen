@@ -64,17 +64,21 @@ for n,l in A.items():
     a=np.array(l,'f').reshape(-1,15); a[:,12:15]=srgb(a[:,12:15]); META['orte'][n]=B.add(a)
 B.zu()
 # --- Lichtsonden: 6 Richtungen, tote Sonden (in Haeusern) aus den Nachbarn fuellen
-s=(np.load(Z+'/sonden_INDIRECT.npy').astype('f')+np.load(Z+'/sonden_DIRECT.npy')); lum=s.sum((3,4)); tot=(lum<.05); print('Sonden',s.shape,'tot',tot.mean().round(3),'Mittel',s[~tot].mean((0,)).round(3).tolist())
-v=np.where(tot[...,None,None],0,s); g=(~tot).astype('f')
-for _ in range(5):
-    k=np.ones((3,3,3)); gn=ND.convolve(g,k,mode='constant'); vn=np.stack([np.stack([ND.convolve(v[...,a,b],k,mode='constant') for b in range(3)],-1) for a in range(6)],-2); neu=(g==0)&(gn>0); v[neu]=(vn/np.maximum(gn,1)[...,None,None])[neu]; g[neu]=1
-# leicht glaetten gegen Rauschen
-v=np.stack([np.stack([ND.gaussian_filter(v[...,a,b],(.45,.45,.3)) for b in range(3)],-1) for a in range(6)],-2); nx,ny,nz=v.shape[:3]; t=np.ones((6*nz,ny,nx,4),'f2'); 
-for a in range(6): t[a*nz:(a+1)*nz,:,:,:3]=v[:,:,:,a].transpose(2,1,0,3)
-B=Bin('licht'); META['licht']=dict(d=B.add(t),n=[nx,ny,nz],x0=-88,y0=-108,schritt=2.); B.zu()
+def sonden(x_):
+    s=(np.load(Z+f'/sonden{x_}_INDIRECT.npy').astype('f')+np.load(Z+f'/sonden{x_}_DIRECT.npy')); lum=s.sum((3,4)); tot=(lum<(.0025 if x_ else .05)); print('Sonden',s.shape,'tot',tot.mean().round(3),'Mittel',s[~tot].mean((0,)).round(3).tolist())
+    v=np.where(tot[...,None,None],0,s); g=(~tot).astype('f')
+    for _ in range(5):
+        k=np.ones((3,3,3)); gn=ND.convolve(g,k,mode='constant'); vn=np.stack([np.stack([ND.convolve(v[...,a,b],k,mode='constant') for b in range(3)],-1) for a in range(6)],-2); neu=(g==0)&(gn>0); v[neu]=(vn/np.maximum(gn,1)[...,None,None])[neu]; g[neu]=1
+    # leicht glaetten gegen Rauschen
+    v=np.stack([np.stack([ND.gaussian_filter(v[...,a,b],(.45,.45,.3)) for b in range(3)],-1) for a in range(6)],-2); nx,ny,nz=v.shape[:3]; t=np.ones((6*nz,ny,nx,4),'f2'); 
+    for a in range(6): t[a*nz:(a+1)*nz,:,:,:3]=v[:,:,:,a].transpose(2,1,0,3)
+    B=Bin('licht'+x_); META['licht'+x_]=dict(d=B.add(t),n=[nx,ny,nz],x0=-88,y0=-108,schritt=2.); B.zu()
+sonden('')
+if os.path.exists(Z+'/sonden_n_DIRECT.npy'): sonden('_n'); META['lampen']=[[round(q,3) for q in l] for l in json.load(open(Z+'/lampen.json'))]
 # --- Bodenlicht
-if os.path.exists(Z+'/boden_DIRECT.npy'):
-    b=np.load(Z+'/boden_INDIRECT.npy').astype('f')+np.load(Z+'/boden_DIRECT.npy'); m=b.sum(2)<.004; w_=ND.gaussian_filter((~m).astype('f'),1.3); b=np.stack([ND.gaussian_filter(np.where(m,0,b[...,i]),1.3)/np.maximum(w_,.05) for i in range(3)],2); print('Boden',b.mean((0,1)),np.percentile(b,99.5)); Image.fromarray(u8(np.sqrt(b/3))[::-1]).save(WEB+'/boden.jpg',quality=93); META['boden']=[-70,-105,140,230,3]
+for x_,mx_ in(('',3.),('_n',2.)):
+    if not os.path.exists(Z+f'/boden{x_}_DIRECT.npy'): continue
+    b=np.load(Z+f'/boden{x_}_INDIRECT.npy').astype('f')+np.load(Z+f'/boden{x_}_DIRECT.npy'); m=b.sum(2)<(.0004 if x_ else .004); w_=ND.gaussian_filter((~m).astype('f'),1.3); b=np.stack([ND.gaussian_filter(np.where(m,0,b[...,i]),1.3)/np.maximum(w_,.05) for i in range(3)],2); print('Boden',b.mean((0,1)),np.percentile(b,99.5)); Image.fromarray(u8(np.sqrt(b/mx_))[::-1]).save(WEB+f'/boden{x_}.jpg',quality=93); META['boden'+x_]=[-70,-105,140,230,mx_]
 # --- Karte: Abstand zu Waenden, Gehwegkante, Wege
 H=json.load(open(Z+'/wege.json')); x0,y0,x1,y1=H['frei']; r=.25; W_,H_=int((x1-x0)/r),int((y1-y0)/r); im=Image.new('L',(W_,H_),0); d=ImageDraw.Draw(im); q=lambda p:[((x-x0)/r,(y-y0)/r) for x,y in p]
 for p in H['haus']: d.polygon(q(p),fill=1)

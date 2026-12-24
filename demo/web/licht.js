@@ -1,6 +1,6 @@
 // Gemeinsames Licht fuer alle Materialien: vorgerechnete Lichtsonden (Cycles), Bodenlicht, zwei Sonnenschatten (fest + beweglich), Dunst.
 import * as THREE from 'three';
-export const U={uL:{value:null},uLs:{value:new THREE.Vector4()},uLn:{value:new THREE.Vector3()},uB:{value:null},uBr:{value:new THREE.Vector4()},uBk:{value:3},uAO:{value:null},uAOr:{value:new THREE.Vector4(0,0,64,0)},uA:{value:null},uN:{value:null},uPb:{value:null},uGr:{value:[8,6,3.8,4,12,6,12,6.8]},uT:{value:0},uEnv:{value:.55},uPx:{value:.001}};
+export const U={uL:{value:null},uLs:{value:new THREE.Vector4()},uLn:{value:new THREE.Vector3()},uB:{value:null},uBr:{value:new THREE.Vector4()},uBk:{value:3},uAO:{value:null},uAOr:{value:new THREE.Vector4(0,0,64,0)},uA:{value:null},uN:{value:null},uPb:{value:null},uGr:{value:[8,6,3.8,4,12,6,12,6.8]},uT:{value:0},uEnv:{value:.55},uPx:{value:.001},uNa:{value:0},uGl:{value:0},uDu:{value:new THREE.Color().setRGB(.8,.77,.7)}};
 const alt=THREE.ShaderChunk.lights_fragment_begin,i0=alt.indexOf('#if ( NUM_DIR_LIGHTS > 0 )'),i1=alt.indexOf('#if ( NUM_RECT_AREA_LIGHTS > 0 )');
 THREE.ShaderChunk.lights_fragment_begin=alt.slice(0,i0)+`
 #if ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )
@@ -13,7 +13,7 @@ THREE.ShaderChunk.lights_fragment_begin=alt.slice(0,i0)+`
 #endif
 `+alt.slice(i1);
 const PARS=`
-uniform highp sampler3D uL; uniform vec4 uLs; uniform vec3 uLn; uniform sampler2D uB; uniform vec4 uBr; uniform float uBk; uniform sampler2D uAO; uniform vec4 uAOr; uniform float uT; uniform float uEnv;
+uniform highp sampler3D uL; uniform vec4 uLs; uniform vec3 uLn; uniform sampler2D uB; uniform vec4 uBr; uniform float uBk; uniform sampler2D uAO; uniform vec4 uAOr; uniform float uT; uniform float uEnv; uniform float uNa,uGl; uniform vec3 uDu;
 varying vec3 vWP; varying vec3 vWN; float gAO=1.; float gBoden=0.; vec3 gN=vec3(0.,0.,1.);
 vec3 sonde(vec3 p,vec3 n){ float k=min(log(max(p.z-.3,0.)/4.+1.)/.2375,uLn.z-1.); vec2 uv=((p.xy-uLs.xy)/uLs.z+.5)/uLn.xy; vec3 q=n*n; float d=6.*uLn.z; k+=.5;
  return q.x*texture(uL,vec3(uv,((n.x>0.?0.:1.)*uLn.z+k)/d)).rgb+q.y*texture(uL,vec3(uv,((n.y>0.?2.:3.)*uLn.z+k)/d)).rgb+q.z*texture(uL,vec3(uv,((n.z>0.?4.:5.)*uLn.z+k)/d)).rgb; }
@@ -34,7 +34,7 @@ const INDIREKT=`
   radiance+=getIBLRadiance(geometryViewDir,geometryNormal,material.roughness)*o*gS; }
 #endif
 `;
-const DUNST=`{ if(!(dot(abs(outgoingLight),vec3(1.))<1e5)) outgoingLight=gC*.3; outgoingLight=clamp(outgoingLight,0.,40.); float d=length(vViewPosition); float f=.2*clamp((d-6.)/150.,0.,1.)+.35*clamp((d-160.)/260.,0.,1.); outgoingLight=mix(outgoingLight,vec3(.8,.77,.7),f); }
+const DUNST=`{ if(!(dot(abs(outgoingLight),vec3(1.))<1e5)) outgoingLight=gC*.3; outgoingLight=clamp(outgoingLight,0.,40.); float d=length(vViewPosition); float f=.2*clamp((d-6.)/150.,0.,1.)+.35*clamp((d-160.)/260.,0.,1.); outgoingLight=mix(outgoingLight,uDu,f); }
 #include <opaque_fragment>`;
 // art: welt | teil | auto | figur | haar | laub | glas
 export function mach(art,{map=null,nor=null,orm=null,side=THREE.FrontSide,glas=0,extra={}}={}){
@@ -49,7 +49,7 @@ mat4 haut(){ return kn(aJ.x)*aW.x+kn(aJ.y)*aW.y+kn(aJ.z)*aW.z+kn(aJ.w)*aW.w; }`:
 vec3 dreh(vec3 v,float a){ float c=cos(a),s=sin(a); return vec3(c*v.x+s*v.z,v.y,-s*v.x+c*v.z); } vec3 lenk(vec3 v,float a){ float c=cos(a),s=sin(a); return vec3(c*v.x-s*v.y,s*v.x+c*v.y,v.z); }`:'')+'\n'+s.vertexShader;
     let vb=`vU=vec2(0.); vC=vec4(aC.rgb,aC.a*255.); vIn=vec3(1.); vRnd=0.; vOff=0.;
 #ifdef USE_INSTANCING_COLOR
- vIn=instanceColor; vRnd=fract(sin(float(gl_InstanceID)*12.9898)*43758.5453);
+ vIn=instanceColor; vRnd=${art==='teil'?'fract(sin(dot(floor(instanceMatrix[3].xyz*20.),vec3(12.9898,78.233,37.719)))*4375.5453)':'fract(sin(float(gl_InstanceID)*12.9898)*43758.5453)'};
 #endif
 vU=uv;
 vec3 objectNormal=normal.xyz; vec3 transformed=position.xyz;`;
@@ -65,7 +65,7 @@ vec3 objectNormal=normal.xyz; vec3 transformed=position.xyz;`;
  ${art==='haar'?'vWN=normalize(mat3(modelMatrix)*vWN);':'vWN=normalize(mat3(modelMatrix)*objectNormal);'}
 #endif
  worldPosition=modelMatrix*worldPosition; vWP=worldPosition.xyz;`);
-    s.fragmentShader=PARS+`varying vec4 vC; varying vec2 vU; varying float vOff; varying vec3 vIn; flat varying float vRnd; uniform sampler2D uMap,uNor,uOrm; ${art==='figur'?'varying float vM; uniform vec3 uHf;':''} ${art==='auto'?'uniform float uBrems;':''}
+    s.fragmentShader=PARS+`varying vec4 vC; varying vec2 vU; varying float vOff; varying vec3 vIn; flat varying float vRnd; uniform sampler2D uMap,uNor,uOrm; ${art==='figur'?'varying float vM; uniform vec3 uHf;':''} ${art==='auto'?'uniform float uBrems,uLi;':''}
 precision highp sampler2DArray; uniform sampler2DArray uA,uN; uniform sampler2D uPb; uniform float uGr[8]; float gR=.85,gM=0.,gS=1.; vec3 gC=vec3(1.),gE=vec3(0.);
 vec3 tbn(vec3 n,vec3 t,vec3 b,vec3 q,float k){ vec2 a=(q.xy*2.-1.)*k; return normalize(t*a.x+b*a.y+n*sqrt(max(.05,1.-dot(a,a)))); }
 vec3 uvn(vec3 n,vec2 uv,vec3 q,float k){ vec3 q0=dFdx(vWP),q1=dFdy(vWP); vec2 s0=dFdx(uv),s1=dFdy(uv); vec3 q1p=cross(q1,n),q0p=cross(n,q0); vec3 T=q1p*s0.x+q0p*s1.x,B=q1p*s0.y+q0p*s1.y; float d=max(dot(T,T),dot(B,B)); float s=d==0.?0.:inversesqrt(d); vec2 a=(q.xy*2.-1.)*k; return normalize(T*(a.x*s)+B*(a.y*s)+n*sqrt(max(.05,1.-dot(a,a)))); }
@@ -76,8 +76,8 @@ void kachel(int l,vec3 c0,float off){ vec3 n=normalize(vWN); bool bo=l==4||l==5|
  gC=a; gR=clamp(q.b,.3,1.); gN=bo&&n.z<0.?n:tbn(n,t,b,q,1.); }
 `+s.fragmentShader;
     const F={welt:`int l=int(vC.a+.5); if(l<8) kachel(l,lin(vC.rgb),vOff); else { gC=lin(vC.rgb); gN=normalize(vWN); gR=.7; } gBoden=(l==4||l==7)&&gN.z>.5&&vWP.z<.6?1.:0.;`,
-     teil:`int l=int(vC.a+.5); if(l==254){ gC=vec3(.03,.035,.035); gR=.12; gN=normalize(vWN); } else if(l<8) kachel(l,lin(vIn),vRnd*9.); else { gC=texture2D(uMap,vU).rgb; ${glas?'if(max(gC.r,max(gC.g,gC.b))<.012) discard;':''} vec3 q=texture2D(uNor,vU).rgb; gR=clamp(q.b,.2,1.); gN=uvn(normalize(vWN)*(gl_FrontFacing?1.:-1.),vU,q,1.); gC*=.8+.35*vRnd; }`,
-     auto:`if(vC.a>253.5&&vC.a<254.5){ gC=vec3(.03); gR=.08; gN=normalize(vWN); } else { gC=texture2D(uMap,vU).rgb; vec3 o=texture2D(uOrm,vU).rgb; gC+=lin(vec3(o.r))*lin(vIn); gR=clamp(o.g,.12,1.); gM=o.b; gN=uvn(normalize(vWN),vU,texture2D(uNor,vU).rgb,.8); if(vC.a>252.5&&vC.a<253.5) gE=gC*uBrems*step(gC.g*2.,gC.r); }`,
+     teil:`int l=int(vC.a+.5); if(l==254){ gC=vec3(.03,.035,.035); gR=.12; gN=normalize(vWN); if(uNa>.5&&vRnd<(vWP.z<3.6?.78:.34)){ float w=fract(vRnd*31.7); vec3 f=w<.6?vec3(1.,.62,.28):w<.85?vec3(1.,.84,.6):vec3(.62,.82,1.); float vh=.55+.45*sin((vWP.x+vWP.y)*(9.+w*8.)+w*20.); gE=f*mix(1.,vh,step(.45,w)*step(3.6,vWP.z)*.7)*(.55+.5*fbm(vWP.xy*1.3+vWP.z))*(vWP.z<3.6?.75:.5); } } else if(l<8) kachel(l,lin(vIn),vRnd*9.); else { gC=texture2D(uMap,vU).rgb; ${glas?'if(max(gC.r,max(gC.g,gC.b))<.012) discard;':''} vec3 q=texture2D(uNor,vU).rgb; gR=clamp(q.b,.2,1.); gN=uvn(normalize(vWN)*(gl_FrontFacing?1.:-1.),vU,q,1.); gC*=.8+.35*vRnd; gE=gC*uNa*uGl; }`,
+     auto:`if(vC.a>253.5&&vC.a<254.5){ gC=vec3(.03); gR=.08; gN=normalize(vWN); } else { gC=texture2D(uMap,vU).rgb; vec3 o=texture2D(uOrm,vU).rgb; gC+=lin(vec3(o.r))*lin(vIn); gR=clamp(o.g,.12,1.); gM=o.b; gN=uvn(normalize(vWN),vU,texture2D(uNor,vU).rgb,.8); if(vC.a>252.5&&vC.a<253.5) { float ro=step(gC.g*2.,gC.r); gE=gC*(uBrems*ro+uLi*(ro*1.6+(1.-ro)*3.)); } }`,
      figur:`gC=texture2D(uMap,vU).rgb; gN=uvn(normalize(vWN)*(gl_FrontFacing?1.:-1.),vU,texture2D(uNor,vU).rgb,.9); gR=vM>1.5?.55:vM>.5?.12:.95; gS=vM>1.5?.6:vM>.5?1.:.18; if(vM>1.5){ float y=dot(gC,vec3(.3,.59,.11)); gC=mix(vec3(y),gC,.82); gC=mix(gC,uHf*1.1,smoothstep(.25,.8,vC.r)*.9); }`,
      haar:`gC=uHf*(.75+.4*abs(vU.x)); gR=.6; gS=.22; gN=normalize(vWN);`,
      laub:`vec4 q=texture2D(uMap,vU); if(q.a<.42) discard; gC=mix(q.rgb,vec3(.26,.255,.12),.28); gR=.6; gN=normalize(vWN*(gl_FrontFacing?1.:-1.)+vec3(0.,0.,.35)); gAO=.8;`,
@@ -90,6 +90,7 @@ void kachel(int l,vec3 c0,float off){ vec3 n=normalize(vWN); bool bo=l==4||l==5|
  { float d=clamp(dot(normalize((vec4(geometryViewDir,0.)*viewMatrix).xyz),-vec3(${SN}))*.5+.5,0.,1.); reflectedLight.indirectDiffuse+=gC*vec3(.9,1.15,.35)*d*.55*dot(sonde(vWP,vec3(0.,0.,1.)),vec3(.33)); }`);
     if(art==='glas') g=g.replace('#include <opaque_fragment>',`float fr=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),4.); diffuseColor.a=${glas?'mix(.62,.95,fr)':'mix(.34,.9,fr)'}; if(vC.a<250.) diffuseColor.a=mix(.13,.8,fr); ${glas?'{ float st=fbm(vWP.xy*3.+vWP.z*2.); outgoingLight+=vec3(.55,.47,.36)*dot(sonde(vWP+gN,gN),vec3(.33))*.16*st; }':''}
 #include <opaque_fragment>`);
+    if(art==='glas'&&glas) g=g.replace('outgoingLight+=vec3(.55','outgoingLight+=uNa*vec3(1.,.72,.42)*(.10+.14*st); outgoingLight+=vec3(.55');
     s.fragmentShader=g.replace('#include <opaque_fragment>',DUNST);
   };
   return m;

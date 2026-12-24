@@ -6,16 +6,16 @@ export const PLAN=[
  {id:'tuktuk',lohn:150,st:[{t:'rede',wer:'mama',o:[158,1],z:['mama','karim','mama2:mama']},{t:'gast',n:2}]},
  {id:'schulden',lohn:250,st:[{t:'rede',wer:'shawky',o:[134,-1],z:['shawky','karim','shawky2:shawky']},{t:'sammle',o:[[215,-1],[185,-1],[265,-1]],k:'geld'},{t:'rede',wer:'shawky',o:[134,-1],z:['shawky3:shawky']}]},
  {id:'paket',lohn:500,st:[{t:'rede',wer:'shawky',o:[134,-1],z:['shawky','karim','shawky2:shawky']},{t:'liefere',o:[20,-1]},{t:'flieh',n:1}]},
- {id:'gassenrennen',lohn:800,st:[{t:'rede',wer:'zizo',o:[262,-1],z:['zizo','karim','zizo2:zizo']},{t:'rennen',von:262,bis:14,n:2}]},
- {id:'razzia',lohn:1500,st:[{t:'rede',wer:'bolya',o:[176,1],z:['bolya','karim','bolya2:bolya']},{t:'sammle',o:[[111,-1],[64,1],[235,-1]],k:'ware',uhr:100},{t:'flieh',n:2}]},
+ {id:'gassenrennen',nacht:1,lohn:800,st:[{t:'rede',wer:'zizo',o:[262,-1],z:['zizo','karim','zizo2:zizo']},{t:'rennen',von:262,bis:14,n:2}]},
+ {id:'razzia',nacht:1,lohn:1500,st:[{t:'rede',wer:'bolya',o:[176,1],z:['bolya','karim','bolya2:bolya']},{t:'sammle',o:[[111,-1],[64,1],[235,-1]],k:'ware',uhr:100},{t:'flieh',n:2}]},
  {id:'eigenes',lohn:600,st:[{t:'rede',wer:'bolya',o:[176,1],z:['bolya','karim'],kauf:2500},{t:'gast',n:1},{t:'rede',wer:'mama',o:[158,1],z:['mama','karim','mama2:mama']}]},
  // Kapitel 2
  {id:'taxi',lohn:700,st:[{t:'rede',wer:'bolya',o:[176,1],z:['bolya','karim','bolya2:bolya']},{t:'klau',art:['CAR_RTAXI','CAR_TAXI']},{t:'flieh',n:1},{t:'gast',n:2,art:['CAR_RTAXI','CAR_TAXI']}]},
  {id:'route',lohn:1800,st:[{t:'rede',wer:'zizo',o:[262,-1],z:['zizo','karim','zizo2:zizo']},{t:'sammle',o:[[233,1],[146,-1],[96,1],[45,1],[16,-1]],k:'route',uhr:95}]},
- {id:'schatten',lohn:2200,st:[{t:'rede',wer:'zizo',o:[262,-1],z:['zizo','karim','zizo2:zizo']},{t:'folge',von:258,bis:24,v:5.6}]},
+ {id:'schatten',nacht:1,lohn:2200,st:[{t:'rede',wer:'zizo',o:[262,-1],z:['zizo','karim','zizo2:zizo']},{t:'folge',von:258,bis:24,v:5.6}]},
  {id:'apotheke',lohn:0,st:[{t:'rede',wer:'mama',o:[158,1],z:['mama','karim']},{t:'sammle',o:[[190,-1]],k:'medizin',uhr:60},{t:'rede',wer:'hana',o:[190,-1],z:['hana','karim','hana2:hana']},{t:'rede',wer:'mama',o:[158,1],z:['mama3:mama','karim2:karim']}]},
- {id:'verrat',lohn:3000,st:[{t:'rede',wer:'bolya',o:[176,1],z:['bolya','karim','bolya2:bolya']},{t:'jagd',von:236,bis:12,v:8.4},{t:'flieh',n:2}]},
- {id:'strasse',lohn:10000,st:[{t:'rede',wer:'shawky',o:[134,-1],z:['shawky','karim','shawky2:shawky','karim2:karim']},{t:'flieh',n:3},{t:'rede',wer:'bolya',o:[176,1],z:['bolya','karim3:karim']}]}];
+ {id:'verrat',nacht:1,lohn:3000,st:[{t:'rede',wer:'bolya',o:[176,1],z:['bolya','karim','bolya2:bolya']},{t:'jagd',von:236,bis:12,v:8.4},{t:'flieh',n:2}]},
+ {id:'strasse',nacht:1,lohn:10000,st:[{t:'rede',wer:'shawky',o:[134,-1],z:['shawky','karim','shawky2:shawky','karim2:karim']},{t:'flieh',n:3},{t:'rede',wer:'bolya',o:[176,1],z:['bolya','karim3:karim']}]}];
 const KAP2=6;
 const FIG={mama:['mama','frau1'],shawky:['mann3','mann2'],zizo:['mann4','mann1'],bolya:['bolya','mann1'],hana:['frau2','frau1'],karim:['karim']};
 export const ZIELE=[['z_markt',27,1],['z_kirche',66,-1],['z_schuh',90,1],['z_kondi',133,-1],['z_burger',185,-1],['z_schule',198,1],['z_optik',215,-1],['z_pension',262,-1]];
@@ -37,7 +37,7 @@ export class Auftraege{
   halt([s,sd]){ return this.c.an(s,sd>0?3.1:-1.3); }
   tune(){ this.eigen=1; const t=this.c.S.tt; if(t){ t.p={...t.p,kraft:5.4,vmax:20}; } }
   // ---- Ablauf
-  beginn(){ const c=this.c; this.m=PLAN[this.n]||null; this.k=0; if(this.m) this.schrittAn(); else { this.s={t:'gast',n:1e9,i:0}; this.gastNeu(); } }
+  beginn(){ const c=this.c; this.m=PLAN[this.n]||null; this.k=0; if(this.m) c.nacht(!!this.m.nacht); if(this.m) this.schrittAn(); else { this.s={t:'gast',n:1e9,i:0}; this.gastNeu(); } }
   schrittAn(){ const c=this.c,m=this.m,s=this.s={...m.st[this.k],i:0,z0:c.S.zeit}; this.ziel=null; this.dosen.forEach(d=>c.leb.remove(d.o)); this.dosen=[];
     if(s.t==='rede'){ const n=this.figur(s.wer),[x,y,,a]=this.punkt(s.o,5.35); Object.assign(n,{x,y,yaw:a+(s.o[1]>0?-1:1)*Math.PI/2}); n.l={x,y,yaw:n.yaw,wart:1,f:n.f}; if(!c.LEUTE.includes(n.l)) c.LEUTE.push(n.l); }
     if(s.t==='gast') this.gastNeu(); if(s.t==='sammle'){ this.dosen=s.o.map(o=>{ const [x,y]=this.punkt(o,4.75),g=this.dose(); g.position.set(x,y,1.05); c.leb.add(g); return {x,y,o:g}; }); if(s.uhr) s.ende=c.S.zeit+s.uhr; }

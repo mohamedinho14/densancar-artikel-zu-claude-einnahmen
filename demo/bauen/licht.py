@@ -4,6 +4,23 @@ import bpy,sys,os,time,json,numpy as np
 HD=os.path.dirname(os.path.abspath(__file__)); was,ZIEL=sys.argv[1:3]; t0=time.time(); bpy.ops.wm.open_mainfile(filepath=HD+'/../../gasse/out/'+os.environ.get('ORT','ekbal')+'.blend'); sc=bpy.context.scene
 for o in list(sc.objects):
     if o.name.startswith(('TUKTUK','CAR_','P_')): bpy.data.objects.remove(o)
+NACHT=os.environ.get('MODUS')=='nacht'; SUF='_n' if NACHT else ''
+if NACHT: # Mond aus, dunkler Stadthimmel, Laternen und Laeden an
+    import random; from mathutils import Vector; rn=random.Random(5); bpy.data.lights['sonne'].energy=0; wt=sc.world.node_tree
+    for b in [q for q in wt.nodes if q.type=='BACKGROUND']:
+        for l in list(b.inputs[0].links): wt.links.remove(l)
+        b.inputs[0].default_value=(.016,.020,.036,1); b.inputs[1].default_value=1.
+    LAMPEN=[]
+    def licht(p,ziel,e,f,gr,breit=2.6):
+        l=bpy.data.lights.new('n','SPOT'); l.energy=e; l.color=f; l.shadow_soft_size=gr; l.spot_size=breit; l.spot_blend=.9; o=bpy.data.objects.new('n',l); sc.collection.objects.link(o); o.location=p; o.rotation_euler=(ziel-p).to_track_quat('-Z','Y').to_euler(); LAMPEN.append([*p,*f,e])
+    WARM,NEON,KALT=(1,.62,.30),(1,.86,.66),(.72,.88,1); bpy.context.view_layer.update()
+    for o in list(sc.objects):
+        n=o.name.split('.')[0]; M=o.matrix_world
+        if n=='MAST': p=M@Vector((1.65,0,7.9)); licht(p,p-Vector((0,0,1)),1500,WARM,.12,2.75)
+        elif n.startswith('SIGN_') and M.translation.z<9:
+            z=[M@Vector(c) for c in o.bound_box]; m=sum(z,Vector())/8; a=(M.to_3x3()@Vector((0,1,0))).normalized(); w=max((x-y).length for x in z for y in z); p=m+a*.9+Vector((0,0,-.25)); licht(p,p+a*.8-Vector((0,0,1)),70*min(w,6)**.8,rn.choice([NEON,NEON,WARM,KALT]),.45,2.9)
+        elif n in('SHOP_glass','SHOP_burger','SHOP_cafe') and rn.random()<.75: a=(M.to_3x3()@Vector((0,1,0))).normalized(); p=M@Vector((0,0,0))+a*.7+Vector((0,0,2.3)); licht(p,p+a*1.2-Vector((0,0,1)),75,rn.choice([NEON,NEON,WARM,KALT]),.5,2.9)
+    print('Lampen',len(LAMPEN),flush=True); json.dump(LAMPEN,open(ZIEL+'/lampen.json','w'))
 GX=np.arange(-88,89,2.); GY=np.arange(-108,129,2.); GZ=4*(np.exp(.2375*np.arange(12))-1)+.3
 def unsichtbar(o):
     for a in('visible_diffuse','visible_glossy','visible_transmission','visible_volume_scatter','visible_shadow'): setattr(o,a,False)
@@ -24,4 +41,4 @@ for p in('INDIRECT','DIRECT'):
     bpy.ops.object.bake(type='DIFFUSE',pass_filter={p},target='VERTEX_COLORS' if was=='sonden' else 'IMAGE_TEXTURES')
     if was=='sonden': r=np.empty(len(V)*4,'f'); me.color_attributes['L'].data.foreach_get('color',r); aus.append(r.reshape(len(GX),len(GY),len(GZ),6,3,4)[...,:3].mean(4))
     else: r=np.empty(N*N*4,'f'); im.pixels.foreach_get(r); aus.append(r.reshape(N,N,4)[:,:,:3].copy())
-    print(was,p,aus[-1].mean(),round(time.time()-t0),'s',flush=True); np.save(f'{ZIEL}/{was}_{p}.npy',aus[-1].astype('f2'))
+    print(was,p,aus[-1].mean(),round(time.time()-t0),'s',flush=True); np.save(f'{ZIEL}/{was}{SUF}_{p}.npy',aus[-1].astype('f2'))
