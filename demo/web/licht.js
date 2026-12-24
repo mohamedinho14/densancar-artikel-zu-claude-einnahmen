@@ -72,7 +72,7 @@ vec3 uvn(vec3 n,vec2 uv,vec3 q,float k){ vec3 q0=dFdx(vWP),q1=dFdy(vWP); vec2 s0
 void kachel(int l,vec3 c0,float off){ vec3 n=normalize(vWN); bool bo=l==4||l==5||l==7||abs(n.z)>.75; vec3 t=bo?vec3(1.,0.,0.):normalize(vec3(-n.y,n.x,0.)),b=bo?vec3(0.,1.,0.):vec3(0.,0.,1.); vec2 uv=vec2(dot(vWP,t)+off*3.7,bo?vWP.y:vWP.z+off*1.3)/uGr[l]; vec3 a=texture(uA,vec3(uv,float(l))).rgb,q=texture(uN,vec3(uv,float(l))).rgb;
  if(l==0) a+=texture2D(uPb,uv).rgb*2.*c0; else if(l==6) a*=2.*c0; vec2 w=vec2(dot(vWP,t),bo?vWP.y:vWP.z);
  if(!bo){ float z=vWP.z,lo=max(0.,1.-z/1.6)*(.3+fbm(w*1.7)); a=mix(a,vec3(.255,.196,.127),min(lo,.75)); float st=smoothstep(.52,.72,fbm(vec2(w.x*2.6,w.y*.13)+off)); a=mix(a,a*vec3(.62,.58,.52),st*.45); a*=.86+.28*fbm(w*.22+off); q.xy=mix(vec2(.5),q.xy,1.15); }
- else if(l==4){ float g=fbm(w*.35); a*=.78+.44*g; float o=smoothstep(.62,.72,fbm(w*.8+11.)); a=mix(a,a*.45,o*.55); }
+ else if(l==4){ float g=fbm(w*.35); a*=.78+.44*g; float o=smoothstep(.62,.72,fbm(w*.8+11.)); a=mix(a,a*.45,o*.55); a=mix(vec3(dot(a,vec3(.3,.59,.11)))*vec3(1.03,1.,.95),a,.45); }
  gC=a; gR=clamp(q.b,.3,1.); gN=bo&&n.z<0.?n:tbn(n,t,b,q,1.); }
 `+s.fragmentShader;
     const F={welt:`int l=int(vC.a+.5); if(l<8) kachel(l,lin(vC.rgb),vOff); else { gC=lin(vC.rgb); gN=normalize(vWN); gR=.7; } gBoden=(l==4||l==7)&&gN.z>.5&&vWP.z<.6?1.:0.;`,

@@ -91,14 +91,15 @@ for f in sorted(glob.glob(Z+'/fig_*.npz')):
     # Kleidungsstuecke trennen; was unter dem Oberteil liegt (Hosenbund), etwas nach innen
     import scipy.sparse as SP; from scipy.sparse.csgraph import connected_components; from scipy.spatial import cKDTree
     _,iv=np.unique(np.round(P,4),axis=0,return_inverse=True); iv=iv.ravel(); tri=iv.reshape(-1,3); nv=iv.max()+1; _,lab=connected_components(SP.coo_matrix((np.ones(len(tri)*2),(np.r_[tri[:,0],tri[:,1]],np.r_[tri[:,1],tri[:,2]])),(nv,nv))); la=lab[iv]; hoch=1 # y ist oben
-    st=[(k,(la==k).sum(),P[la==k][:,hoch]) for k in np.unique(la[M_==0])]; st=[x for x in st if x[1]>1500]; print('  Stuecke',[(int(k),int(c),round(float(y.min()),2),round(float(y.max()),2)) for k,c,y in st])
-    if len(st)>1:
-        ob=max(st,key=lambda x:x[2].max())
+    st=[(k,(la==k).sum(),P[la==k][:,hoch]) for k in np.unique(la[M_==0])]; ob=max([x for x in st if x[1]>1500],key=lambda x:x[2].max())
+    if len(st)>1 and ob[2].min()<.3:
+        st=[x for x in st if x[0]==ob[0] or x[2].min()<ob[2].min()+.03]
         for un in[x for x in st if x[0]!=ob[0] and x[2].max()>ob[2].min()]:
             s=np.where(la==un[0])[0]; o_=np.where(la==ob[0])[0]; vn=np.zeros((nv,3)); np.add.at(vn,iv,N_); vn/=np.linalg.norm(vn,axis=1,keepdims=True)+1e-9; T=cKDTree(P[o_]); e,k=T.query(P[s],k=6); w=1/(e+1e-4); w/=w.sum(1,keepdims=True); sp_=(P[o_][k]*w[...,None]).sum(1); sn=(vn[iv[o_]][k]*w[...,None]).sum(1); sn/=np.linalg.norm(sn,axis=1,keepdims=True)+1e-9
-            tief=((P[s]-sp_)*sn).sum(1); m_=(e[:,0]<.07)&(P[s][:,hoch]>sp_[:,hoch]-.012)&(tief>-.014); P[s[m_]]-=(sn*(tief+.014)[:,None])[m_].astype('f'); print('  eingerueckt',m_.sum())
+            tief=((P[s]-sp_)*sn).sum(1); m_=(e[:,0]<.07)&(P[s][:,hoch]>sp_[:,hoch]-.012)&(tief>-.016); P[s[m_]]-=(sn*(tief+.016)[:,None])[m_].astype('f'); print('  eingerueckt',m_.sum())
         if ob[2].min()<.3:   # Hose unter dem Oberteil ganz weglassen
-            gr=ob[2].min()+.045; weg=np.isin(la,[x[0] for x in st if x[0]!=ob[0]]).reshape(-1,3).all(1)&(P[:,hoch].reshape(-1,3).min(1)>gr); beh=np.repeat(~weg,3); P=P[beh]; M_=M_[beh]; la=la[beh]; d={k:d[k] for k in d.files}; 
+            sh=P[la==ob[0]]; c0=np.array([0,sh[sh[:,hoch]<ob[2].min()+.1][:,2].mean()]); wi=lambda p:((np.arctan2(p[:,2]-c0[1],p[:,0]-c0[0])/(2*np.pi)+.5)*24).astype(int)%24; ws=wi(sh); sa=np.array([sh[(ws==b)&(np.hypot(sh[:,0],sh[:,2]-c0[1])<.3)][:,hoch].min(initial=9) for b in range(24)]); sa=np.maximum(np.maximum(sa,np.roll(sa,1)),np.roll(sa,-1)); hem=sa[wi(P)]; un_=np.isin(la,[x[0] for x in st if x[0]!=ob[0]]); weg=(un_&(P[:,hoch]>hem+.012)).reshape(-1,3).all(1)
+            z_=un_&(P[:,hoch]>hem-.035)&~np.repeat(weg,3); P[z_,0]*=.95; P[z_,2]=c0[1]+(P[z_,2]-c0[1])*.95; beh=np.repeat(~weg,3); P=P[beh]; M_=M_[beh]; la=la[beh]; d={k:d[k] for k in d.files}; 
             for q_ in 'NUJWM': d[q_]=d[q_][~weg]
             print('  verdeckt',weg.sum())
     kopf=np.zeros(len(P),'u1')

@@ -368,6 +368,18 @@ def main():
     for pg,fl in far:
         co=list(pg.exterior.coords)[:-1]; nn=len(co); z=fl*3.05+1.2; f.add([(x,y,0) for x,y in co]+[(x,y,z) for x,y in co],[(i,(i+1)%nn,nn+(i+1)%nn,nn+i) for i in range(nn)]+[tuple(range(nn,2*nn))],'farwall'); fv+=[mats.h(r.choice(CO))]*(2*nn)
     k0=len(f.v); f.quad((-600,-600,-.08),(600,-600,-.08),(600,600,-.08),(-600,600,-.08),'gasse'); fv+=[(.5,.5,.5,1)]*4; me=f.mesh('umgebung',0); at=me.color_attributes.new('c','FLOAT_COLOR','POINT'); at.data.foreach_set('color',[x for c in fv[:len(me.vertices)] for x in c]); C.big.append((me,(1,1,1,1)))
+    if EK: # Schilder echter Orte an das naechste Ladenschild derselben Strassenseite
+        import signs; SI_=[i for i,t in enumerate(C.inst) if t[0].startswith('SIGN_')]; pos_=lambda i:C.inst[i][1].translation; paar=[]
+        for j,e in enumerate(signs.EK_ECHT):
+            X_,Y_=e[0]-2385,-2535-e[1]; q0=HA.project(Point(X_,Y_))
+            for i in SI_:
+                t_=pos_(i); q1=HA.project(Point(t_.x,t_.y)); h0=HA.interpolate(q1); h1=HA.interpolate(min(HA.length,q1+.5)); h2=HA.interpolate(max(0,q1-.5)); li=(h1.x-h2.x)*(t_.y-h0.y)-(h1.y-h2.y)*(t_.x-h0.x)>0; ab_=math.hypot(t_.x-h0.x,t_.y-h0.y)
+                if li==(e[2]=='L') and ab_<17: paar.append((abs(q1-q0)+max(0,ab_-8)*1.2,j,i,round(q1-q0)))
+        jj,ii=set(),set(); wo=[]
+        for d_,j,i,v_ in sorted(paar):
+            if j in jj or i in ii or d_>24: continue
+            jj.add(j); ii.add(i); C.inst[i]=(f'SIGN_{signs.E1+j:02}',*C.inst[i][1:]); wo.append((signs.EK_ECHT[j][3],v_))
+        print('Echte Orte gesetzt',len(jj),'von',len(signs.EK_ECHT),wo,'ohne Platz',[e[3] for j,e in enumerate(signs.EK_ECHT) if j not in jj])
     print('Instanzen',len(C.inst),'Seile',cnt,round(time.time()-t0),'s')
     use={i[0] for i in C.inst}; ME={k_:b.mesh(k_,bv) for k_,(b,bv) in M.items() if k_ in use and k_!='AC'}
     for k_,me in ME.items():

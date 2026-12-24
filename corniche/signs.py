@@ -9,13 +9,20 @@ S+=[t[2:6] for t in SHOPS]
 # Schaufenster fuer die Ekbal-Strasse in Loran: Gattungsnamen, erfundene Namen und ein abgewandelter Konditorname
 EKBAL=[('صيدلية الإقبال','ar','#0c6b44','#ffffff'),('SUCRE MIEL PATISSERIE','en','#f4e9dc','#7a3b2e'),('لوران للعقارات','ar','#1b2f4a','#e9d39a'),('CAFE EL SARAYA','en','#2b1a12','#ecd2a0'),('بن الإقبال','ar','#5a2f14','#ffdf9c'),('خضروات وفاكهة لوران','ar','#2f7d32','#fff6b0'),('LORAN OPTICS','en','#ffffff','#10407a'),('مغسلة ومكوجي النظافة','ar','#1b77b5','#ffffff'),('بقالة الهدى','ar','#c4281c','#ffe98a'),('PHONE CORNER','en','#141414','#46c4f0'),('جزارة أولاد لوران','ar','#8f1414','#ffffff'),('مكتبة الإقبال','ar','#e8c23a','#1a1a1a'),('LA PLAGE BOUTIQUE','en','#e9e2d6','#1e1e1e'),('مخبز لوران','ar','#c98a2b','#ffffff')]
 E0=len(S); S+=EKBAL
+# Echte Orte an der Ekbal-Strasse zwischen Strassenbahn El Saraya und Haus 21 (Overture-Kartendaten, Hausnummern aus Branchenbuch):
+# (x, z in Kartenmetern, Strassenseite vom Meer aus, Schild ...). Gattungsnamen bleiben, Marken und Eigennamen sind abgewandelt.
+EK_ECHT=[(2312,-2668,'R','بتاع الشوكولاتة','ar','#3b2016','#f2c879'),(2319,-2668,'R','MASTERWOOD FURNITURE','en','#2a2a2a','#e6d3b0'),(2293,-2636,'L','THE BAKERY CORNER','en','#f3e6cf','#5b341c'),(2295,-2639,'L','HANSA BANK','en','#ffffff','#b5121b'),(2315,-2647,'R','أتيليه الإبداع','ar','#4b1238','#f5d6e8'),(2310,-2635,'L','سراي ماركت','ar','#0f6b3a','#ffffff'),(2324,-2626,'R','SPORTIMO','en','#101820','#e9ff3d'),(2325,-2627,'R','CAPRICCIO','en','#f6f0ea','#8a1f3d'),
+(2333,-2598,'L','الكنيسة الإنجيلية بالسراي','ar','#ece6d8','#2f3f5c'),(2352,-2574,'L','بنك الإسكندراني','ar','#ffffff','#d4581c'),(2357,-2588,'R','محمصة الرافعي','ar','#6b1f14','#ffd98a'),(2369,-2581,'R','AMMAR TOYS','en','#ffd21f','#c3172c'),(2371,-2575,'R','RED LINE CAFE','en','#a3121c','#ffffff'),(2347,-2542,'L','PIXEL SHOES','en','#111111','#ffffff'),(2366,-2553,'L','ليموزين مطار برج العرب','ar','#0c2f5e','#ffffff'),
+(2372,-2526,'L','ZOLA CAFE','en','#20352c','#efd9a7'),(2371,-2526,'L','THE PET SHOP','en','#2aa7a0','#ffffff'),(2378,-2529,'L','BALI SHOES','en','#efe7da','#1d1d1d'),(2376,-2520,'L','SPOONZ','en','#f26a21','#ffffff'),(2414,-2516,'R','مدرسة الإقبال القومية','ar','#1d4f8f','#ffffff'),(2400,-2498,'L','صيدليات المنى','ar','#ffffff','#0a7a45'),(2405,-2494,'L',"MACDAOUD'S",'en','#c8101e','#ffc915'),(2407,-2496,'L','DENTAL CLINIC','en','#f4fbff','#1777b8'),
+(2441,-2497,'R','البنك الوطني المصري','ar','#0b5a34','#f3a21b'),(2437,-2487,'R','MANDARIN','en','#111111','#ff7a14'),(2441,-2474,'R','WAFA TIJARI BANK','en','#fbb615','#4a1f10'),(2421,-2452,'L','الحسيناوي للملابس','ar','#1b1b1b','#e8d9b0'),(2436,-2439,'L','FAIRVIEW GUEST HOUSE','en','#e9e2d2','#30543c'),(2456,-2435,'R','VODACALL','en','#e2000f','#ffffff'),(2449,-2423,'L','MERMAIDA','en','#d9eef0','#17606b')]
+E1=len(S); S+=[e[3:] for e in EK_ECHT]
 def run():
     r=random.Random(2)
     for i,(a,la,bg,fg) in enumerate(S):
         im=Image.new('RGB',(1296,288),bg); d=ImageDraw.Draw(im); w=1160; ar=la=='ar'
         path='fonts/LalezarLat.ttf' if not ar else 'fonts/Lalezar.ttf' if i%3 else 'fonts/Cairo.ttf'; k={'direction':'rtl','language':'ar'} if ar else {}
         z=205; f=ImageFont.truetype(path,z)
-        while d.textlength(a,font=f,**k)>w: z-=5; f=ImageFont.truetype(path,z)
+        while d.textlength(a,font=f,**k)>w or (lambda b:b[3]-b[1]>225)(d.textbbox((0,0),a,font=f,**k)): z-=5; f=ImageFont.truetype(path,z)
         bb=d.textbbox((0,0),a,font=f,**k); d.text((648-(bb[0]+bb[2])/2,144-(bb[1]+bb[3])/2),a,font=f,fill=fg,**k)
         d.rectangle((10,10,1285,277),outline=fg,width=5)
         for _ in range(160): x=r.randrange(1296);y=r.randrange(288);l=r.randrange(5,50);c=im.getpixel((x,y));d.line((x,y,x,min(287,y+l)),fill=tuple(int(q*.95) for q in c),width=1)
