@@ -516,12 +516,20 @@ def main():
         for i,(m_,M_,c_) in enumerate(C.inst):
             if m_.startswith(('PH_','P_','FALAFEL','TEETISCH','MAST','BAUM')) and 'fahrer' not in m_ and M_.translation.z<.12: M_=M_.copy(); M_.translation.z=hz(M_.translation.x,M_.translation.y); C.inst[i]=(m_,M_,c_)
     # Ferne Umgebung
-    f=MB(); fv=[]; CO=['#b98d6b','#a87a5c','#c7b7a2','#b7a486','#cdb48c']; far=[]
+    f=MB(); fv=[]; CO=['#cbbfa8','#c0b299','#d6ccba','#b7a88f','#c6b7a3','#ab9d88','#d0bf9d','#bab4a8','#bd9f82','#d9d3c6'] if EK else ['#b98d6b','#a87a5c','#c7b7a2','#b7a486','#cdb48c']; far=[]
     for h in D['b']:
         pg=Polygon(P(h['p'])).buffer(0)
         if pg.geom_type=='Polygon' and pg.area>20 and not V.intersects(pg): far.append((shapely.geometry.polygon.orient(pg.simplify(.4)),max(2,h['f'])))
     osm=[(q,f_) for q,f_ in far if all(UM[j][0].intersection(q).area<.1*q.area for j in UT.query(q)) and (not MEER or q.distance(ME.see)>8)] if EK else []
     if EK: far=osm+[(shapely.geometry.polygon.orient(q.simplify(.4)),etagen(h_)+1) for q,h_ in UM if q.geom_type=='Polygon' and q.area>20 and h_>2 and not V.intersects(q)]
+    FE=json.load(open(HG+'/ferne_ekbal.json')) if MEER else None
+    if FE: # ganze Kueste und die Haeuser dahinter: echte Umrisse, gemessene Hoehen
+        TF_=shapely.STRtree([q for q,_ in far]); FQ=[q for q,_ in far]
+        for h_,*c_ in FE['haeuser']:
+            q=Polygon(list(zip(c_[::2],c_[1::2]))).buffer(0)
+            if q.geom_type!='Polygon' or V.intersects(q) or any(UM[j][0].intersection(q).area>.08*q.area for j in UT.query(q)) or any(FQ[j].intersection(q).area>.08*q.area for j in TF_.query(q)): continue
+            far.append((shapely.geometry.polygon.orient(q),etagen(h_)+1))
+        print('Ferne',len(far),'Haeuser')
     BB=box(-228,-178,172,222); g2=BB.difference(V).difference(platz).difference(unary_union([p for p,_ in far]).buffer(.4)).buffer(-2).buffer(2)
     for gx in range(-228,172,14) if not EK else ():
         for gy in range(-178,222,14):
@@ -529,12 +537,18 @@ def main():
             for z in getattr(q,'geoms',[q]):
                 if z.geom_type=='Polygon' and z.area>45: far.append((shapely.geometry.polygon.orient(Polygon(z.exterior)),r.randint(3,6)))
     for pg,fl in far:
-        co=list(pg.exterior.coords)[:-1]; nn=len(co); z=fl*3.05+1.2; f.add([(x,y,0) for x,y in co]+[(x,y,z) for x,y in co],[(i,(i+1)%nn,nn+(i+1)%nn,nn+i) for i in range(nn)]+[tuple(range(nn,2*nn))],'farwall'); fv+=[mats.h(r.choice(CO))]*(2*nn)
+        co=list(pg.exterior.coords)[:-1]; nn=len(co); z=fl*3.05+1.2; f.add([(x,y,0) for x,y in co]+[(x,y,z) for x,y in co],[(i,(i+1)%nn,nn+(i+1)%nn,nn+i) for i in range(nn)]+[tuple(range(nn,2*nn))],'farwall'); he_=r.uniform(.60,.86); cf=tuple(min(1,max(0,v*he_*r.uniform(.97,1.03))) for v in mats.h(r.choice(CO))[:3])+(1,); fv+=[cf]*(2*nn)
+        if MEER and fl>3: # Treppenhaus, Bruestung und Wassertanks machen die Dachlinie
+            k1=len(f.v); inn=pg.buffer(-2.2); bx=lambda x,y,z_,w,t,h_,c:f.box(x-w/2,y-t/2,z_,x+w/2,y+t/2,z_+h_,c)
+            if not inn.is_empty:
+                cc=inn.representative_point(); bx(cc.x,cc.y,z,3.4,3.,2.6,'farwall')
+                for _ in range(2): X0,Y0,X1,Y1=inn.bounds; x_,y_=r.uniform(X0,X1),r.uniform(Y0,Y1); inn.contains(Point(x_,y_)) and bx(x_,y_,z,1.4,1.4,1.7,'farwall')
+            fv+=[cf]*(len(f.v)-k1)
     k0=len(f.v); 
     if MEER: # fester Boden rundum nur auf der Landseite
-        c_=list(ME.ufer.coords); a_,b_=Vector(c_[0]),Vector(c_[-1]); u_=(b_-a_).normalized(); n_=Vector((-u_.y,u_.x)); n_=n_ if n_.dot(a_)<0 else -n_; land=Polygon([tuple(a_-u_*600),*c_,tuple(b_+u_*600),tuple(b_+u_*600+n_*900),tuple(a_-u_*600+n_*900)]).buffer(0).difference(V.buffer(-.4)); [tri(f,z_,-.05,'gasse') for z_ in getattr(land,'geoms',[land])]
+        uf=[tuple(q) for q in FE['ufer']]; land=Polygon([(-1500,-1100),*uf,(1100,1500),(1300,-1100)]).buffer(0).difference(V.buffer(-.4)); [tri(f,z_,-.05,'gasse') for z_ in getattr(land,'geoms',[land])]
     else: f.quad((-600,-600,-.08),(600,-600,-.08),(600,600,-.08),(-600,600,-.08),'gasse')
-    fv+=[(.5,.5,.5,1)]*(len(f.v)-k0); me=f.mesh('umgebung',0); at=me.color_attributes.new('c','FLOAT_COLOR','POINT'); at.data.foreach_set('color',[x for c in fv[:len(me.vertices)] for x in c]); C.big.append((me,(1,1,1,1)))
+    meer.ferne(f,FE,V,tri,ME,fv) if FE else None; fv+=[(.5,.5,.5,1)]*(len(f.v)-len(fv)); me=f.mesh('umgebung',0); at=me.color_attributes.new('c','FLOAT_COLOR','POINT'); at.data.foreach_set('color',[x for c in fv[:len(me.vertices)] for x in c]); C.big.append((me,(1,1,1,1)))
     if EK: # Schilder echter Orte an das naechste Ladenschild derselben Strassenseite
         SI_=[i for i,t in enumerate(C.inst) if t[0].startswith('SIGN_') and int(t[0][5:]) not in FEST]; pos_=lambda i:C.inst[i][1].translation; paar=[]
         for j,e in enumerate(signs.EK_ECHT):

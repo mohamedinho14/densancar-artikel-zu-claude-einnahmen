@@ -1,6 +1,6 @@
 """Ekbal-Strasse, letzter Abschnitt: Strassenbahn-Kreuzung El Saraya, Mauer und Wellenhaus, Corniche, Strand.
 Lage von Gleisen, Fahrbahnen und Haeusern aus der Karte; Aussehen nachempfunden, keine Bilder uebernommen."""
-import math,random,importlib.util,os,sys
+import math,random,importlib.util,os,sys,json
 import shapely
 import saft
 from shapely.geometry import LineString,Point,Polygon,box
@@ -87,6 +87,57 @@ def station(b,L=34.):
     while x<9.1: b.box(x-.08,-.08,.42,x+.08,.08,3.1,'dach_gruen'); b.tube([(x,0,2.5),(x,1.1,3.12)],.04,'dach_gruen',6); b.tube([(x,0,2.5),(x,-1.1,3.12)],.04,'dach_gruen',6); x+=4.5
     b.add([(-10,-1.7,3.05),(10,-1.7,3.05),(10,0,3.35),(-10,0,3.35),(10,1.7,3.05),(-10,1.7,3.05)],[(0,1,2,3),(3,2,4,5)],'dach_gruen'); b.add([(-10,-1.7,3.0),(10,-1.7,3.0),(10,0,3.3),(-10,0,3.3),(10,1.7,3.0),(-10,1.7,3.0)],[(3,2,1,0),(5,4,2,3)],'ek_weiss')
     for x in(-6.7,-2.2,2.3,6.8): b.box(x-.9,-.22,.82,x+.9,.22,.88,'wood_brown'); [b.box(x+q-.04,-.2,.42,x+q+.04,.2,.82,'iron') for q in(-.7,.7)]
+def ferne(f,FE,V,tri,ME,fv):
+    """Corniche, Ufermauer, Straende und Molen ausserhalb des Baufelds, einfach gehalten"""
+    from shapely.prepared import prep
+    Vp=prep(V.buffer(-.6)); r=random.Random(77)
+    def band(l,o0,o1,z0,z1,m,frei=True): # Streifen entlang einer Linie
+        q=[Vector(p) for p in l]
+        for i in range(len(q)-1):
+            if frei and (Vp.contains(Point(q[i])) and Vp.contains(Point(q[i+1]))): continue
+            n=[]
+            for j in(i,i+1): d=(q[min(len(q)-1,j+1)]-q[max(0,j-1)]).normalized(); n.append(Vector((-d.y,d.x)))
+            A=((*(q[i]+n[0]*o0),z0),(*(q[i+1]+n[1]*o0),z0),(*(q[i+1]+n[1]*o1),z1),(*(q[i]+n[0]*o1),z1)); f.quad(*A[::-1],m)
+    G,L=FE['strasse']; U=FE['ufer']
+    for l in(G,L): band(l,6.6,-6.6,.0,.0,'asphalt')
+    band(U,.3,-.3,.8,.8,'trim'); band(U,.3,.3,-2.6,.8,'ufer'); band(U,-.3,-.3,.8,-.1,'ufer') ; band(U,-.5,-13.,.06,.06,'gehweg')
+    innen=ME.ufer.buffer(7.5,cap_style=2)
+    for q in FE['sand']:
+        g=Polygon(q).buffer(0).difference(innen)
+        for z in getattr(g,'geoms',[g]):
+            if z.geom_type!='Polygon' or z.area<60: continue
+            tri(f,Polygon(z.exterior),-1.55,'sand'); c=list(shapely.geometry.polygon.orient(Polygon(z.exterior)).exterior.coords); w=list(shapely.geometry.polygon.orient(Polygon(z.exterior)).buffer(0).exterior.coords)
+            for a,e in zip(c,c[1:]): d=(Vector(e)-Vector(a)); d=d.normalized() if d.length>.01 else Vector((1,0)); n=Vector((d.y,-d.x))*9; f.quad((a[0]+n.x,a[1]+n.y,-2.7),(e[0]+n.x,e[1]+n.y,-2.7),(*e,-1.55),(*a,-1.55),'sand')
+    for q in FE['mole']: # Mole: Betonkrone, aussen Bloecke
+        g=shapely.geometry.polygon.orient(Polygon(q).buffer(0)); g=max(getattr(g,'geoms',[g]),key=lambda p:p.area); tri(f,Polygon(g.exterior),1.1,'concrete'); c=[Vector(p) for p in shapely.segmentize(LineString(g.exterior.coords),4.).coords]
+        for a,e in zip(c,c[1:]):
+            d=e-a
+            if d.length<.05: continue
+            d.normalize(); n=Vector((d.y,-d.x)); k=r.uniform(4.5,8); f.quad((*(a+n*k),-3.),(*(e+n*k),-3.),(*e,.7),(*a,.7),'fels'); f.quad((*a,.7),(*e,.7),(*e,1.1),(*a,1.1),'ufer')
+            for _ in range(4 if a.length<620 and Vector((a.x+100,a.y-350)).length<330 else 1): # Betonbloecke, kreuz und quer
+                p=a+d*r.uniform(0,4)+n*r.uniform(.3,k); t=r.uniform(.6,1.25); h=.75-(p-a).dot(n)/k*3.2; f.M=Matrix.Translation((p.x,p.y,h))@Matrix.Rotation(r.uniform(0,3.14),4,'Z')@Matrix.Rotation(r.uniform(-.55,.55),4,'X')@Matrix.Rotation(r.uniform(-.45,.45),4,'Y'); f.box(-t,-t*.62,-.9,t,t*.62,r.uniform(.15,.6),'fels','b')
+            f.M=Matrix.Identity(4)
+    fv+=[(.5,.5,.5,1)]*(len(f.v)-len(fv))
+    for h,*c in FE.get('buden',[]): # Cafes und Kabinen am Strand
+        q=shapely.geometry.polygon.orient(Polygon(list(zip(c[::2],c[1::2]))).buffer(0))
+        if q.geom_type!='Polygon' or innen.intersects(q): continue
+        co=list(q.exterior.coords)[:-1]; n=len(co); z=min(3.4,h)-1.5; col=r.choice(((.40,.37,.32,1),(.17,.27,.34,1),(.33,.25,.16,1),(.42,.39,.34,1),(.12,.20,.14,1))); f.add([(x,y,-2.4) for x,y in co]+[(x,y,z) for x,y in co],[(i,(i+1)%n,n+(i+1)%n,n+i) for i in range(n)]+[tuple(range(n,2*n))],'farwall'); fv+=[col]*(2*n)
+    # Sonnenschirme in Reihen, wie sie die Strandpaechter aufstellen
+    from shapely.ops import unary_union as uu
+    bud=uu([Polygon(list(zip(c[1::2],c[2::2]))).buffer(1.6) for c in FE.get('buden',[])]+[Polygon(q).buffer(2.5) for q in FE['mole']]); FA=[(.55,.03,.03,1),(.02,.10,.42,1),(.62,.40,.03,1),(.02,.26,.13,1),(.55,.53,.50,1),(.60,.16,.02,1)]
+    for q in FE['sand']:
+        g=Polygon(q).buffer(0).buffer(-3.).difference(bud).difference(innen.buffer(2)); 
+        if g.is_empty: continue
+        gp=prep(g); L=shapely.segmentize(LineString(U),3.3); c=[Vector(p) for p in L.coords]
+        for i in range(1,len(c)-1):
+            if Vector((c[i].x+100,c[i].y-350)).length>520: continue
+            d=(c[i+1]-c[i-1]).normalized(); n=Vector((-d.y,d.x)); fa=FA[(i//14)%len(FA)]
+            for k in range(3,18):
+                if r.random()<.42: continue
+                p=c[i]+n*(k*3.3+r.uniform(-.3,.3))+d*r.uniform(-.3,.3)
+                if not gp.contains(Point(p)): continue
+                z=-1.55; R=r.uniform(1.05,1.3); m=8; f.box(p.x-.03,p.y-.03,z,p.x+.03,p.y+.03,z+2.1,'iron','bt'); fv+=[(.5,.5,.5,1)]*(len(f.v)-len(fv)); col=fa if r.random()<.8 else r.choice(FA)
+                f.add([(p.x+R*math.cos(j*math.tau/m),p.y+R*math.sin(j*math.tau/m),z+1.95) for j in range(m)]+[(p.x,p.y,z+2.35)],[(j,(j+1)%m,m) for j in range(m)],'farwall'); fv+=[col]*(m+1)
 def bauen(C,ME,HA,an,V,free,hz,FAHR,GEHW,h,signs,FEST,schrift=None):
     """Alles, was nicht aus der gemeinsamen Strassenlogik kommt. an(s,off): s ab Meer"""
     r=random.Random(91); W=(1,1,1,1); b=MB(); T=lambda x,y,z,a,k=1.:Matrix.Translation((x,y,z))@Matrix.Rotation(a,4,'Z')@Matrix.Scale(k,4)
@@ -151,4 +202,4 @@ def bauen(C,ME,HA,an,V,free,hz,FAHR,GEHW,h,signs,FEST,schrift=None):
     # Saftbude an der Ecke
     x,y,a=an(16,FAHR/2+GEHW+2.6); b.M=T(x,y,.15,a+math.pi); saft.bude(b); b.M=Matrix.Identity(4); nr=signs.IDX('عصائر أبو فراس'); FEST.add(nr); C.inst.append((f'SIGN_{nr:02}',T(x,y,3.25,a+math.pi)@Matrix.Translation((0,2.42,0))@Matrix.Diagonal((1.5,1,1.05,1)),W)); vk=(T(x,y,.15,a+math.pi)@Matrix.Translation((.98,.35,0))).translation; C.inst.append(('P_verkaeufer',T(vk.x,vk.y,.15,a-math.pi/2),W))
     C.big.append((b.mesh('bahn',0),W))
-    return dict(gleise=[[list(c) for c in g.coords] for g in ME.gleise],corniche=[[list(c) for c in g.coords] for g in ME.fahr],ufer=[list(c) for c in U.coords],strand=[list(c) for c in ME.strand.coords],kreuz=[ME.X.x,ME.X.y],station=[list(q) for q in ST],bude=[x,y,a])
+    return dict(gleise=[[list(c) for c in g.coords] for g in ME.gleise],corniche=[[list(c) for c in g.coords] for g in ME.fahr],ufer=[list(c) for c in U.coords],ufer_lang=json.load(open(HG+'/ferne_ekbal.json'))['ufer'],strand=[list(c) for c in ME.strand.coords],kreuz=[ME.X.x,ME.X.y],station=[list(q) for q in ST],bude=[x,y,a])

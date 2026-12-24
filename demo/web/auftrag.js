@@ -12,9 +12,9 @@ export const PLAN=[
  // Kapitel 2
  {id:'taxi',lohn:700,st:[{t:'rede',wer:'bolya',o:[176,1],z:['bolya','karim','bolya2:bolya']},{t:'klau',art:['CAR_RTAXI','CAR_TAXI']},{t:'flieh',n:1},{t:'gast',n:2,art:['CAR_RTAXI','CAR_TAXI']}]},
  {id:'route',lohn:1800,st:[{t:'rede',wer:'zizo',o:[262,-1],z:['zizo','karim','zizo2:zizo']},{t:'sammle',o:[[233,1],[146,-1],[96,1],[45,1],[16,-1]],k:'route',uhr:95}]},
- {id:'schatten',nacht:1,lohn:2200,st:[{t:'rede',wer:'zizo',o:[262,-1],z:['zizo','karim','zizo2:zizo']},{t:'folge',von:258,bis:-120,v:5.6}]},
+ {id:'schatten',nacht:1,regen:.8,lohn:2200,st:[{t:'rede',wer:'zizo',o:[262,-1],z:['zizo','karim','zizo2:zizo']},{t:'folge',von:258,bis:-120,v:5.6}]},
  {id:'apotheke',lohn:0,st:[{t:'rede',wer:'mama',o:[158,1],z:['mama','karim']},{t:'sammle',o:[[190,-1]],k:'medizin',uhr:60},{t:'rede',wer:'hana',o:[190,-1],z:['hana','karim','hana2:hana']},{t:'rede',wer:'mama',o:[158,1],z:['mama3:mama','karim2:karim']}]},
- {id:'verrat',nacht:1,lohn:3000,st:[{t:'rede',wer:'bolya',o:[176,1],z:['bolya','karim','bolya2:bolya']},{t:'jagd',von:236,bis:-150,v:8.4},{t:'flieh',n:2}]},
+ {id:'verrat',nacht:1,regen:1,lohn:3000,st:[{t:'rede',wer:'bolya',o:[176,1],z:['bolya','karim','bolya2:bolya']},{t:'jagd',von:236,bis:-150,v:8.4},{t:'flieh',n:2}]},
  {id:'strasse',nacht:1,lohn:10000,st:[{t:'rede',wer:'shawky',o:[134,-1],z:['shawky','karim','shawky2:shawky','karim2:karim']},{t:'flieh',n:3},{t:'rede',wer:'bolya',o:[176,1],z:['bolya','karim3:karim']}]},
  // Kapitel 3: Meer und Corniche
  {id:'meer',lohn:4000,st:[{t:'rede',wer:'bolya',o:[-203,1],z:['bolya','karim','bolya2:bolya']},{t:'rede',wer:'reda',o:[-263,1],z:['reda','karim','reda2:reda']},{t:'liefere',o:[150,1]},{t:'flieh',n:2}]},
@@ -22,7 +22,7 @@ export const PLAN=[
  {id:'nachtmeer',nacht:1,lohn:9000,st:[{t:'rede',wer:'hana',o:[-198,1],z:['hana','karim','hana2:hana','karim2:karim']},{t:'rennen',von:230,bis:-192,n:3},{t:'flieh',n:3}]},
  {id:'palast',lohn:25000,st:[{t:'rede',wer:'mama',o:[158,1],z:['mama','karim','mama2:mama']},{t:'rede',wer:'reda',o:[-263,1],z:['reda','karim','reda2:reda','karim2:karim']}]}];
 const KAPITEL={6:'kapitel2',12:'kapitel3'};
-const FIG={mama:['mama','frau1'],shawky:['mann3','mann2'],zizo:['mann4','mann1'],bolya:['bolya','mann1'],hana:['frau2','frau1'],reda:['mann2','mann3'],karim:['karim']};
+const FIG={mama:['mama','frau1'],shawky:['mann3','mann2'],zizo:['mann4','mann1'],bolya:['bolya','mann1'],hana:['frau3','frau2'],reda:['mann2','mann3'],karim:['karim']};
 export const ZIELE=[['z_meer',-204,1],['z_bahn',14,1],['z_cafe',-168,1],['z_markt',27,1],['z_kirche',66,-1],['z_schuh',90,1],['z_kondi',133,-1],['z_burger',185,-1],['z_schule',198,1],['z_optik',215,-1],['z_pension',262,-1]];
 export class Auftraege{
   constructor(c){ Object.assign(this,{c,m:null,k:0,s:null,sterne:0,pol:[],npc:{},ziel:null,weg:null,wz:0,gast:null,dosen:[],ruf:0}); const T=c.TEST; let g=null; try{ g=T?null:JSON.parse(localStorage.getItem('alex-stand')||'null'); }catch{} this.n=g?.n||0; c.S.geld=g?.geld||0; this.netz(); this.saeule(); if(g?.eigen) this.tune(); this.beginn(); }
@@ -46,7 +46,7 @@ export class Auftraege{
   halt([s,sd]){ return this.c.an(s,sd>0?3.1:-1.3); }
   tune(){ this.eigen=1; const t=this.c.S.tt; if(t){ t.p={...t.p,kraft:5.4,vmax:20}; } }
   // ---- Ablauf
-  beginn(){ const c=this.c; this.m=PLAN[this.n]||null; this.k=0; if(this.m) c.nacht(!!this.m.nacht); if(this.m) this.schrittAn(); else { this.s={t:'gast',n:1e9,i:0}; this.gastNeu(); } }
+  beginn(){ const c=this.c; this.m=PLAN[this.n]||null; this.k=0; if(this.m) { c.nacht(!!this.m.nacht); if(this.m.regen) c.wetter?.(this.m.regen); } if(this.m) this.schrittAn(); else { this.s={t:'gast',n:1e9,i:0}; this.gastNeu(); } }
   schrittAn(){ const c=this.c,m=this.m,s=this.s={...m.st[this.k],i:0,z0:c.S.zeit}; this.ziel=null; this.dosen.forEach(d=>c.leb.remove(d.o)); this.dosen=[];
     if(s.t==='rede'){ const n=this.figur(s.wer),[x,y,,a]=this.punkt(s.o,5.35); Object.assign(n,{x,y,yaw:a+(s.o[1]>0?-1:1)*Math.PI/2}); n.l={x,y,yaw:n.yaw,wart:1,f:n.f}; if(!c.LEUTE.includes(n.l)) c.LEUTE.push(n.l); }
     if(s.t==='gast') this.gastNeu(); if(s.t==='sammle'){ this.dosen=s.o.map(o=>{ const [x,y]=this.punkt(o,4.75),g=this.dose(); g.position.set(x,y,1.05); c.leb.add(g); return {x,y,o:g}; }); if(s.uhr) s.ende=c.S.zeit+s.uhr; }
@@ -74,12 +74,12 @@ export class Auftraege{
   redeAn(s,n){ const c=this.c; if(c.auto()) c.einsteigen(); const a=n.yaw,x=n.x+Math.cos(a)*1.35,y=n.y+Math.sin(a)*1.35; const [u,v]=c.karte.frei(x,y,.3); c.stelle(u,v,Math.atan2(n.y-v,n.x-u)); n.yaw=Math.atan2(v-n.y,u-n.x); this.rede={s,n,i:-1,t:0,p:[u,v]}; document.body.classList.add('film'); this.zeile(); }
   zeile(){ const c=this.c,r=this.rede,s=r.s; r.i++; if(r.i>=s.z.length){ this.rede=null; c.Ton.still(); c.S.regie=null; document.body.classList.remove('film'); if(s.kauf){ if(c.S.geld<s.kauf){ c.meld(c.T('zuwenig').replace('%s',s.kauf)); this.s={t:'gast',n:2,i:0,zurueck:1}; this.gastNeu(); return; } c.S.geld-=s.kauf; this.tune(); c.Ton.kasse(); c.lackiere(c.S.tt,'#c98a12'); } this.weiter(); return; }
     const [k,w0]=s.z[r.i].split(':'),w=w0||k,txt=c.T(`r_${this.m.id}_${this.k}_${k}`); r.t=1.3+txt.length*.062; r.w=w; { const a=c.TX.ar[`r_${this.m.id}_${this.k}_${k}`]; if(a){ r.t=Math.max(r.t,1.5+a.length*.078); c.Ton.sprich(a,w==='mama'||w==='hana',1,{karim:1.02,shawky:.72,zizo:1.12,bolya:1.38,reda:.8,mama:.9}[w]||1); } } c.unter(c.T('w_'+w),txt); const n=r.n,[u,v]=r.p,von=w==='karim'?[n.x,n.y]:[u,v],auf=w==='karim'?[u,v]:[n.x,n.y],dx=auf[0]-von[0],dy=auf[1]-von[1],l=Math.hypot(dx,dy)||1,ex=dx/l,ey=dy/l,q=r.i%2?.42:-.42; let px=von[0]-ex*.75-ey*q*1.15,py=von[1]-ey*.75+ex*q*1.15; if(c.karte.ab(px,py)<.12){ px=von[0]+ex*.3-ey*q*1.7; py=von[1]+ey*.3+ex*q*1.7; } c.S.regie={p:[px,py,1.58],z:[auf[0],auf[1],1.47],f:34}; }
-  tippe(){ if(this.rede&&this.rede.i>=0){ this.zeile(); return true; } return false; }
-  redeLauf(dt){ if((this.rede.t-=dt)<0) this.zeile(); }
+  tippe(){ if(this.rede?.film){ if(this.rede.film.t>.4||this.rede.film.i) this.rede.film.ende(); return true; } if(this.rede&&this.rede.i>=0){ this.zeile(); return true; } return false; }
+  redeLauf(dt){ if(this.rede.film){ this.rede.film.lauf(dt); return; } if((this.rede.t-=dt)<0) this.zeile(); }
   // ---- Fahrgaeste
   passt(){ const a=this.c.auto()?.art; return this.s.art?this.s.art.includes(a):a==='TUKTUK'; }
   naechstes(art){ const c=this.c; let b=null,d=1e9; for(const p of[...c.FZ,...c.PARK]){ if(p.weg||p.pol||!art.includes(p.art)) continue; const x=p.o?p.x:p.m.elements[12],y=p.o?p.y:p.m.elements[13],q=Math.hypot(x-c.pos.x,y-c.pos.y); if(q<d){ d=q; b=[x,y]; } } return b; }
-  gastNeu(){ const c=this.c,s=this.s,A=['frau1','mann1','frau2','mann2','junge'].filter(n=>c.M.figuren[n]),n=A[Math.floor(Math.random()*A.length)]; let z,sd; do{ z=c.WA()+34+Math.random()*(c.WL()-c.WA()-64); sd=Math.random()<.5?-1:1; }while(Math.abs(z-c.amWeg(c.pos.x,c.pos.y)[1])<35); const [x,y,,a]=c.an(z,sd*5.2); this.gast={f:new c.Figur(n),x,y,yaw:a+(sd>0?-1:1)*Math.PI/2,wart:1,z,sd}; c.leb.add(this.gast.f.o); c.LEUTE.push(this.gast); }
+  gastNeu(){ const c=this.c,s=this.s,A=['frau1','mann1','frau2','frau3','mann2','junge'].filter(n=>c.M.figuren[n]),n=A[Math.floor(Math.random()*A.length)]; let z,sd; do{ z=c.WA()+34+Math.random()*(c.WL()-c.WA()-64); sd=Math.random()<.5?-1:1; }while(Math.abs(z-c.amWeg(c.pos.x,c.pos.y)[1])<35); const [x,y,,a]=c.an(z,sd*5.2); this.gast={f:new c.Figur(n),x,y,yaw:a+(sd>0?-1:1)*Math.PI/2,wart:1,z,sd}; c.leb.add(this.gast.f.o); c.LEUTE.push(this.gast); }
   gastLauf(dt,auto,v){ const c=this.c,g=this.gast,s=this.s; if(!g){ this.gastNeu(); return; } if(!this.passt()){ if(s.art){ this.ziel=this.naechstes(s.art); return; } const t=c.S.tt; this.ziel=t?[t.x,t.y]:null; return; } const [x,y]=g.sitz?this.halt([g.zz,g.zs]):this.halt([g.z,g.sd]); this.ziel=[x,y]; if(Math.hypot(auto.x-x,auto.y-y)>4.2||v>1.2) return;
     if(!g.sitz){ g.wart=0; g.sitz=1; auto.o.add(g.f.o); g.f.zeit(1,'sitzt',1); g.f.zeit(1,'sitzt',1); g.f.o.rotation.set(0,0,0); { const sz=c.SITZ[auto.art]; auto.art==='TUKTUK'||!sz?g.f.o.position.set(-.62,-.2,.18):g.f.o.position.set(sz[0]-.86,-sz[1],sz[2]-.02); } let z; do z=ZIELE[Math.floor(Math.random()*ZIELE.length)]; while(Math.abs(z[1]-g.z)<55); g.ort=z[0]; g.zz=z[1]; g.zs=z[2]; g.lohn=10+Math.round(Math.abs(z[1]-g.z)/12)*5; g.uhr=c.S.zeit; g.fz=auto; c.Ton.tuer(); c.meld(c.T('gast'+Math.floor(Math.random()*4))); }
     else { const tr=c.S.zeit-g.uhr<40?5:0; c.S.geld+=g.lohn+tr; c.Ton.kasse(); c.meld(c.T('bezahlt').replace('%s',g.lohn+tr)); g.fz.o.remove(g.f.o); c.leb.add(g.f.o); const [a,b]=c.an(g.zz,g.zs*5.2); Object.assign(g,{sitz:0,x:a,y:b,s:g.zz,off:g.zs*5.2,r:1,v:1.2,yaw:0,sd:g.zs}); this.gast=null; s.i++; this.sichern(); if(s.i>=s.n){ if(s.zurueck){ this.schrittAn(); } else this.weiter(); } } }

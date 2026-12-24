@@ -180,6 +180,19 @@ def fall(a,koerper,E,bilder=46):
     m.collision_settings.distance_min=.004; m.collision_settings.collision_quality=3; m.collision_settings.use_self_collision=True; m.collision_settings.self_distance_min=.003; m.point_cache.frame_start=1; m.point_cache.frame_end=bilder
     for i in range(1,bilder+1): sc.frame_set(i)
     n=bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); n.name=a.name+'f'; bpy.data.objects.remove(o); bpy.data.objects.remove(k); sc.frame_start,sc.frame_end=alt[:2]; sc.frame_set(alt[2]); return n
+def saeume(a,n=45):
+    """Offene Raender glatt ziehen, ohne dass sie schrumpfen (Taubin): sonst sieht der Saum ausgefranst aus"""
+    import bmesh
+    b=bmesh.new(); b.from_mesh(a); bmesh.ops.remove_doubles(b,verts=b.verts[:],dist=1e-5); N={v:[e.other_vert(v) for e in v.link_edges if e.is_boundary] for v in b.verts if v.is_boundary}; N={v:q for v,q in N.items() if len(q)==2}; I={w for v in N for e in v.link_edges for w in[e.other_vert(v)] if w not in N}; I2={w for v in I for e in v.link_edges for w in[e.other_vert(v)] if w not in N and w not in I}
+    for i in range(n):
+        for k in(.5,-.52):
+            c={v:v.co+((q[0].co+q[1].co)/2-v.co)*k for v,q in N.items()}
+            for v,x in c.items(): v.co=x
+        if i%5==0:
+            for M in(I,I2):
+                c={v:v.co+(sum((e.other_vert(v).co for e in v.link_edges),v.co*0)/max(1,len(v.link_edges))-v.co)*.5 for v in M}
+                for v,x in c.items(): v.co=x
+    b.to_mesh(a); b.free(); a.update(); return a
 def mit_robe(name,S,E=(0,0,1.6)):
     """Stoffteile (Galabeya, Kopftuch) dick machen, neu vernetzen und glaetten; danach mit dem Rest verbinden"""
     import bpy,bmesh
@@ -188,7 +201,7 @@ def mit_robe(name,S,E=(0,0,1.6)):
     for pre,dick,vox,it,rate in(('robe_',.012,.0075,10,.6),('tuch_',.005,.0036,12,.8)):
         R=[x for x in S if x[3].name.startswith(pre)]
         if not R: continue
-        a,_=netz(name+pre,R,None); a=fall(a,rb,E) if pre=='tuch_' else a; o=bpy.data.objects.new('tmp',a); sc.collection.objects.link(o); q=o.modifiers.new('s','SOLIDIFY'); q.thickness=dick; q.offset=0; q=o.modifiers.new('r','REMESH'); q.mode='VOXEL'; q.voxel_size=vox; q.use_smooth_shade=True; q=o.modifiers.new('g','SMOOTH'); q.factor=.5; q.iterations=it; q=o.modifiers.new('d','DECIMATE'); q.ratio=rate
+        a,_=netz(name+pre,R,None); a=saeume(fall(a,rb,E)) if pre=='tuch_' else saeume(a); o=bpy.data.objects.new('tmp',a); sc.collection.objects.link(o); q=o.modifiers.new('s','SOLIDIFY'); q.thickness=dick; q.offset=0; q=o.modifiers.new('r','REMESH'); q.mode='VOXEL'; q.voxel_size=vox; q.use_smooth_shade=True; q=o.modifiers.new('g','SMOOTH'); q.factor=.5; q.iterations=it; q=o.modifiers.new('d','DECIMATE'); q.ratio=rate
         r=bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(o); falten(r,pre,E,BV); k=len(me.materials); me.materials.append(R[0][3]); vs=[bm.verts.new(v.co) for v in r.vertices]
         for p in r.polygons:
             try: f=bm.faces.new([vs[i] for i in p.vertices]); f.material_index=k; f.smooth=True
@@ -213,7 +226,7 @@ def bildmat(n,dif,nor=None,tint=(1,1,1,1),ro=.8,alpha=False,sub=0.):
     if alpha: s.t.links.new(t.outputs[1],p.inputs['Alpha'])
     if sub: p.inputs['Subsurface Weight'].default_value=sub; p.inputs['Subsurface Radius'].default_value=(.02,.008,.004); p.inputs['Subsurface Scale'].default_value=.6
     return s.m
-def mensch(name,haltung='steht',sex='male',age='young',weight=0.,muscle=0.,afr=.35,kleid=(),haar=None,haut=None,braue='eyebrow001',bart=0,galabeya=None,tuch=None,tint={},alter=0.,hauttint=(.78,.62,.5,1),kopf=None,form={},stil=None,haarfarbe=(.012,.008,.006),grau=0.,fein=False):
+def mensch(name,haltung='steht',sex='male',age='young',weight=0.,muscle=0.,afr=.35,kleid=(),haar=None,haut=None,braue='eyebrow001',bart=0,galabeya=None,tuch=None,tint={},alter=0.,hauttint=(.78,.62,.5,1),kopf=None,form={},stil=None,haarfarbe=(.012,.008,.006),grau=0.,fein=False,tlang=11,saum=0.):
     """kleid: Namen von mhclo-Teilen. galabeya/tuch: Farbe oder None"""
     from mats import h
     V=body(sex,age,weight,muscle,afr); V=V+(body(sex,'old',weight,muscle,afr)-V)*alter if alter else V; P={'dreh':1.2,**POSE[haltung]}; 
@@ -230,9 +243,10 @@ def mensch(name,haltung='steht',sex='male',age='young',weight=0.,muscle=0.,afr=.
     if galabeya:
         rv,rF=robe(V); kr=V[SK['joints']['neck01____head']].mean(0)[1]-.25
         if tuch: rF=[f for f in rF if V[f[0]][:,1].min()<kr]
+        if saum: ys_=V[SK['joints']['foot.L____head']].mean(0)[1]+saum; rF=[f for f in rF if rv[f[0]][:,1].min()>ys_] # Tunika statt Galabeya: endet ueber dem Knie
         y0=min(V[q][1] for f,_ in rF for q in f); tight={q for f,_ in rF for q in f}; parts.append(('robe',rv,W0,BT,rF,None,None)); nk=V[SK['joints']['neck01____head']].mean(0)[1]; an=V[SK['joints']['foot.L____head']].mean(0)[1]; wx=abs(V[SK['joints']['wrist.L____head']].mean(0)[0]); body_=[f for f in body_ if V[f[0]][:,1].min()>nk-.35 and abs(V[f[0]][:,0]).max()<2.2 or V[f[0]][:,1].max()<an+1.2 or abs(V[f[0]][:,0]).min()>wx-.75]
     if tuch:
-        hv,hw,hf=kopftuch(V); parts.append(('tuch',hv,hw,np.zeros((1,2)),hf,None,None))
+        hv,hw,hf=kopftuch(V,lang=tlang); parts.append(('tuch',hv,hw,np.zeros((1,2)),hf,None,None))
     body_=[f for f in body_ if not all(q in dele for q in f[0])]
     pv=pose(V,[(V,W0)]+[(p,w) for _,p,w,*_ in parts],P); S=[(pv[0],BT,body_,(haare.haut('hautf_'+haut+str(hauttint[0]),find(haut+'.png'),hauttint) if stil is not None else bildmat('haut_'+haut+str(hauttint[0]),find(haut+'.png'),None,hauttint,.55,sub=.12)))]
     for (c,p,w,t,F,di,no),q in zip(parts,pv[1:]):
@@ -258,7 +272,7 @@ LEUTE={
  'karim':dict(stil='kurz',form=KARIM,hauttint=(.66,.49,.37,1),kleid=('namuhekam_male_polo_shirt','cortu_cargo_pants','shoes04'),haar='short04',weight=-.25,muscle=.1,tint={'namuhekam_male_polo_shirt':(.5,.1,.08,1),'short04':DU}),
  'karim_fahrer':dict(stil='kurz',form=KARIM,hauttint=(.66,.49,.37,1),haltung='fahrer',kleid=('namuhekam_male_polo_shirt','cortu_cargo_pants','shoes04'),haar='short04',weight=-.25,muscle=.1,tint={'namuhekam_male_polo_shirt':(.5,.1,.08,1),'short04':DU}),
  'fahrer2':dict(stil='kurz',form={'nose-scale-horiz-incr':.4,'head-round':.6,'head-fat-incr':.3,'nose-hump-incr':.2},hauttint=(.60,.44,.33,1),haltung='fahrer',kleid=('toigo_basic_tucked_t-shirt','toigo_wool_pants','shoes04'),haar='short04',weight=.2,tint={'toigo_basic_tucked_t-shirt':(.25,.3,.4,1),'short04':DU}),
- 'mama':dict(stil='frau',form={'nose-width2-incr':.3,'b-cheek-volume-incr':.4,'mouth-angles-up':.3,'b-eye-scale-incr':.2},hauttint=(.70,.53,.42,1),haltung='kocht',sex='female',weight=.5,muscle=-.6,alter=.3,haut='middleage_lightskinned_female_diffuse',galabeya='#5c4270',tuch='#c9a3a8',kleid=('shoes03',)),
+ 'mama':dict(stil='frau',form={'nose-width2-incr':.3,'b-cheek-volume-incr':.4,'mouth-angles-up':.3,'b-eye-scale-incr':.2},hauttint=(.70,.53,.42,1),haltung='kocht',sex='female',weight=.5,muscle=-.6,alter=.3,haut='middleage_lightskinned_female_diffuse',galabeya='#5c4270',tuch='#c9a3a8',tlang=15,kleid=('shoes03',)),
  'verkaeufer':dict(stil='kurz',form={'head-square':.5,'nose-width1-incr':.5,'nose-hump-incr':.5,'head-fat-incr':.4},hauttint=(.55,.40,.30,1),haltung='kocht',kleid=('toigo_basic_tucked_t-shirt','cortu_cargo_pants','shoes04'),haar='short01',weight=.45,afr=.45,tint={'toigo_basic_tucked_t-shirt':(.55,.52,.45,1),'short01':DU}),
  'mann1':dict(stil='kurz',form={'nose-hump-incr':.7,'head-rectangular':.5,'b-cheek-volume-decr':.4},hauttint=(.68,.51,.39,1),haltung='geht',kleid=('male_casualsuit03','shoes03'),haar='short04',weight=.2,tint={'short04':DU}),
  'mann2':dict(stil='alt',grau=.72,form={'nose-scale-vert-incr':.5,'nose-hump-incr':.5,'head-fat-incr':.3},hauttint=(.62,.46,.35,1),haltung='steht',haut='old_lightskinned_male_diffuse',age='old',galabeya='#b9b2a0|',kleid=('shoes03',),haar='short01',weight=.5,tint={'short01':(1.6,1.6,1.6,1)}),
@@ -267,6 +281,7 @@ LEUTE={
  'mann5':dict(stil='kurz',form={'head-diamond':.5,'nose-hump-incr':.35,'mouth-scale-horiz-incr':.4},hauttint=(.64,.47,.36,1),haltung='sitzt',kleid=('toigo_fisherman_sweater','toigo_wool_pants','shoes04'),haar='short04',weight=.1,tint={'toigo_fisherman_sweater':(.3,.5,.8,1),'short04':DU}),
  'frau1':dict(stil='frau',form={'nose-hump-incr':.3,'b-eye-scale-incr':.35,'mouth-upperlip-volume-incr':.3},hauttint=(.70,.53,.41,1),haltung='geht',sex='female',weight=.2,galabeya='#1c1b20',tuch='#b9a68a',kleid=('shoes03',)),
  'frau2':dict(stil='frau',form={'head-round':.4,'nose-point-width-incr':.3,'b-eye-scale-incr':.25},hauttint=(.64,.48,.37,1),haltung='steht',sex='female',weight=.1,galabeya='#4a2438',tuch='#cfc4b6',kleid=('shoes03',)),
+ 'frau3':dict(stil='frau',form={'nose-hump-incr':.2,'head-oval':.4,'b-eye-scale-incr':.4,'mouth-lowerlip-volume-incr':.3},hauttint=(.72,.55,.43,1),haltung='geht',sex='female',weight=-.05,galabeya='#7c5a4e',saum=5.6,tuch='#4a5468',tlang=9,kleid=('toigo_wool_pants','shoes04'),tint={'toigo_wool_pants':(1.3,2.1,4.2,1)}),
  'junge':dict(stil='junge',hauttint=(.68,.50,.38,1),haltung='geht',age='child',kleid=('toigo_fisherman_sweater','toigo_wool_pants','shoes06'),haar='short01',tint={'short01':DU,'toigo_fisherman_sweater':(.9,.8,.3,1)}),
  'bolya':dict(stil='locken',form={'head-square':.5,'nose-width1-incr':.4,'nose-scale-horiz-incr':.3,'chin-jaw-drop-incr':.3},hauttint=(.52,.38,.29,1),haltung='huefte',kleid=('male_casualsuit01','shoes05'),haar='afro01',weight=.3,afr=.45,tint={'male_casualsuit01':(.7,.7,.75,1),'afro01':DU}),
 }

@@ -1,7 +1,7 @@
 // Faustkampf und Reaktionen der Leute: Treffer, Flucht, Zurueckschlagen, Zurufe, Gespraeche am Strassenrand
 import * as THREE from 'three';
 const TAU=Math.PI*2,klemm=(x,a,b)=>Math.min(b,Math.max(a,x)),wink=a=>{ a=(a+Math.PI)%TAU; return a<0?a+Math.PI:a-Math.PI; };
-const FRAU={frau1:1,frau2:1,mama:1},_v=new THREE.Vector3();
+const FRAU={frau1:1,frau2:1,frau3:1,mama:1},_v=new THREE.Vector3();
 // Alle rufen Aegyptisch. Darunter steht die Uebersetzung, wenn das Spiel auf Deutsch oder Englisch laeuft
 const RUF={
  schreck:[['يا نهار أسود!','Ach du Schreck!','Oh my God!'],['الحقوني!','Hilfe!','Somebody help!'],['يا لهوي!','Oh nein!','Oh no!'],['حد يلحقنا!','Helft uns doch!','Somebody help us!'],['بوليس! يا بوليس!','Polizei! Polizei!','Police! Police!']],

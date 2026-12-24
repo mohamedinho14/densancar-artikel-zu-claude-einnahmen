@@ -191,7 +191,7 @@ def kulisse(C,HA,lines,an,free,hz,FAHR,GEHW,h,signs,FEST):
     def schild(name,s,off,da,z,kx,kz,vor): # vor = Abstand der Schildplatte nach vorn
         FEST.add(signs.IDX(name)); x,y,a=an(B0-s,off); C.inst.append((f'SIGN_{signs.IDX(name):02}',Matrix.Translation((x,y,z))@Matrix.Rotation(a+da,4,'Z')@Matrix.Translation((0,vor,0))@Matrix.Diagonal((kx,1,kz,1)),W))
     setz('EK_TOR',263,R+2.2,math.pi); schild('مدرسة الإقبال القومية',263,R+2.2,math.pi,5.35,1.12,1.0,.8)
-    for s,n in((228,'مركز لوران التعليمي'),(292,'للإعلان هنا')): setz('EK_TAFEL',s,FAHR/2+.7,-math.pi/2); schild(n,s,FAHR/2+.7,-math.pi/2,2.75,.9,1.8,.04)
+    for s,n in((228,'مركز لوران التعليمي'),(292,'للإعلان هنا')): setz('EK_TAFEL',s,FAHR/2+.7,-math.pi/2); schild(n,s,FAHR/2+.7,-math.pi/2,2.75,.9,1.8,.04); schild(n,s,FAHR/2+.7,math.pi/2,2.75,.9,1.8,.04)
     setz('EK_HALT',322,FAHR/2+.35,-math.pi/2); setz('EK_HALT',246,FAHR/2+.35,-math.pi/2)
     setz('EK_FEIGEN',283,FAHR/2+.72); setz('P_mann2',283.3,FAHR/2+1.5,-math.pi/2)
     setz('EK_MUETZEN',352,FAHR/2-1.1,.05,.0); setz('P_mann1',354.4,FAHR/2-1.2,math.pi,.0)
