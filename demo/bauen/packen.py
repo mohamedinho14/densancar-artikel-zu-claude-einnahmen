@@ -100,7 +100,7 @@ if 'ufer' in H: # Ufermauer, Bahnsteige, Saftbude; ausserhalb des Baufelds ist S
     META['meer']={k:[[round(float(v),2) for v in p] for p in H[k]] for k in('ufer','strand','station')}|{k:[[[round(float(v),2) for v in p] for p in l] for l in H[k]] for k in('gleise','corniche')}|dict(kreuz=[round(v,2) for v in H['kreuz']],bude=[round(v,2) for v in H['bude']]); META['rand']=[[round(v,1) for v in p] for p in H['rand']]; META['s0']=round(H['B0']-461,2)
 fest=np.array(im)>0; dist=np.where(fest,-ND.distance_transform_edt(fest),ND.distance_transform_edt(~fest))*r; ge=Image.new('L',(W_,H_),0); d=ImageDraw.Draw(ge); w=np.load(Z+'/welt.npz'); s=w['L'].reshape(-1,3)[:,0]==7
 for t_ in w['P'].reshape(-1,3,3)[s]: d.polygon(q(t_[:,:2]),fill=1)
-B=Bin('karte'); META['karte']=dict(x0=x0,y0=y0,r=r,w=W_,h=H_,ab=B.add(u8((dist+1)/8.)),geh=B.add(np.array(ge).astype('u1'))); B.zu(); META['wege']=[[[round(v,2) for v in p] for p in w_] for w_ in H['wege']+H.get('quer',[])]; META['haus']=[[[round(v,1) for v in p] for p in w_] for w_ in H['haus']]
+B=Bin('karte'); META['karte']=dict(x0=x0,y0=y0,r=r,w=W_,h=H_,ab=B.add(u8((dist+1)/8.)),geh=B.add(np.array(ge).astype('u1')),ra=B.add(u8(ND.distance_transform_edt(np.array(ge)==0)*r/6.))); B.zu(); META['wege']=[[[round(v,2) for v in p] for p in w_] for w_ in H['wege']+H.get('quer',[])]; META['haus']=[[[round(v,1) for v in p] for p in w_] for w_ in H['haus']]
 # --- Figuren
 for f in sorted(glob.glob(Z+'/fig_*.npz')):
     n=os.path.basename(f)[4:-4]; d=np.load(f); B=Bin('fig_'+n); P=d['P'].reshape(-1,3).astype('f').copy(); N_=d['N'].reshape(-1,3); M_=d['M'].reshape(-1)
