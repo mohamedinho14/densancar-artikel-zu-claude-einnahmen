@@ -7,7 +7,7 @@ from mathutils import Matrix,Vector
 B0=461. # Meter der Achse am Anfang der gebauten Strecke; Achse = B0 - s
 HAUS={
  370:dict(stil=0,col='#b9ae9e',laden=[('CANDY',2,'ek_weiss','SHOP_glass',1),('TAHONA',2,'ek_grau','SHOP_glass','ELSOGHAIRA')]),
- 126:dict(stil=0,col='#94806b',laden=[('صيدليات المنى',2,'ek_weiss','SHOP_glass',0),("MACDAOUD'S",3,'ek_rot','SHOP_burger',0),('TUER',1),('DENTAL CLINIC',1,'ek_weiss','SHOP_glass',0)]),
+ 126:dict(stil=0,col='#94806b',laden=[('صيدليات المنى',2,'ek_weiss','SHOP_glass',0),("MACDAOUD'S",3,'ek_rot','SHOP_burger','DENTAL CLINIC'),('TUER',1),('DIVINA BOUTIQUE',1,'ek_schwarz','SHOP_glass',0)]),
  178:dict(stil=1,col='#a39c91',laden=[('ZOLA CAFE',2,'ek_bronze','SHOP_cafe',0),('THE PET SHOP',1,'ek_weiss','SHOP_glass',0),('TUER',1),('BALI SHOES',1,'ek_schwarz','SHOP_glass',0),('حلواني',3,'ek_bronze','SHOP_glass',0)]),
  346:dict(stil=6,col='#cfc9bb',laden=[('PIXEL SHOES',2,'ek_weiss','SHOP_glass',0),('ليموزين مطار برج العرب',1,'ek_weiss','SHOP_glass',0),('TUER',1),('JOLLY & ROLLY',2,'ek_weiss','SHOP_glass',0),('BAZOOMBA',3,'ek_schwarz','SHOP_burger',0)]),
  261:dict(stil=8,col='#d9bd7a',alle=1),39:dict(stil=8,col='#d6b972',alle=1),73:dict(stil=8,col='#d9bd7a',alle=1),
@@ -16,11 +16,14 @@ HAUS={
  452:dict(stil=5,col='#d8cfbb',alle=1,laden=[('IVANCCI',2,'ek_schwarz','SHOP_glass',0),('IVANCCI',2,'ek_schwarz','SHOP_glass',0)]),
  140:dict(stil=7,col='#cdc3b0',ecke=3.,alle=1),
  # Abschnitt Tram - Meer, Laeden vom Landesinneren zum Meer
- 213:dict(stil=9,col='#d9d4ca',laden=[('CUENCA COFFEE',2,'ek_braun','SHOP_cafe',0),('الخواجة ينّاكي',1,'ek_blau','SHOP_glass',0),('مخبوزات قصر رابين',2,'ek_bronze','SHOP_glass',0),('PAPA CARLO',2,'ek_rot','SHOP_burger',0),('TUER',1),('STELLA CAFE',3,'ek_schwarz','SHOP_cafe',0),('SAIL & SEA',2,'ek_blau','SHOP_glass',0),('ALLURA',1,'ek_weiss','SHOP_glass',0),('LA POMME',3,'ek_gruen','SHOP_glass',1)]),
- 190:dict(stil=0,col='#c9bfaf',laden=[('SEL ET SUCRE',2,'ek_weiss','SHOP_glass',1),('TUER',1),('GLOBUS ENERGY',2,'ek_grau','SHOP_glass',0)]),
- 209:dict(stil=1,col='#b9b0a0',laden=[('مصاعد مجموعة طارق',1,'ek_grau','SHOP_roll',0),('TUER',1),('MISTER BREAD',2,'ek_braun','SHOP_cafe',0)]),
+ 213:dict(stil=9,col='#d9d4ca',laden=[('CUENCA COFFEE',2,'ek_braun','SHOP_cafe',0),('الخواجة ينّاكي',1,'ek_blau','SHOP_glass',0),('مخبوزات قصر رابين',2,'ek_bronze','SHOP_glass',0),('PAPA CARLO',2,'ek_rot','SHOP_burger',0),('TUER',1),('STELLA CAFE',3,'ek_schwarz','SHOP_cafe',0),('SAIL & SEA',1,'ek_blau','SHOP_glass',0),('FLAKKY',1,'ek_braun','SHOP_burger',0),('ALLURA',1,'ek_weiss','SHOP_glass',0),('LA POMME',2,'ek_gruen','SHOP_glass',1),('SOCCETTA',1,'ek_weiss','SHOP_glass',0)]),
+ 190:dict(stil=0,col='#c9bfaf',laden=[('SEL ET SUCRE',2,'ek_weiss','SHOP_glass',1),('CARABOU COFFEE',1,'ek_braun','SHOP_cafe',0),('TUER',1),('GLOBUS ENERGY',1,'ek_grau','SHOP_glass',0)]),
+ 209:dict(stil=1,col='#b9b0a0',laden=[('ROTTI REPUBLIC',1,'ek_schwarz','SHOP_burger','PREMIERE GYM'),('مصاعد مجموعة طارق',1,'ek_grau','SHOP_roll',0),('MISTER BREAD',2,'ek_braun','SHOP_cafe',0)]),
  120:dict(stil=7,col='#d8cfbc',ecke=2.5,alle=1,laden=[('GUZELLA',2,'ek_weiss','SHOP_glass',0),('TUER',1),('EASY ENGLISH ACADEMY',2,'ek_grau','SHOP_glass',0)]),
- 3:dict(stil=5,col='#cdc4b2',laden=[('SEDRA TRADE',2,'ek_grau','SHOP_roll',0),('TUER',1)]),
+ 459:dict(stil=0,col='#c4bdb0',laden=[('JILL',2,'ek_schwarz','SHOP_glass',0),('TUER',1)]),
+ 262:dict(stil=0,col='#bdb6a9',laden=[('بنك المحروسة',3,'ek_weiss','SHOP_glass',0),('TUER',1)]),
+ 450:dict(stil=0,col='#c2bbad',laden=[('صيدلية الخليلي',2,'ek_weiss','SHOP_glass',0),('TUER',1)]),
+ 3:dict(stil=5,col='#cdc4b2',laden=[('SEDRA TRADE',1,'ek_grau','SHOP_roll',0),('TUER',1),('صيدليات د. أسامة الطيب',2,'ek_weiss','SHOP_glass',0)]),
 }
 def farben():
     from mats import simple,h

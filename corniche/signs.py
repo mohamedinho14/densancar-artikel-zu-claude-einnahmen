@@ -21,6 +21,8 @@ EK_OST={'سراي ماركت':True,'البنك الوطني المصري':True,"
 E1=len(S); S+=[e[3:] for e in EK_ECHT]
 # Laeden, die nur in Videos der Strasse zu sehen sind (Namen abgewandelt), dazu Tafeln
 E2=len(S); S+=[('CANDY','en','#ffffff','#d6246e'),('TAHONA','en','#6e6a65','#ffffff'),('ELSOGHAIRA','en','#ffffff','#d6246e'),('JOLLY & ROLLY','en','#d9d6cf','#2a2a2a'),('BAZOOMBA','en','#141414','#f2b61c'),('IVANCCI','en','#141414','#e9e4da'),('حلواني','ar','#4d3b2b','#d9b36a'),('للإعلان هنا','ar','#6b1a1c','#f1e6d2'),('مركز لوران التعليمي','ar','#1f6fb0','#ffe14a')]
+# Laeden mit Hausnummern aus Branchenverzeichnissen (Namen abgewandelt)
+S+=[('CARABOU COFFEE','en','#f3efe6','#1f4f7a'),('ROTTI REPUBLIC','en','#f2c12e','#1d1d1d'),('PREMIERE GYM','en','#111111','#e23b2e'),('SOCCETTA','en','#f6d9e2','#a3245a'),('FLAKKY','en','#f7efe0','#b5441e'),('DIVINA BOUTIQUE','en','#1c1c1c','#e8d3a8'),('JILL','en','#f4f4f2','#1a1a1a'),('صيدليات د. أسامة الطيب','ar','#ffffff','#0b7a55'),('صيدلية الخليلي','ar','#ffffff','#1c5fa8'),('بنك المحروسة','ar','#ffffff','#1d3f8a')]
 IDX=lambda n:next(i for i in range(len(S)-1,-1,-1) if S[i][0]==n)
 def run():
     r=random.Random(2)
