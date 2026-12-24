@@ -1,0 +1,21 @@
+// Zeitliche Kantenglaettung: jedes Bild um Bruchteile eines Pixels versetzt, mit dem vorigen (zurueckgerechneten) Bild gemischt
+import * as THREE from 'three'; import {Pass,FullScreenQuad} from 'three/examples/jsm/postprocessing/Pass.js';
+const H=(i,b)=>{ let f=1,r=0; while(i>0){ f/=b; r+=f*(i%b); i=Math.floor(i/b); } return r; };
+export class TAA extends Pass{
+  constructor(kam,tiefe){ super(); this.k=kam; this.tiefe=tiefe; this.n=0; this.neu=true; this.alt=new THREE.Matrix4(); this.jetzt=new THREE.Matrix4(); const o={type:THREE.HalfFloatType,depthBuffer:false}; this.a=new THREE.WebGLRenderTarget(4,4,o); this.b=new THREE.WebGLRenderTarget(4,4,o); this.w=this.h=4;
+    this.m=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:false,uniforms:{t:{value:null},v:{value:null},z:{value:null},inv:{value:new THREE.Matrix4()},alt:{value:this.alt},g:{value:new THREE.Vector2()},j:{value:new THREE.Vector2()},neu:{value:1}},vertexShader:'varying vec2 u; void main(){ u=uv; gl_Position=vec4(position.xy,0.,1.); }',fragmentShader:`varying vec2 u; uniform sampler2D t,v,z; uniform mat4 inv,alt; uniform vec2 g,j; uniform float neu;
+vec3 E(vec3 c){ return c/(1.+max(c.r,max(c.g,c.b))); } vec3 A(vec3 c){ return c/max(1e-4,1.-max(c.r,max(c.g,c.b))); }
+vec3 Y(vec3 c){ return vec3(dot(c,vec3(.25,.5,.25)),dot(c,vec3(.5,0.,-.5)),dot(c,vec3(-.25,.5,-.25))); } vec3 Z(vec3 c){ return vec3(c.x+c.y-c.z,c.x+c.z,c.x-c.y-c.z); }
+vec3 H5(vec2 p){ vec2 q=p/g,c=floor(q-.5)+.5,f=q-c,f2=f*f,f3=f2*f,w0=-.5*f3+f2-.5*f,w1=1.5*f3-2.5*f2+1.,w2=-1.5*f3+2.*f2+.5*f,w3=.5*f3-.5*f2,w=w1+w2,m=(c+w2/w)*g,a=(c-1.)*g,b=(c+2.)*g; vec4 s=vec4(texture2D(v,vec2(m.x,a.y)).rgb,1.)*w.x*w0.y+vec4(texture2D(v,vec2(a.x,m.y)).rgb,1.)*w0.x*w.y+vec4(texture2D(v,m).rgb,1.)*w.x*w.y+vec4(texture2D(v,vec2(b.x,m.y)).rgb,1.)*w3.x*w.y+vec4(texture2D(v,vec2(m.x,b.y)).rgb,1.)*w.x*w3.y; return max(s.rgb/s.a,0.); }
+void main(){ vec3 c=max(texture2D(t,u).rgb,0.); c=min(c,vec3(60.)); vec3 e=Y(E(c)),m=vec3(0.),q=vec3(0.),lo=vec3(9.),hi=vec3(-9.); float d=1.; vec2 du=u;
+ for(int x=-1;x<=1;x++) for(int y=-1;y<=1;y++){ vec2 p=u+vec2(x,y)*g; vec3 k=Y(E(clamp(texture2D(t,p).rgb,0.,60.))); m+=k; q+=k*k; lo=min(lo,k); hi=max(hi,k); float a=texture2D(z,p).r; if(a<d){ d=a; du=p; } }
+ m/=9.; q=sqrt(max(q/9.-m*m,0.)); vec3 a0=max(lo,m-q*1.15),a1=min(hi,m+q*1.15);
+ vec4 w=inv*vec4(vec3(du,d)*2.-1.,1.); vec4 p=alt*vec4(w.xyz/w.w,1.); vec2 r=p.xy/p.w*.5+.5+(u-du); vec4 w2=vec4(0.);
+ if(neu>.5||r.x<0.||r.y<0.||r.x>1.||r.y>1.||p.w<0.){ gl_FragColor=vec4(c,1.); return; }
+ vec3 h=Y(E(H5(r))); vec3 mi=(a0+a1)*.5,ex=(a1-a0)*.5+1e-4,dd=h-mi,ts=abs(dd/ex); float mm=max(ts.x,max(ts.y,ts.z)); if(mm>1.) h=mi+dd/mm;
+ float be=length((r-u)/g),al=mix(.07,.16,clamp(be*.08,0.,1.)); gl_FragColor=vec4(A(max(Z(mix(h,e,al)),0.)),1.); }`}); this.q=new FullScreenQuad(this.m); this.c=new FullScreenQuad(new THREE.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:false,uniforms:{t:{value:null}},vertexShader:'varying vec2 u; void main(){ u=uv; gl_Position=vec4(position.xy,0.,1.); }',fragmentShader:'varying vec2 u; uniform sampler2D t; void main(){ gl_FragColor=texture2D(t,u); }'})); }
+  setSize(w,h){ this.w=w; this.h=h; this.a.setSize(w,h); this.b.setSize(w,h); this.neu=true; }
+  // vor dem Zeichnen: Kamera um einen Bruchteil eines Pixels verschieben
+  versatz(){ const k=this.k; k.updateProjectionMatrix(); k.updateMatrixWorld(); this.jetzt.multiplyMatrices(k.projectionMatrix,k.matrixWorldInverse); this.n=(this.n+1)%8; const x=(H(this.n+1,2)-.5)*2/this.w,y=(H(this.n+1,3)-.5)*2/this.h; this.m.uniforms.j.value.set(x,y); k.projectionMatrix.elements[8]+=x; k.projectionMatrix.elements[9]+=y; k.projectionMatrixInverse.copy(k.projectionMatrix).invert(); }
+  render(R,aus,ein){ const u=this.m.uniforms,k=this.k; u.t.value=ein.texture; u.v.value=this.a.texture; u.z.value=this.tiefe(); u.g.value.set(1/this.w,1/this.h); u.inv.value.multiplyMatrices(k.projectionMatrix,k.matrixWorldInverse).invert(); u.neu.value=this.neu?1:0; R.setRenderTarget(this.b); this.q.render(R); this.c.material.uniforms.t.value=this.b.texture; R.setRenderTarget(this.renderToScreen?null:aus); this.c.render(R); [this.a,this.b]=[this.b,this.a]; this.alt.copy(this.jetzt); this.neu=false; k.updateProjectionMatrix(); }
+}

@@ -18,3 +18,10 @@ Danach `demo/web` über einen beliebigen Webserver öffnen.
 
 ## Quellen
 three.js (MIT), n8ao (CC0), MakeHuman (CC0), Poly Haven (CC0), Kartendaten © OpenStreetMap-Mitwirkende, Overture Maps Foundation, Microsoft, Google Open Buildings (CC BY 4.0).
+
+## Geschichte und Kantenglättung
+
+- `web/auftrag.js`: Kapitel 1 mit sechs Missionen (Gespräche, Fahrgäste, Einsammeln, Liefern, Rennen, Flucht vor der Polizei), Wegsuche und Speichern im Browser
+- `web/story_texte.js`: alle Texte dazu auf Arabisch, Englisch und Deutsch
+- `web/taa.js`: zeitliche Kantenglättung
+- Mittagshimmel (`corniche/tex/ph/himmel_mittag_2k.hdr`): aus „Kloofendal 48d Partly Cloudy“ von Poly Haven (CC0) abgeleitet

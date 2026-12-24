@@ -1,5 +1,5 @@
 // Alle Geraeusche werden im Browser erzeugt, keine Tondateien
-let A=null,out,mot=null,rausch,still=false,ls=0,lh=0,lk=0;
+let sir=null,A=null,out,mot=null,rausch,still=false,ls=0,lh=0,lk=0;
 const ort=(x,y,p,l=26)=>1/(1+((x-p.x)**2+(y-p.y)**2)/l);
 function huell(g,t,a,h,r,v){ g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v,t+a); g.gain.setValueAtTime(v,t+a+h); g.gain.exponentialRampToValueAtTime(.0001,t+a+h+r); }
 function ger(f,q,v,l,typ='bandpass'){ const s=A.createBufferSource(),b=A.createBiquadFilter(),g=A.createGain(); s.buffer=rausch; s.loop=true; b.type=typ; b.frequency.value=f; b.Q.value=q; huell(g,A.currentTime,.004,.01,l,v); s.connect(b).connect(g).connect(out); s.start(A.currentTime,Math.random()); s.stop(A.currentTime+l+.1); }
@@ -15,4 +15,9 @@ export const Ton={
   tuer(){ if(!A) return; ger(180,1.2,.7,.12); ger(1400,1,.12,.05); },
   krach(k,x,y,p){ if(!A||A.currentTime-lk<.15) return; lk=A.currentTime; const v=Math.min(1,k/8)*ort(x,y,p,90); ger(130,.8,1.1*v,.25); ger(900,2,.5*v,.2); ger(3800,1,.22*v,.35); },
   kasse(){ if(!A) return; [880,1320].forEach((f,i)=>{ const o=A.createOscillator(),g=A.createGain(),t=A.currentTime+i*.09; o.frequency.value=f; huell(g,t,.005,.03,.35,.14); o.connect(g).connect(out); o.start(t); o.stop(t+.5); }); },
+  sieg(){ if(!A) return; [523,659,784,1047].forEach((f,i)=>{ const o=A.createOscillator(),g=A.createGain(),t=A.currentTime+i*.13; o.type='triangle'; o.frequency.value=f; huell(g,t,.01,.1,i===3?1.1:.3,.2); o.connect(g).connect(out); o.start(t); o.stop(t+1.6); }); },
+  pech(){ if(!A) return; [294,233,175].forEach((f,i)=>{ const o=A.createOscillator(),g=A.createGain(),t=A.currentTime+i*.28; o.type='sawtooth'; o.frequency.value=f; huell(g,t,.02,.16,.5,.08); o.connect(g).connect(out); o.start(t); o.stop(t+1); }); },
+  piep(f){ if(!A) return; const o=A.createOscillator(),g=A.createGain(),t=A.currentTime; o.type='square'; o.frequency.value=f; huell(g,t,.005,.12,.15,.07); o.connect(g).connect(out); o.start(t); o.stop(t+.5); },
+  sirene(an){ if(!A) return; if(an&&!sir){ const o=A.createOscillator(),l=A.createOscillator(),m=A.createGain(),f=A.createBiquadFilter(),g=A.createGain(); o.type='sawtooth'; o.frequency.value=960; l.type='triangle'; l.frequency.value=.33; m.gain.value=380; l.connect(m).connect(o.frequency); f.type='bandpass'; f.frequency.value=1200; f.Q.value=.8; g.gain.value=0; o.connect(f).connect(g).connect(out); o.start(); l.start(); sir={o,l,g}; } else if(!an&&sir){ sir.g.gain.setTargetAtTime(0,A.currentTime,.4); const q=sir; setTimeout(()=>{ q.o.stop(); q.l.stop(); },2500); sir=null; } },
+  sireneOrt(d){ if(sir) sir.g.gain.setTargetAtTime(.16/(1+d*d/700),A.currentTime,.1); },
   stumm(){ still=!still; if(out) out.gain.value=still?0:.55; } };

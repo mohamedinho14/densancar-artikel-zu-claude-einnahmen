@@ -68,7 +68,7 @@ def rund_limousine(taxi=0,seed=1,deko=1,kappen=(1,1,1,0)):
     def blech(P,m,fn=B,h=.032,sd=1,rand=.02,fe=None):
         for q in teile(P.buffer(-g,join_style=1)): haut(b,q,fn,m,h,sd,None,rand,fein=fe,hf=.012)
     vf=[SB(-1.1,.79,1.1,1),SB(-.95,.535,.95,.575)]; hf_=[SB(L-1.1,.79,L+1.1,1)]
-    blech(fro,GE,fe=vf); blech(stv,GE,fe=[SB(-1.1,.49,1.1,.55),SB(-1.1,.17,1.1,.25)]); blech(hin,GE,fe=hf_); blech(klap,GE,fe=[SB(L-.5,.79,L+.5,1)]); blech(sth,GE,fe=[SB(L-1.1,.5,L+1.1,.57),SB(L-1.1,.17,L+1.1,.25)])
+    blech(fro,GE,fe=vf); blech(stv,SW,fe=[SB(-1.1,.49,1.1,.55),SB(-1.1,.17,1.1,.25)]); blech(hin,GE,fe=hf_); blech(klap,GE,fe=[SB(L-.5,.79,L+.5,1)]); blech(sth,SW,fe=[SB(L-1.1,.5,L+1.1,.57),SB(L-1.1,.17,L+1.1,.25)])
     for sd in(1,-1):
         sp=lambda p,s,sd=sd:(lambda q:(q[0],q[1],q[2]))(B(p,s)) if sd>0 else (lambda q:(q[0],-q[1],q[2]))(B(-p,s))
         for P,m in((dv,SW if sd>0 or taxi else FL),(dh,SW)): blech(P,m,sp,sd=sd,fe=[SB(TV-.05,.8,TH+.05,1)])

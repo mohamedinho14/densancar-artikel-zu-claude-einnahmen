@@ -5,7 +5,7 @@ import bpy,shapely
 from shapely.geometry import Polygon,LineString,Point,box
 from shapely.ops import unary_union
 from mathutils import Matrix,Vector
-import signs,ekbal_echt as EE,echt,mats,modules,gmats,schrift,tuktuk2 as tuktuk,autos,autorund,cars2,leute,props
+import signs,ekbal_echt as EE,echt,mats,modules,gmats,schrift,tuktuk2 as tuktuk,autos,autorund,mikrobus,cars2,leute,props
 from modules import reveal,room,casement,shutter
 from mb import MB
 from city import City,tri,sweep
@@ -17,7 +17,7 @@ ORT=sys.argv[1] if len(sys.argv)>1 and sys.argv[1] in ORTE else 'gasse'; (OX,OZ)
 WF,WH=1.1,1.35; TF,TH=1.05,2.25; GF=4.35; FH=3.0; BW=3.3; HD=(1.35,2.75); FAHR=9.; GEHW=1.9
 def lager(name,fn):
     # fertige Fahrzeuge zwischenspeichern, gueltig solange sich die Quelltexte nicht aendern
-    import hashlib,pickle; k=hashlib.sha1(b''.join(open(f'{HG}/{f}.py','rb').read() for f in('autos','autorund','tuktuk2','tuktuk'))+name.encode()).hexdigest()[:12]; p=f'{HG}/out/lager/{name}_{k}.pkl'; os.makedirs(HG+'/out/lager',exist_ok=True)
+    import hashlib,pickle; k=hashlib.sha1(b''.join(open(f'{HG}/{f}.py','rb').read() for f in(('mikrobus','autos') if 'MIKRO' in name else ('autos','autorund','tuktuk2','tuktuk')))+name.encode()).hexdigest()[:12]; p=f'{HG}/out/lager/{name}_{k}.pkl'; os.makedirs(HG+'/out/lager',exist_ok=True)
     if os.path.exists(p): b=MB(); b.v,b.f,b.m,b.sm,b.mats=pickle.load(open(p,'rb')); return b
     b=fn(); pickle.dump((b.v,b.f,b.m,b.sm,b.mats),open(p,'wb')); return b
 def bauteile():
@@ -295,9 +295,9 @@ def ekbal_strasse(C,HA,lines,an,free,hz,COL,COLA,h):
     for li,l,sd in [(0,lines[0],-1),(0,lines[0],1)]+[(i,q,r.choice((-1,1))) for i,q in enumerate(lines) if i]: # Einbahnstrasse Richtung Meer: Parkreihe links in Fahrtrichtung; rechts nur an der Schulmauer ein paar
         s=5+r.random()*2
         while s<l.length-5:
-            off=sd*(FAHR/2-.98 if li==0 else 1.62); x,y,a=an(s,off,l); kf=r.choice(('CAR_RUND','CAR_RUND2','CAR_LIMO','CAR_RUND','CAR_RUND2','CAR_RTAXI','CAR_RUND','CAR_LIMO')); fr=min((q.distance(Point(x,y)) for k,q in enumerate(lines) if q is not l),default=99)
+            off=sd*(FAHR/2-.98 if li==0 else 1.62); x,y,a=an(s,off,l); kf=r.choice(('CAR_RUND','CAR_RUND2','CAR_LIMO','CAR_RUND','CAR_RUND2','CAR_RUND','CAR_RUND2','CAR_RTAXI','CAR_LIMO','CAR_MIKRO')); fr=min((q.distance(Point(x,y)) for k,q in enumerate(lines) if q is not l),default=99)
             if li==0 and sd>0 and not 236<EE.B0-s<300: s+=2; continue
-            if fr>5.6 and r.random()<((.95 if sd<0 else .5) if li==0 else .6) and free.contains(Point(x,y).buffer(.9)) and abs(s-START)>(3.6 if li==0 and sd>0 else -1): C.put(kf,x,y,hz(x,y)*.6,a+(math.pi if li==0 or r.random()<.5 else 0)+r.uniform(-.035,.035),h(r.choice(FA)))
+            if fr>5.6 and r.random()<((.95 if sd<0 else .5) if li==0 else .6) and free.contains(Point(x,y).buffer(.9)) and abs(s-START)>(3.6 if li==0 and sd>0 else -1): C.put(kf,x,y,hz(x,y)*.6,a+(math.pi if li==0 or r.random()<.5 else 0)+r.uniform(-.035,.035),h(r.choice(FA if kf!='CAR_MIKRO' else FA[:2]))); s+=.35*(kf=='CAR_MIKRO')
             s+=r.uniform(4.75,5.3)
     l=lines[0]
     for s,sd in [(q,(-1)**i) for i,q in enumerate(range(6,int(l.length)-4,26))]: # Laternen
@@ -319,6 +319,9 @@ def gaerten(C,lines,V,FP,road,an,r):
             while s<l.length-.4:
                 x,y,a=an(s,sd*(w+.12),l); x2,y2,_=an(s,sd*(w+2.6),l); ok=V.contains(Point(x,y)) and FP.distance(Point(x,y))>.25 and not FP.intersects(LineString([(x,y),(x2,y2)])) and min((q.distance(Point(x,y)) for q in lines if q is not l),default=99)>4.3 and road.distance(Point(x,y))>.04
                 if ok: lauf.append((x,y))
+                if EK and li==0 and ok and len(lauf)>3: # Mauerart wechselt innerhalb eines Laufs: dort trennen
+                    q=lambda z: EE.mauerart(l,[z],sd,WEG)
+                    if q(lauf[-1])!=q(lauf[-2]): mauer(b,lauf,r,q(lauf[0])); n+=1; lauf=lauf[-1:]
                 if (not ok or s+.5>=l.length-.4) and lauf:
                     if len(lauf)>4: mauer(b,lauf,r,EE.mauerart(l,lauf,sd,WEG) if li==0 else 0); n+=1; ges+=len(lauf)*.5
                     lauf=[]
@@ -351,7 +354,7 @@ def mauer(b,p,r,art=0):
             for z in(H+.2,2.25): b.box(.18,-.015,z,L-.18,.015,z+.03,'iron')
     a=p[-1]; b.M=Matrix.Translation((*a,.13)); b.box(-.18,-.18,0,.18,.18,2.55,'plaster'); b.box(-.23,-.23,2.55,.23,.23,2.66,'concrete'); b.M=Matrix.Identity(4)
 def main():
-    t0=time.time(); bpy.ops.wm.read_factory_settings(use_empty=True); mats.build(); gmats.build(); echt.HEIL=float(EK); echt.materialien(); (ekmat(),ek_farben(),EE.farben()) if EK else None; tuktuk.materialien(); autos.materialien(); autorund.materialien(); sc=bpy.context.scene; C=City(); r=C.r; V=box(-85,-105,85,125)
+    t0=time.time(); bpy.ops.wm.read_factory_settings(use_empty=True); mats.build(); gmats.build(); echt.HEIL=float(EK); echt.materialien(); (ekmat(),ek_farben(),EE.farben()) if EK else None; tuktuk.materialien(); autos.materialien(); autorund.materialien(); mikrobus.materialien(); sc=bpy.context.scene; C=City(); r=C.r; V=box(-85,-105,85,125)
     E=[(e['c'],e['w'],LineString(P(e['p'])),e['n'][0]) for e in D['e'] if len(e['p'])>3]
     if EK: # Strassenlinien in die freien Gassen zwischen den echten Haeusern ruecken (achse_ekbal.py); 10,6 m von Wand zu Wand
         from shapely.affinity import translate
@@ -404,7 +407,7 @@ def main():
     w=MB(); w.quad((x0,y0,-.044),(x1,y0,-.044),(x1,y1,-.044),(x0,y1,-.044),'pfuetze'); EK or C.big.append((w.mesh('pfuetzen',0),(1,1,1,1)))
     # Hauptgasse
     HA=weg(E,WEG or 'شارع فرنسا',V) if WEG is None or isinstance(WEG,str) else LineString(P(WEG)); rest=[l for c,w,l,_ in E]; free=V.difference(FP.buffer(.35))
-    M=bauteile(); [M.__setitem__(f'BAUM_{i}',(baum(i),0)) for i in range(3)] if EK else None; M['TUKTUK']=(lager('TUKTUK',lambda:tuktuk.tuktuk()),0); M['TUKTUK2']=(lager('TUKTUK2',lambda:tuktuk.tuktuk(0)),0); M['CAR_TAXI']=(lager('CAR_TAXI',lambda:autos.limousine(1)),0); M['CAR_LIMO']=(lager('CAR_LIMO',lambda:autos.limousine(0)),0); M['CAR_RUND']=(lager('CAR_RUND',lambda:autorund.rund_limousine(0,1)),0); M['CAR_RUND2']=(lager('CAR_RUND2',lambda:autorund.rund_limousine(0,5,0,(0,1,1,1))),0); M['CAR_RTAXI']=(lager('CAR_RTAXI',lambda:autorund.rund_limousine(1,3)),0); M['CAR_HATCH']=(cars2.car('hatch'),0)
+    M=bauteile(); [M.__setitem__(f'BAUM_{i}',(baum(i),0)) for i in range(3)] if EK else None; M['TUKTUK']=(lager('TUKTUK',lambda:tuktuk.tuktuk()),0); M['TUKTUK2']=(lager('TUKTUK2',lambda:tuktuk.tuktuk(0)),0); M['CAR_TAXI']=(lager('CAR_TAXI',lambda:autos.limousine(1)),0); M['CAR_LIMO']=(lager('CAR_LIMO',lambda:autos.limousine(0)),0); M['CAR_RUND']=(lager('CAR_RUND',lambda:autorund.rund_limousine(0,1)),0); M['CAR_RUND2']=(lager('CAR_RUND2',lambda:autorund.rund_limousine(0,5,0,(0,1,1,1))),0); M['CAR_RTAXI']=(lager('CAR_RTAXI',lambda:autorund.rund_limousine(1,3)),0); M['CAR_MIKRO']=(lager('CAR_MIKRO',lambda:mikrobus.mikrobus(2,1,1)),0) if EK else M['CAR_LIMO']; M['CAR_HATCH']=(cars2.car('hatch'),0)
     def an(s,off,l=HA): p=l.interpolate(s); q=l.interpolate(s+.4); d=Vector((q.x-p.x,q.y-p.y)).normalized(); nn=Vector((-d.y,d.x)); return p.x+nn.x*off,p.y+nn.y*off,math.atan2(d.y,d.x)
     # Kabel, Wimpel, Lichterketten quer ueber die Gassen
     k=MB(); cnt=0
@@ -563,9 +566,11 @@ def main():
     for i,(m_,mx,c) in enumerate(C.inst): # echte Haare
         if m_ in leute.HAARE: o=bpy.data.objects.new(f'HAAR_{m_}.{i}',leute.HAARE[m_]); o.matrix_world=mx; ci.objects.link(o)
     # Licht: tiefe Nachmittagssonne
-    wd=bpy.data.worlds.new('w'); sc.world=wd; wd.use_nodes=True; t=wd.node_tree; tc=t.nodes.new('ShaderNodeTexCoord'); mp=t.nodes.new('ShaderNodeMapping'); en=t.nodes.new('ShaderNodeTexEnvironment'); en.image=bpy.data.images.load(HC+'/tex/ph/kloppenheim_06_puresky_4k.hdr'); t.links.new(tc.outputs['Generated'],mp.inputs[0]); t.links.new(mp.outputs[0],en.inputs[0]); bg=[x for x in t.nodes if x.type=='BACKGROUND'][0]; t.links.new(en.outputs[0],bg.inputs[0]); bg.inputs[1].default_value=2.3
-    AZ=math.radians(float(os.environ.get('AZ','268'))); EL=math.radians(float(os.environ.get('EL','50'))); mp.inputs['Rotation'].default_value=(0,0,-(AZ-math.radians(180-360*.612)))
-    su=bpy.data.lights.new('sonne','SUN'); su.energy=7.5; su.color=(1,.86,.68); su.angle=math.radians(.6); so=bpy.data.objects.new('sonne',su); sc.collection.objects.link(so); so.rotation_euler=Vector((-math.cos(AZ)*math.cos(EL),-math.sin(AZ)*math.cos(EL),-math.sin(EL))).to_track_quat('-Z','Y').to_euler()
+    wd=bpy.data.worlds.new('w'); sc.world=wd; wd.use_nodes=True; t=wd.node_tree; tc=t.nodes.new('ShaderNodeTexCoord'); mp=t.nodes.new('ShaderNodeMapping'); en=t.nodes.new('ShaderNodeTexEnvironment'); HU=.59497 if EK else .612; en.image=bpy.data.images.load(HC+('/tex/ph/himmel_mittag_2k.hdr' if EK else '/tex/ph/kloppenheim_06_puresky_4k.hdr')); en.interpolation='Cubic'; t.links.new(tc.outputs['Generated'],mp.inputs[0]); t.links.new(mp.outputs[0],en.inputs[0]); bg=[x for x in t.nodes if x.type=='BACKGROUND'][0]; t.links.new(en.outputs[0],bg.inputs[0]); bg.inputs[1].default_value=3.1 if EK else 2.3
+    if EK: # sichtbarer Himmel tiefer blau als das Himmelslicht, sonst brennt er in der Kamera aus
+        b2=t.nodes.new('ShaderNodeBackground'); b2.name='sicht'; b2.inputs[1].default_value=1.35; hs=t.nodes.new('ShaderNodeHueSaturation'); hs.inputs['Saturation'].default_value=1.35; t.links.new(en.outputs[0],hs.inputs['Color']); t.links.new(hs.outputs[0],b2.inputs[0]); lp=t.nodes.new('ShaderNodeLightPath'); mx=t.nodes.new('ShaderNodeMixShader'); t.links.new(lp.outputs['Is Camera Ray'],mx.inputs[0]); t.links.new(bg.outputs[0],mx.inputs[1]); t.links.new(b2.outputs[0],mx.inputs[2]); t.links.new(mx.outputs[0],next(q for q in t.nodes if q.type=='OUTPUT_WORLD').inputs[0])
+    AZ=math.radians(float(os.environ.get('AZ','268'))); EL=math.radians(float(os.environ.get('EL','50'))); mp.inputs['Rotation'].default_value=(0,0,-(AZ-math.radians(180-360*HU)))
+    su=bpy.data.lights.new('sonne','SUN'); su.energy,su.color=(10.5,(1,.93,.82)) if EK else (7.5,(1,.86,.68)); su.angle=math.radians(.6); so=bpy.data.objects.new('sonne',su); sc.collection.objects.link(so); so.rotation_euler=Vector((-math.cos(AZ)*math.cos(EL),-math.sin(AZ)*math.cos(EL),-math.sin(EL))).to_track_quat('-Z','Y').to_euler()
     pl=bpy.data.lights.new('stand','POINT'); pl.energy=28; pl.color=(1,.8,.55); pl.shadow_soft_size=.05; po=bpy.data.objects.new('stand',pl); po.location=(xs_,ys_,2.0); sc.collection.objects.link(po)
     sc.render.engine='CYCLES'; c=sc.cycles; c.device='CPU'; c.use_denoising=True; c.max_bounces=6; c.transparent_max_bounces=12; c.sample_clamp_indirect=4; c.caustics_reflective=c.caustics_refractive=False; sc.render.use_persistent_data=True; sc.view_settings.view_transform='AgX'; sc.view_settings.exposure=float(os.environ.get('BEL','.8')); sc.view_settings.look='AgX - Punchy' if os.environ.get('LOOK')=='p' else 'AgX - Medium High Contrast'; echt.kamera(sc)
     cam={}

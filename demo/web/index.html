@@ -37,6 +37,11 @@ dl div{display:flex;gap:10px}dt{font-weight:700;min-width:88px}dd{opacity:.85}
 #tempo{position:absolute;right:20px;bottom:22px;font-size:1.7rem;font-weight:800;text-shadow:0 1px 6px rgba(0,0,0,.8);font-variant-numeric:tabular-nums}
 #tipp,#meldung{position:absolute;left:50%;transform:translateX(-50%);text-align:center;font-weight:600;text-shadow:0 1px 6px #000,0 0 2px #000}
 #tipp{bottom:15%}#meldung{bottom:8%;font-size:1.15rem;opacity:0;transition:opacity .3s;width:min(620px,70vw)}#meldung.da{opacity:1}
+#sterne{position:absolute;top:calc(max(16px,env(safe-area-inset-top)) + 34px);right:20px;font-size:1.7rem;letter-spacing:.08em;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.9)}#sterne.blink{animation:bl .7s steps(2) infinite}@keyframes bl{50%{opacity:.25}}
+#gross{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:8px;opacity:0;transition:opacity .35s;text-shadow:0 2px 18px rgba(0,0,0,.9)}#gross.da{opacity:1}#gross b{font-size:clamp(2.2rem,6.5vw,4.6rem);line-height:1.02;font-weight:800;letter-spacing:-.02em}#gross span{font-size:clamp(1rem,2.2vw,1.4rem);font-weight:600;max-width:34ch;margin:auto}#gross.gut b{color:var(--gelb)}
+#untertitel{display:none;position:absolute;left:0;right:0;bottom:0;height:16vh;background:#000;place-content:center;text-align:center;gap:2px;padding:0 6vw;font-size:clamp(1rem,2.1vw,1.35rem)}#untertitel b{color:var(--gelb);font-size:.8em}.film.an #untertitel{display:grid}.film.an #spiel::before{content:"";position:absolute;top:0;left:0;right:0;height:10vh;background:#000;z-index:2}.film #hud{visibility:hidden}
+#schwarz{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .4s}#schwarz.da{opacity:1;transition-delay:1s}
+#neu{padding:13px 18px;border-radius:4px;background:rgba(239,228,207,.12)}
 #hilfe{position:absolute;left:18px;top:max(16px,env(safe-area-inset-top));pointer-events:auto;background:var(--tief);padding:9px 14px;border-radius:4px}
 #touch{display:none}
 @media (pointer:coarse){#touch{display:block;pointer-events:auto}dl{display:none}#tipp{display:none}#karte{width:112px;height:112px;bottom:auto;top:calc(max(16px,env(safe-area-inset-top)) + 56px)}
@@ -49,10 +54,11 @@ dl div{display:flex;gap:10px}dt{font-weight:700;min-width:88px}dd{opacity:.85}
 <body>
 <main id="spiel">
 <canvas id="bild" tabindex="0" aria-label="Alexandria"></canvas>
-<div id="hud"><button id="hilfe" data-t="menue">Menü</button><div id="ziel" role="status"></div><div id="geld"></div><canvas id="karte" width="336" height="336" aria-hidden="true"></canvas><div id="tempo"></div><div id="tipp"></div><div id="meldung" role="status"></div>
-<div id="touch"><div id="stick"><i></i></div><div id="knoepfe"><button id="kH" data-t="hup"></button><button id="kB" data-t="schnell"></button><button id="kE" data-t="ein"></button></div></div></div>
+<div id="hud"><button id="hilfe" data-t="menue">Menü</button><div id="ziel" role="status"></div><div id="sterne" role="status"></div><div id="geld"></div><canvas id="karte" width="336" height="336" aria-hidden="true"></canvas><div id="tempo"></div><div id="tipp"></div><div id="meldung" role="status"></div>
+<div id="gross" role="status"></div><div id="touch"><div id="stick"><i></i></div><div id="knoepfe"><button id="kH" data-t="hup"></button><button id="kB" data-t="schnell"></button><button id="kE" data-t="ein"></button></div></div></div>
+<div id="untertitel" role="status"><b id="wer"></b><span id="satz"></span></div><div id="schwarz"></div>
 <div id="menue"><h1 lang="ar" dir="rtl">إسكندرية</h1><p id="unter" data-t="unter"></p>
-<div id="reihe"><button id="start" disabled data-t="start"></button><div id="sprachen"><button data-s="ar" lang="ar">العربية</button><button data-s="en" lang="en">English</button><button data-s="de" lang="de">Deutsch</button></div></div>
+<div id="reihe"><button id="start" disabled data-t="start"></button><button id="neu" data-t="neu"></button><div id="sprachen"><button data-s="ar" lang="ar">العربية</button><button data-s="en" lang="en">English</button><button data-s="de" lang="de">Deutsch</button></div></div>
 <div id="laden"><div id="leiste"><div id="balken"></div></div><p id="status"></p></div>
 <dl><div><dt>W A S D</dt><dd data-t="k1"></dd></div><div><dt data-t="maus"></dt><dd data-t="k4"></dd></div><div><dt>E</dt><dd data-t="k3"></dd></div><div><dt>Shift</dt><dd data-t="k2"></dd></div><div><dt data-t="leer"></dt><dd data-t="k5"></dd></div><div><dt>H</dt><dd data-t="k6"></dd></div><div><dt>C, M</dt><dd data-t="k7"></dd></div></dl>
 <p id="klein" data-t="demo"></p></div>

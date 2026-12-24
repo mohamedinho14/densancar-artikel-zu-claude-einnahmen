@@ -109,5 +109,5 @@ for f in sorted(glob.glob(Z+'/fig_*.npz')):
     t=[P.astype('f'),np.c_[n8(d['N'].reshape(-1,3)),d['M'].reshape(-1).astype('i1')],np.round(np.clip(d['U'].reshape(-1,2),0,1)*65535).astype('u2'),d['J'].reshape(-1,4).astype('u1'),u8(d['W'].reshape(-1,4)),np.c_[kopf,kopf,kopf,kopf]]; t,i=verschweissen(t); e=dict(zip('pnujwc',(B.add(x) for x in t)),i=B.add(i)); K=d['K']; e['k']=B.add(K.reshape(len(K),-1,12).astype('f2' if 0 else 'f')); e['bilder']=len(K); e['knochen']=K.shape[1]
     if 'HL' in d: e.update(hp=B.add(d['HP'].astype('f')),hr=B.add(d['HR'].astype('f')),hl=B.add(d['HL'].astype('u1')),hj=B.add(d['HJ'].astype('u1')),hw=B.add(u8(d['HW'])))
     META['figuren'][n]=e; B.zu()
-META['clips']=json.load(open(Z+'/clips.json')); j=json.load(open(Z+'/welt.json')); META['groesse']=j['groesse']; META['schichten']=j['schichten']; META['sonne']=[0.9395495,0.3419681,-0.0059691,-0.0163999]
+META['clips']=json.load(open(Z+'/clips.json')); j=json.load(open(Z+'/welt.json')); META['groesse']=j['groesse']; META['schichten']=j['schichten']; META.update(json.load(open(Z+'/sonne.json')))
 META['bytes']=sum(os.path.getsize(x) for x in glob.glob(WEB+'/*') if not x.endswith('meta.json')); json.dump(META,open(WEB+'/meta.json','w'),separators=(',',':')); print('meta',os.path.getsize(WEB+'/meta.json')>>10,'kB; zusammen',sum(os.path.getsize(x) for x in glob.glob(WEB+'/*'))>>20,'MB')

@@ -12,7 +12,7 @@ HAUS={
  346:dict(stil=6,col='#cfc4ab',laden=[('PIXEL SHOES',2,'ek_weiss','SHOP_glass',0),('ليموزين مطار برج العرب',1,'ek_weiss','SHOP_glass',0),('TUER',1),('JOLLY & ROLLY',2,'ek_weiss','SHOP_glass',0),('BAZOOMBA',3,'ek_schwarz','SHOP_burger',0)]),
  261:dict(stil=8,col='#d9bd7a',alle=1),39:dict(stil=8,col='#d6b972',alle=1),73:dict(stil=8,col='#d9bd7a',alle=1),
  472:dict(stil=4,col='#d3c7ae'),
- 151:dict(stil=3,col='#c9b996',alle=1,laden=[('',4,'ek_blau','SHOP_glass',0),('RED LINE CAFE',2,'ek_blau','SHOP_roll',0)]),
+ 151:dict(stil=3,col='#c9b996',alle=1,laden=[('',4,'ek_blau','SHOP_roll',0),('RED LINE CAFE',2,'ek_blau','SHOP_roll',0)]),
  452:dict(stil=5,col='#d8c8a4',alle=1,laden=[('IVANCCI',2,'ek_schwarz','SHOP_glass',0),('IVANCCI',2,'ek_schwarz','SHOP_glass',0)]),
  140:dict(stil=7,col='#cdbb98',ecke=3.,alle=1),
 }
@@ -22,6 +22,9 @@ def farben():
     import bpy # Bordsteine sind dort kaum noch gestrichen: verblasstes Grau statt Schwarz-Weiss
     for n,c in(('kerb_a','#aaa396'),('kerb_b','#716c63')): o=bpy.data.materials.get(n); (bpy.data.materials.remove(o) if o else None); simple(n,h(c),.8,noise=.5,sc=3)
     for i,c in enumerate(('#7d8a96','#3b3f49','#a89f92','#8c3a3a','#5b7f86','#c9b7ac','#b0707a','#2c4a6b')): simple(f'tuch{i}',h(c),.95,noise=.3)
+    import echt; from mats import N # Schulmauer unten: helle Spaltsteine statt roter Ziegel
+    o=bpy.data.materials.get('ziegel2'); (bpy.data.materials.remove(o) if o else None); s=N('ziegel2'); g=s.geo(); d,hd,ro=echt.scan(s,'red_brick_03',2.1); c=s.mix(s.ramp(s.bw(d),.05,.45),h('#7d7365'),h('#cdbfa6')); c=s.mix(s.math('MULTIPLY',s.ramp(s.noise(g,.7,8,.65),.45,.7),.35),c,h('#8f8370')); c=echt.schmutz(s,c,g,.9)
+    s.pbr(c,.88,s.n('ShaderNodeBump',{'Height':hd,'Strength':1.,'Distance':.02,'Normal':echt.kante(s,.014)}).outputs[0])
     simple('feige',h('#a9a83a'),.5,noise=.5); simple('halt_blau',h('#1f4d9c'),.4); simple('halt_rot',h('#b8201f'),.4); simple('alu_weiss',h('#d6d4cc'),.4,.2,noise=.12); simple('burger',h('#d08a35'),.6); simple('karton_rot',h('#a8231d'),.7,noise=.5)
 def teile(mk,FH):
     def erker(b):
@@ -162,7 +165,7 @@ def mauer(b,p,art):
         if L<.2: continue
         b.M=Matrix.Translation((a.x,a.y,.13))@Matrix.Rotation(math.atan2(d.y,d.x),4,'Z')
         if art=='schule': b.box(0,-.12,0,L,.12,H,'concrete'); b.box(0,-.17,H,L,.17,H+.1,'concrete')
-        elif art=='stein': b.box(0,-.12,0,L,.12,H,'plaster'); b.box(0,-.17,H,L,.17,H+.1,'trim'); b.box(0,-.17,0,L,.17,1.35,'ziegel2')
+        elif art=='stein': b.box(0,-.12,0,L,.12,H,'plaster'); b.box(0,-.17,H,L,.17,H+.1,'trim'); b.box(0,-.17,0,L,.17,1.62,'ziegel2'); b.box(0,-.20,1.62,L,.20,1.70,'trim'); [b.box(x-.03,-.135,1.7,x+.03,.135,H,'trim') for x in(.03,L/2)]
         else:
             b.box(0,-.12,0,L,.12,H,'plaster'); b.box(0,-.17,H,L,.17,H+.08,'trim'); b.box(-.22,-.22,0,.22,.22,2.7,'plaster'); b.box(-.28,-.28,2.7,.28,.28,2.85,'trim')
             for x in range(int((L-.5)/.13)): b.tube([(.3+x*.13,0,H+.05),(.3+x*.13,0,2.6)],.009,'iron',4)
@@ -179,11 +182,11 @@ def kulisse(C,HA,lines,an,free,hz,FAHR,GEHW,h,signs,FEST):
     setz('EK_TOR',263,R+2.2,math.pi); schild('مدرسة الإقبال القومية',263,R+2.2,math.pi,5.35,1.12,1.0,.8)
     for s,n in((228,'مركز لوران التعليمي'),(292,'للإعلان هنا')): setz('EK_TAFEL',s,FAHR/2+.7,-math.pi/2); schild(n,s,FAHR/2+.7,-math.pi/2,2.75,.9,1.8,.04)
     setz('EK_HALT',322,FAHR/2+.35,-math.pi/2); setz('EK_HALT',246,FAHR/2+.35,-math.pi/2)
-    setz('EK_FEIGEN',283,FAHR/2+.95); setz('P_verkaeufer',282,FAHR/2+1.5,math.pi)
+    setz('EK_FEIGEN',283,FAHR/2+.72); setz('P_mann2',283.3,FAHR/2+1.5,-math.pi/2)
     setz('EK_MUETZEN',352,FAHR/2-1.1,.05,.0); setz('P_mann1',354.4,FAHR/2-1.2,math.pi,.0)
     for s,o in((240,R+4),(251,R+5.5),(276,R+4.5),(305,R+5)): setz(f'EK_PALME_{r.randrange(2)}',s,o,r.uniform(0,6),0,W,r.uniform(.9,1.15))
     for s in(379,386,394,402): setz(f'BAUM_{r.randrange(3)}',s,-R-3.2-r.random()*2,r.uniform(0,6),0,W,r.uniform(2.,2.5))
     setz('BAUM_1',330,FAHR/2+.9,1.,.15,W,1.45); setz('BAUM_2',216,FAHR/2+.9,2.,.15,W,1.5); setz('BAUM_0',222,R+2.2,2.,.15,W,1.9)
     if os.environ.get('VERKEHR','1')=='1': # nur fuer Standbilder; im Spiel faehrt der Verkehr selbst
         F=['#d8d8d4','#1b1c1e','#a9abac','#701814','#6d7073']
-        for s,o,m in((318,-.7,'CAR_RUND'),(338,2.1,'CAR_TAXI'),(349,-.9,'CAR_RUND2'),(366,1.6,'CAR_RTAXI'),(383,-.4,'CAR_RUND'),(398,1.9,'CAR_LIMO'),(259,.9,'CAR_TAXI'),(244,-1.,'CAR_RUND2'),(420,.4,'CAR_RUND')): setz(m,s,o,math.pi+r.uniform(-.04,.04),0,h(r.choice(F)))
+        for s,o,m in((321,.9,'CAR_RTAXI'),(374,1.0,'CAR_MIKRO'),(343,-1.3,'CAR_RUND2'),(361,.9,'CAR_RTAXI'),(383,-.4,'CAR_MIKRO'),(398,1.9,'CAR_LIMO'),(259,.9,'CAR_TAXI'),(272,1.6,'CAR_MIKRO'),(331,.6,'CAR_MIKRO'),(244,-1.,'CAR_RUND2'),(420,.4,'CAR_RUND')): setz(m,s,o,math.pi+r.uniform(-.04,.04),0,h(F[0] if m=='CAR_MIKRO' else r.choice(F)))
