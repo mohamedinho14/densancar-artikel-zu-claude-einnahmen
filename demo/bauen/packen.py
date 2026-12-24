@@ -57,10 +57,13 @@ if os.path.exists(Z+'/fern.npz'):
     for n in sorted({k.split('|')[0] for k in d.files}): p,q,u,l=(d[f'{n}|{x}'] for x in 'PNUL'); META['fern'][n]=netz(B,p.reshape(-1,3),q.reshape(-1,3),np.c_[np.full((len(p)*3,3),255,'u1'),np.repeat(l,3).astype('u1')],u.reshape(-1,2))
     B.zu()
 # --- Aufstellung
-import subprocess
+import subprocess,math
 A=json.load(open(Z+'/aufstellung.json')); B=Bin('orte'); META['orte']={}
+STEHT=dict(P_mama='kocht',P_verkaeufer='kocht',P_mann2='steht',P_mann3='sitzt',P_mann5='sitzt',P_mann4='handy',P_frau2='steht',P_bolya='huefte'); META['steher']=[]
 for n,l in A.items():
-    if n.startswith('P_'): continue
+    if n.startswith('P_'):
+        if n in STEHT: META['steher']+=[[dict(P_mann5='mann1',P_verkaeufer='mann2').get(n,n[2:]),STEHT[n],*[round(float(q),3) for q in (m[3],m[7],m[11],math.atan2(m[4],m[0]))]] for m in np.array(l,'f').reshape(-1,15)]
+        continue
     a=np.array(l,'f').reshape(-1,15); a[:,12:15]=srgb(a[:,12:15]); META['orte'][n]=B.add(a)
 B.zu()
 # --- Lichtsonden: 6 Richtungen, tote Sonden (in Haeusern) aus den Nachbarn fuellen
