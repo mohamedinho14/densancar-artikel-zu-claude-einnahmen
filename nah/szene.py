@@ -7,7 +7,7 @@ def blau():
     t.links.new(sk.outputs[0],q.inputs['Color']); t.links.new(lp.outputs[0],m.inputs[0]); t.links.new(sk.outputs[0],m.inputs[6]); t.links.new(q.outputs[0],m.inputs[7]); t.links.new(m.outputs[2],bg.inputs[0])
 def bauen():
     bpy.ops.wm.open_mainfile(filepath=HG+'/out/umgebung.blend'); licht(staerke=5.2,himmel=2.); blau(); import strasse; strasse.bauen()
-    for m in('schuhladen','optiker','rechts','seite','autos_nah','autos_park'):
+    for m in('schuhladen','optiker','rechts','seite','ferne','autos_nah','autos_park'):
         if os.path.exists(f'{HG}/{m}.py'):
             try: __import__(m).bauen(); print(m,'ok',flush=True)
             except Exception as e: import traceback; traceback.print_exc()
