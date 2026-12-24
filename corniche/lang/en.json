@@ -1,0 +1,16 @@
+{
+ "menu.start": "Start",
+ "menu.continue": "Continue",
+ "menu.settings": "Settings",
+ "menu.language": "Language",
+ "menu.quit": "Quit",
+ "hud.money": "EGP",
+ "hud.speed": "km/h",
+ "hud.wanted": "Wanted",
+ "act.enter": "Enter car",
+ "act.exit": "Exit car",
+ "act.radio": "Radio",
+ "place.corniche": "Alexandria Corniche",
+ "place.raml": "Raml Station",
+ "place.zaghloul": "Saad Zaghloul Square"
+}

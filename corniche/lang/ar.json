@@ -1,0 +1,16 @@
+{
+ "menu.start": "ابدأ",
+ "menu.continue": "متابعة",
+ "menu.settings": "الإعدادات",
+ "menu.language": "اللغة",
+ "menu.quit": "خروج",
+ "hud.money": "جنيه",
+ "hud.speed": "كم/س",
+ "hud.wanted": "مطلوب",
+ "act.enter": "اركب العربية",
+ "act.exit": "انزل",
+ "act.radio": "الراديو",
+ "place.corniche": "كورنيش الإسكندرية",
+ "place.raml": "محطة الرمل",
+ "place.zaghloul": "ميدان سعد زغلول"
+}

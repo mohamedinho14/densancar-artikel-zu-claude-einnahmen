@@ -1,5 +1,9 @@
 # densancar-artikel-zu-claude-einnahmen
 
+## Corniche in 3D (aktuell)
+
+Realistisches 3D-Modell der Corniche am Saad-Zaghloul-Platz als Grundlage für Unreal: siehe [`corniche/`](corniche/README.md).
+
 ## Iskenderia
 
 Prototyp eines 3D-Open-World-Spiels im echten Stadtplan von Alexandria (Ägypten). Läuft im Browser mit Three.js, ohne Build-Schritt.
