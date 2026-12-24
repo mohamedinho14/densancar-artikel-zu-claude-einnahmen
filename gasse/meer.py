@@ -2,6 +2,7 @@
 Lage von Gleisen, Fahrbahnen und Haeusern aus der Karte; Aussehen nachempfunden, keine Bilder uebernommen."""
 import math,random,importlib.util,os,sys
 import shapely
+import saft
 from shapely.geometry import LineString,Point,Polygon,box
 from shapely.ops import unary_union,linemerge
 from mathutils import Matrix,Vector
@@ -35,6 +36,7 @@ def materialien():
     from mats import simple,h
     simple('schotter',h('#675b4b'),.95,noise=.6,sc=14); simple('schiene',h('#5a4c42'),.45,.7,noise=.3); simple('schwelle',h('#6f675c'),.9,noise=.4,sc=6); simple('sand',h('#b3a385'),.95,noise=.35,sc=3); simple('ufer',h('#ada491'),.75,noise=.35,sc=2); simple('fels',h('#8d8676'),.9,noise=.5,sc=2)
     simple('tram_blau',h('#1d4a8f'),.35,noise=.22,sc=2); simple('tram_creme',h('#e6dcc0'),.4,noise=.22,sc=2); simple('tram_dach',h('#9a978e'),.7,noise=.4); simple('tram_dunkel',h('#25272a'),.7,noise=.3); simple('tram_sitz',h('#3d6fa8'),.6); simple('dach_gruen',h('#2e6b57'),.5,noise=.25); simple('obst_o',h('#e8861c'),.55); simple('obst_g',h('#e8c53a'),.55); simple('obst_r',h('#b8322a'),.55); simple('wiese',h('#6f7d3f'),.95,noise=.6,sc=4)
+    saft.farben(simple,h)
     simple('meer',h('#1f5f73'),.12,noise=.2,sc=.3)
 def tram(b):
     """Ein Wagen der blau-weissen Ramleh-Bahn, 14 m, Fahrtrichtung +X"""
@@ -79,11 +81,6 @@ def teile(mk):
             b.add([(x,y,z0) for x,y in q]+[(x,0 if z0<0 else y-.14,z0) for x,y in q],[(i,i+1,k+i+1,k+i) for i in range(k-1)],m,True)
             if z0==0.: b.add([(x,y-.14,z0) for x,y in q]+[(x,y-.14,z1) for x,y in q],[(i,i+1,k+i+1,k+i) for i in range(k-1)],m,True)
     mk('EK_WELLE',welle)
-def bude(b):
-    """Saftbude an der Ecke zum Meer: offene Theke, haengendes Obst"""
-    b.box(-2.6,-1.6,0,2.6,-1.45,2.9,'plaster'); [b.box(x-.08,-1.6,0,x+.08,1.5,2.9,'plaster') for x in(-2.55,2.55)]; b.box(-2.9,-1.7,2.85,2.9,2.4,3.0,'dach_gruen'); b.box(-2.5,1.1,0,2.5,1.6,1.05,'ek_weiss'); b.box(-2.55,1.0,1.05,2.55,1.7,1.12,'trim'); b.box(-2.4,-1.4,0,2.4,-.9,1.9,'room'); r=random.Random(4)
-    for i in range(16): x=-2.35+i*.31; m=('obst_o','obst_g','obst_r')[i%3]; [b.lathe([(0,-.07),(.055,-.04),(.07,0),(.055,.04),(0,.07)],m,7,(x+r.uniform(-.02,.02),1.75,2.75-.13*k)) for k in range(5)]
-    for i in range(22): b.lathe([(0,0),(.05,.02),(.066,.06),(.05,.1),(0,.13)],('obst_o','obst_r','obst_g')[i//8],7,(-2.2+.2*i,1.35,1.12))
 def station(b,L=34.):
     """Bahnsteig mit Dach, Laenge entlang X"""
     b.box(-L/2,-1.35,0,L/2,1.35,.42,'concrete'); b.box(-L/2,1.2,.42,L/2,1.35,.44,'mark_hell'); b.box(-L/2,-1.35,.42,L/2,-1.2,.44,'mark_hell'); x=-9.
@@ -152,6 +149,6 @@ def bauen(C,ME,HA,an,V,free,hz,FAHR,GEHW,h,signs,FEST,schrift=None):
         for o in(1.1,2.5) if r.random()<.75 else (1.3,): X,Y=aussen(x,y,a,o+r.uniform(-.4,.4)); C.inst.append((f'FELS_{r.randrange(3)}',T(X,Y,-1.05-.25*o+r.uniform(-.2,.2),r.uniform(0,3.14))@Matrix.Rotation(r.uniform(-.5,.5),4,'X'),W))
     C.big.append((st.mesh('strand',0),W)); w=MB(); w.quad((-1500,-200,-2.2),(1500,-200,-2.2),(1500,2500,-2.2),(-1500,2500,-2.2),'meer'); C.big.append((w.mesh('meer',0),W))
     # Saftbude an der Ecke
-    x,y,a=an(16,FAHR/2+GEHW+2.6); b.M=T(x,y,.15,a+math.pi); bude(b); b.M=Matrix.Identity(4); nr=signs.IDX('عصائر أبو فراس'); FEST.add(nr); C.inst.append((f'SIGN_{nr:02}',T(x,y,3.25,a+math.pi)@Matrix.Translation((0,2.42,0))@Matrix.Diagonal((1.5,1,1.05,1)),W)); C.inst.append(('P_verkaeufer',T(*an(16,FAHR/2+GEHW+2.3)[:2],.15,a-math.pi/2),W))
+    x,y,a=an(16,FAHR/2+GEHW+2.6); b.M=T(x,y,.15,a+math.pi); saft.bude(b); b.M=Matrix.Identity(4); nr=signs.IDX('عصائر أبو فراس'); FEST.add(nr); C.inst.append((f'SIGN_{nr:02}',T(x,y,3.25,a+math.pi)@Matrix.Translation((0,2.42,0))@Matrix.Diagonal((1.5,1,1.05,1)),W)); vk=(T(x,y,.15,a+math.pi)@Matrix.Translation((.98,.35,0))).translation; C.inst.append(('P_verkaeufer',T(vk.x,vk.y,.15,a-math.pi/2),W))
     C.big.append((b.mesh('bahn',0),W))
     return dict(gleise=[[list(c) for c in g.coords] for g in ME.gleise],corniche=[[list(c) for c in g.coords] for g in ME.fahr],ufer=[list(c) for c in U.coords],strand=[list(c) for c in ME.strand.coords],kreuz=[ME.X.x,ME.X.y],station=[list(q) for q in ST],bude=[x,y,a])

@@ -100,7 +100,7 @@ if 'ufer' in H: # Ufermauer, Bahnsteige, Saftbude; ausserhalb des Baufelds ist S
     d.line(q(H['ufer']),fill=1,width=4)
     def kasten(x,y,a,l,b): c_,s_=math.cos(a),math.sin(a); d.polygon(q([(x+u*c_-v*s_,y+u*s_+v*c_) for u,v in((-l,-b),(l,-b),(l,b),(-l,b))]),fill=1)
     for x,y,a in H['station']: kasten(x,y,a,17,1.35)
-    kasten(*H['bude'][:2],H['bude'][2],2.9,1.8)
+    kasten(*H['bude'][:2],H['bude'][2],2.95,2.35)
     r_=Image.new('L',(W_,H_),1); ImageDraw.Draw(r_).polygon(q(H['rand']),fill=0); im=Image.fromarray(np.maximum(np.array(im),np.array(r_))); d=ImageDraw.Draw(im)
     META['meer']={k:[[round(float(v),2) for v in p] for p in H[k]] for k in('ufer','strand','station')}|{k:[[[round(float(v),2) for v in p] for p in l] for l in H[k]] for k in('gleise','corniche')}|dict(kreuz=[round(v,2) for v in H['kreuz']],bude=[round(v,2) for v in H['bude']]); META['rand']=[[round(v,1) for v in p] for p in H['rand']]; META['s0']=round(H['B0']-461,2)
 fest=np.array(im)>0; dist=np.where(fest,-ND.distance_transform_edt(fest),ND.distance_transform_edt(~fest))*r; ge=Image.new('L',(W_,H_),0); d=ImageDraw.Draw(ge); w=np.load(Z+'/welt.npz'); s=w['L'].reshape(-1,3)[:,0]==7
@@ -139,7 +139,7 @@ for f in sorted(glob.glob(Z+'/fig_*.npz')):
     kopf=np.zeros(len(P),'u1')
     if 'HL' in d:
         wu=np.r_[0,np.cumsum(d['HL'])[:-1]].astype(int); lg=np.linalg.norm(d['HP'][np.minimum(wu+d['HL'].astype(int)-1,len(d['HP'])-1)]-d['HP'][wu],axis=1) if len(wu) else np.zeros(1); wu=wu[d['HA']] if 'HA' in d else wu; D=cKDTree(d['HP'][wu]) if len(wu) else cKDTree([[99.,99.,99.]]); mass=1. if P[:,hoch].max()<5 else 10.; k_=np.array([len(x) for x in D.query_ball_point(P,.011*mass)]); kopf=(np.clip(k_/7.,0,1)*255).astype('u1'); kopf[M_!=2]=0; print('  Kopfhaut',(kopf>128).mean().round(3),'Strang',lg.mean())
-    t=[P.astype('f'),np.c_[n8(d['N'].reshape(-1,3)),d['M'].reshape(-1).astype('i1')],np.round(np.clip(d['U'].reshape(-1,2),0,1)*65535).astype('u2'),d['J'].reshape(-1,4).astype('u1'),u8(d['W'].reshape(-1,4)),np.c_[kopf,kopf,kopf,kopf]]; t,i=verschweissen(t); e=dict(zip('pnujwc',(B.add(x) for x in t)),i=B.add(i)); e['i2']=B.add(grob(t,i)); K=d['K']; e['k']=B.add(K.reshape(len(K),-1,12).astype('f2' if 0 else 'f')); e['bilder']=len(K); e['knochen']=K.shape[1]
+    t=[P.astype('f'),np.c_[n8(d['N'].reshape(-1,3)),d['M'].reshape(-1).astype('i1')],np.round(np.clip(d['U'].reshape(-1,2),0,1)*65535).astype('u2'),d['J'].reshape(-1,4).astype('u1'),u8(d['W'].reshape(-1,4)),np.c_[kopf,kopf,kopf,kopf]]; t,i=verschweissen(t); e=dict(zip('pnujwc',(B.add(x) for x in t)),i=B.add(i)); e['i2']=B.add(grob(t,i)); e['i3']=B.add(grob(t,i,.052)); K=d['K']; e['k']=B.add(K.reshape(len(K),-1,12).astype('f2' if 0 else 'f')); e['bilder']=len(K); e['knochen']=K.shape[1]
     if 'HL' in d: e.update(hp=B.add(d['HP'].astype('f')),hr=B.add(d['HR'].astype('f')),hl=B.add(d['HL'].astype('u1')),hj=B.add(d['HJ'].astype('u1')),hw=B.add(u8(d['HW'])))
     META['figuren'][n]=e; B.zu()
 META['clips']=json.load(open(Z+'/clips.json')); j=json.load(open(Z+'/welt.json')); META['groesse']=j['groesse']; META['schichten']=j['schichten']; META.update(json.load(open(Z+'/sonne.json')))

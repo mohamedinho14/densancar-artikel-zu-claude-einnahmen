@@ -190,9 +190,19 @@ def haus(c,poly,fl,seed,road,names,detail=True):
                 Q(0,W,z0,z1,m)
                 if roh and detail: k=max(1,round(W/3.6)); [b.box(W*j/k-.15 if 0<j<k else(0 if j==0 else W-.3),0,z0,W*j/k+.15 if 0<j<k else(.3 if j==0 else W),.02,z1,'concrete') for j in range(k+1)] if W>1.2 else None; b.box(0,0,z1-.28,W,.025,z1,'concrete')
                 if EK and f>=0 and W>3.4 and FP_FREI(mid,out): # Seiten- und Hofwaende: kleine Fenster, Klimageraete, Fallrohre
-                    for k in range(int((W-.8)/3.9)):
-                        xc=.4+3.9*(k+.5)+(W-.8-int((W-.8)/3.9)*3.9)/2
-                        if (seed+k)%3: P_('EK_FEN',xc,z0+1.); r.random()<.3 and P_('AC',xc+1.1,z0+.4)
+                    rs=random.Random(seed*131+i); teil=rs.uniform(2.75,3.3); nk=max(1,int((W-.7)/teil)); rand_=(W-nk*teil)/2; TYP=[rs.choice('FFFFKKB.') for _ in range(nk)]; r2=random.Random(seed*977+i*31+f)
+                    if TYP.count('.')==nk: TYP[0]='F'
+                    b.box(0,0,z1-.2,W,.018,z1-.02,'trim' if (seed+i)%3 else 'concrete')
+                    for k,t_ in enumerate(TYP): # je Achse gleich bis nach oben: Fenster, Kueche mit Waescheleine, Bad
+                        xc=rand_+teil*(k+.5)
+                        if t_=='F': P_('EK_FEN',xc,z0+1.); r2.random()<.40 and P_('AC',xc+.95,z0+.42)
+                        elif t_=='K': P_('EK_FEN',xc-.3,z0+1.); r2.random()<.22 and P_(f'WASH_{r2.randrange(1,4)}',xc-.1,z0-.08,-1.28); r2.random()<.3 and P_('AC',xc+.75,z0+.42)
+                        elif t_=='B': b.box(xc-.28,-.02,z0+1.65,xc+.28,.012,z0+2.2,'trim'); b.box(xc-.22,0,z0+1.70,xc+.22,.02,z0+2.15,'sf_dunkel'); [b.box(xc-.22,.02,z0+1.74+q*.1,xc+.22,.035,z0+1.79+q*.1,'sf_stahl') for q in range(4)]
+                    if f==0: # Fallrohre mit Abzweigen in jedes Stockwerk
+                        for k in range(1,nk,2) if nk>2 else (0,):
+                            x=rand_+teil*k+(.0 if nk>2 else .12); pm=rs.choice(('pvc','iron','pvc','concrete')); b.tube([(x,.09,.05),(x,.09,top+.5)],.055,pm,6)
+                            for g_ in range(fl): zz=GF+g_*FH+rs.uniform(.35,.5); b.tube([(x+rs.choice((-1,1))*.9,.06,zz+.16),(x,.09,zz)],.032,pm,5)
+                        for _ in range(int(W/6)): x=rs.uniform(.4,W-.4); b.tube([(x,.02,top),(x+rs.uniform(-.15,.15),.03,(GF+top)/2),(x+rs.uniform(-.1,.1),.02,GF)],.007,'kabel',3)
                 continue
             Q(0,mg,z0,z1,m); Q(W-mg,W,z0,z1,m)
             if roh: [b.box(max(0,min(W-.3,mg+k*BW-.15)),0,z0,max(0,min(W-.3,mg+k*BW-.15))+.3,.02,z1,'concrete') for k in range(nb+1)]

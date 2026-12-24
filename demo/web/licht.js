@@ -47,7 +47,7 @@ export function mach(art,{map=null,nor=null,orm=null,side=THREE.FrontSide,glas=0
   m.defines={['A_'+art.toUpperCase()]:1,STANDARD:'',...(map?{HATMAP:1}:{})}; m.customProgramCacheKey=()=>art+(map?1:0)+glas; m.userData.V=V;
   m.onBeforeCompile=s=>{ Object.assign(s.uniforms,V);
     s.vertexShader=`varying vec3 vWP; varying vec3 vWN; attribute vec4 aC; varying vec4 vC; varying vec2 vU; varying float vOff; varying vec3 vIn; flat varying float vRnd;
-`+({auto:`uniform vec4 uRad[4]; uniform vec2 uDreh;`,figur:`uniform sampler2D uK; attribute vec4 aJ; attribute vec4 aW; attribute vec4 aNM; varying float vM,vHo;`,haar:`uniform sampler2D uK; attribute vec4 aJ; attribute vec4 aW; attribute vec3 aT; attribute vec2 aS; uniform float uPx;`}[art]||'')+(art==='figur'||art==='haar'?`
+`+({auto:`uniform vec4 uRad[4]; uniform vec2 uDreh;`,figur:`uniform sampler2D uK; attribute vec4 aJ; attribute vec4 aW; attribute vec4 aNM; varying float vM,vHo;`,haar:`uniform sampler2D uK; attribute vec4 aJ; attribute vec4 aW; attribute vec3 aT; attribute vec2 aS; uniform float uPx,uHb;`}[art]||'')+(art==='figur'||art==='haar'?`
 mat4 kn(float j){ int k=int(j+.5)*3; vec4 a=texelFetch(uK,ivec2(k,0),0),b=texelFetch(uK,ivec2(k+1,0),0),c=texelFetch(uK,ivec2(k+2,0),0); return transpose(mat4(a,b,c,vec4(0,0,0,1))); }
 mat4 haut(){ return kn(aJ.x)*aW.x+kn(aJ.y)*aW.y+kn(aJ.z)*aW.z+kn(aJ.w)*aW.w; }`:'')+(art==='auto'||art==='glas'?`
 vec3 dreh(vec3 v,float a){ float c=cos(a),s=sin(a); return vec3(c*v.x+s*v.z,v.y,-s*v.x+c*v.z); } vec3 lenk(vec3 v,float a){ float c=cos(a),s=sin(a); return vec3(c*v.x-s*v.y,s*v.x+c*v.y,v.z); }`:'')+'\n'+s.vertexShader;
@@ -59,7 +59,7 @@ vU=uv;
 vec3 objectNormal=normal.xyz; vec3 transformed=position.xyz;`;
     if(art==='auto') vb+=`{ int w=int(aRad+.5); if(w>0){ vec4 c=uRad[w-1]; transformed-=c.xyz; transformed=dreh(transformed,uDreh.x/max(c.w,.1)); objectNormal=dreh(objectNormal,uDreh.x/max(c.w,.1)); if(c.x>.3){ transformed=lenk(transformed,uDreh.y); objectNormal=lenk(objectNormal,uDreh.y); } transformed+=c.xyz; } }`;
     if(art==='figur') vb+=`{ mat4 h=haut(); transformed=(h*vec4(position,1.)).xyz.zxy; objectNormal=normalize(mat3(h)*aNM.xyz).zxy; vM=aNM.w*127.; vHo=position.y; }`;
-    if(art==='haar') vb+=`{ mat4 h=haut(); transformed=(h*vec4(position,1.)).xyz.zxy; vec3 t=normalize(mat3(h)*aT).zxy; vec3 cl=(inverse(modelMatrix)*vec4(cameraPosition,1.)).xyz; vec3 sd=normalize(cross(t,cl-transformed)); transformed+=sd*aS.x*max(aS.y*1.25,length(cl-transformed)*uPx*min(1.,aS.y*5000.)); objectNormal=normalize(cross(sd,t)); if(dot(objectNormal,cl-transformed)<0.) objectNormal=-objectNormal; objectNormal=normalize(objectNormal+vec3(0,0,.35)); vU=vec2(aS.x,0.); vWN=t; }`;
+    if(art==='haar') vb+=`{ mat4 h=haut(); transformed=(h*vec4(position,1.)).xyz.zxy; vec3 t=normalize(mat3(h)*aT).zxy; vec3 cl=(inverse(modelMatrix)*vec4(cameraPosition,1.)).xyz; vec3 sd=normalize(cross(t,cl-transformed)); transformed+=sd*aS.x*max(aS.y*1.25*uHb,length(cl-transformed)*uPx*min(1.,aS.y*5000.)); objectNormal=normalize(cross(sd,t)); if(dot(objectNormal,cl-transformed)<0.) objectNormal=-objectNormal; objectNormal=normalize(objectNormal+vec3(0,0,.35)); vU=vec2(aS.x,0.); vWN=t; }`;
     if(art==='auto') s.vertexShader='attribute float aRad;\n'+s.vertexShader; if(art==='welt') s.vertexShader='attribute float aO; uniform float uPx;\n'+s.vertexShader;
     if(art==='welt') vb+='vOff=aO; if(vC.a>247.5&&vC.a<248.5){ vec3 w=(modelMatrix*vec4(position,1.)).xyz; transformed+=normal*max(0.,length(w-cameraPosition)*uPx*1.5-.006)/length(modelMatrix[0].xyz); }';
     s.vertexShader=s.vertexShader.replace('#include <beginnormal_vertex>',vb).replace('#include <begin_vertex>','').replace('#include <worldpos_vertex>',`vec4 worldPosition=vec4(transformed,1.);
@@ -76,7 +76,7 @@ vec3 uvn(vec3 n,vec2 uv,vec3 q,float k){ vec3 q0=dFdx(vWP),q1=dFdy(vWP); vec2 s0
 // Strassenschmutz: d = Abstand zum Bordstein, s = laengs/quer zur Strasse
 float rand_(vec2 p){ vec2 q=(p-uRr.xy)/uRr.zw; return q.x<0.||q.y<0.||q.x>1.||q.y>1.?6.:texture2D(uRa,q).r*6.; }
 void asphalt(inout vec3 a,inout vec3 q){ vec2 w=vWP.xy,s=vec2(dot(w,uSt),dot(w,vec2(-uSt.y,uSt.x))); float d=rand_(w),f=length(vWP-cameraPosition),g=fbm(w*.31),k=fbm(w*2.7+5.),h=dot(a,vec3(.3,.59,.11));
- a=mix(vec3(h)*vec3(1.02,1.,.96),a,.35)*(.27+.36*g+.14*k);
+ a=mix(vec3(h)*vec3(1.02,1.,.96),a,.35)*(.21+.30*g+.12*k);
  // Flicken: rechteckig ausgeschnitten und neu geteert, mit dunkler Naht
  vec2 z=vec2(7.3,3.7),c=floor(s/z),u=s-c*z; float r=h21(c+3.1),r2=h21(c+17.7),r3=h21(c*1.7+41.3); if(r<.42){ vec2 m=z*vec2(.3+.4*r2,.35+.3*r3),b=vec2(.5+2.1*r3,.35+1.1*r2),e=abs(u-m)-b+(k-.45)*.12; float i=max(e.x,e.y); float n=1.-smoothstep(-.02,.03,i); a*=mix(1.,r3>.3?.62+.2*k:1.22,n); a*=1.-.5*(1.-smoothstep(.02,.055,abs(i+.01)))*step(i,.1); q.b=mix(q.b,.82,n*.5); q.xy=mix(q.xy,vec2(.5),n*.35); }
  // Risse
