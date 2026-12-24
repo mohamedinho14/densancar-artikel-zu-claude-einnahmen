@@ -22,6 +22,13 @@ def rollo(b,x0,x1,z0,z1,y,mat,seed=0):
     b.add(V,F,mat); b.box(x0,y-.012,z0-.055,x1,y+.026,z0+.012,'re_rahmen')
     for x in(x0,x1): sg=1 if x==x0 else -1; b.box(min(x-sg*.05,x+sg*.03),y-.03,z0-.05,max(x-sg*.05,x+sg*.03),y+.045,z1,'re_rahmen')
     for f in(.12,.88): x=x0+(x1-x0)*f; b.box(x-.05,y+.02,z0-.02,x+.05,y+.045,z0+.05,'re_eisen'); b.tube([(x-.02,y+.05,z0-.0),(x-.02,y+.055,z0-.05),(x+.02,y+.055,z0-.05),(x+.02,y+.05,z0)],.006,'re_eisen',6)
+def flammen():
+    from PIL import Image,ImageDraw,ImageFilter
+    im=Image.new('RGB',(1000,370),'#0d0d10'); d=ImageDraw.Draw(im)
+    for y0,c in((120,'#c4513c'),(165,'#e9e4dc'),(210,'#d2674c'),(250,'#efeae2')):
+        for k in range(4): x=300+k*95; P=[(x-150+t*14,y0+22*math.sin(t*.45+k)-t*(2.2+k*.4)) for t in range(22)]; d.line(P,fill=c,width=9-k); d.line([(a,b+7) for a,b in P[:14]],fill=c,width=5)
+    d.arc((210,95,420,300),50,318,fill='#f4f1ea',width=30); d.rectangle((700,0,1000,370),fill='#24485a'); d.ellipse((760,150,960,350),fill='#111'); d.ellipse((805,195,915,305),fill='#8b979c'); [d.line((860,250,860+50*math.cos(a),250+50*math.sin(a)),fill='#22282b',width=9) for a in [k*1.256 for k in range(5)]]; d.polygon([(690,150),(790,60),(1000,40),(1000,130),(780,170)],fill='#7fa3b3')
+    im.filter(ImageFilter.GaussianBlur(1)).save(HG+'/out/flammen.png')
 def fenster(b,x,z,w,hh,zu):
     b.box(x-w/2,-.26,z,x+w/2,-.25,z+hh,'re_innen'); b.box(x-w/2-.07,-.05,z-.07,x+w/2+.07,.09,z,'re_beton')
     for s in(-1,1):
@@ -55,7 +62,15 @@ def bauen():
     b.tube([(-10.75,.13,0),(-10.75,.13,10.4)],.055,'re_rahmen',12); [b.box(-10.83,0,z,-10.67,.19,z+.05,'re_eisen') for z in(1.2,3.6,6.,8.6)]
     for k in range(7): z=3.36+.03*k+R.uniform(-.02,.02); b.tube([(-18+.77*i,.07+.012*k+R.uniform(0,.03),z-.10*abs(math.sin(i*1.1+k*.7))) for i in range(11)],R.choice((.006,.009,.013)),'re_kabel',6)
     [b.tube([(-13.9+.3*math.cos(i*.7)*(.6+.05*k),.1+.02*k,2.95+.17*math.sin(i*.7)+.02*k) for i in range(10)],.008,'re_kabel',6) for k in range(4)]
-    stell(b,'re_haus',.004)
+    # gruen verkleideter Laden am Nachbarhaus, Papierlaterne, dunkle Tafel mit Flammen
+    for x_ in(-20.9,-23.9): b.box(x_-.2,-.1,0,x_+.2,.35,3.4,'re_gruen')
+    b.box(-24.1,-.1,2.75,-20.7,.5,3.5,'re_gruen')
+    farbe('re_later','#b98a52',.7,schmutz=.4); O=b.M; b.M=Matrix.Translation((-10.75,.45,2.75)); b.lathe([(0,0),(.09,.0),(.11,.05),(.1,.26),(.13,.28),(.05,.36),(.012,.42),(0,.43)],'re_later',6,smooth=False); b.tube([(0,0,.42),(0,-.1,.95)],.003,'re_kabel',5); b.M=O
+    stell(b,'re_haus',.004); flammen(); tafel('re_tafel',(-11.17,.125,2.57),(-13.08,.125,2.57),(-13.08,.125,3.28),(-11.17,.125,3.28),bildmat('re_flammen',HG+'/out/flammen.png',.35))
+    try: # grosser dichter Strassenbaum weiter rechts
+        T=modell('island_tree_02','1k'); w=[o for o in T if not o.parent]; print('Baum',[(o.name,[round(v,1) for v in o.dimensions]) for o in T][:6])
+        for i,o in enumerate(w): o.location=(-28.5,1.1,-.1); k=9.5/max(1,max(q.dimensions.z for q in T)); o.scale=[k*v for v in o.scale]
+    except Exception as e: print('Baum',e)
     for i,(x,z) in enumerate(((-12.05,5.9),(-16.9,9.4),(-11.2,8.5))):
         V=[o for o in modell('exterior_aircon_unit','1k') if o.type=='MESH']
         for k,o in enumerate(V):

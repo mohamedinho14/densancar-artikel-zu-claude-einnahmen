@@ -9,7 +9,7 @@ GW=1.95; RT=-.14 # Breite des Gehwegs bis Aussenkante Bordstein, Hoehe der Fahrb
 R=random.Random(11)
 def ecke(x0,rich):
     """Gehweg vor einer Hausecke: rich=-1 Haus liegt bei x<x0, rich=1 bei x>x0; schmaler Streifen auch in der Seitenstrasse"""
-    r=1.5; s=.95; X=x0-rich*s; far=x0+rich*(12 if rich<0 else 22); P=[(far,0),(far,GW)]; P+=[(X+rich*r-rich*r*math.sin(a),GW-r+r*math.cos(a)) for a in [i/12*math.pi/2 for i in range(13)]]; P+=[(X,-16),(x0,-16),(x0,0)]
+    r=1.5; s=.95; X=x0-rich*s; far=x0+rich*(10.45 if rich<0 else 22); P=[(far,0),(far,GW)]; P+=[(X+rich*r-rich*r*math.sin(a),GW-r+r*math.cos(a)) for a in [i/12*math.pi/2 for i in range(13)]]; P+=[(X,-16),(x0,-16),(x0,0)]
     return Polygon(P)
 def material():
     s=N('st_pflaster'); f=textur('concrete_wall_008','2k'); uv=s.n('ShaderNodeTexCoord').outputs['UV']; a=s.n('ShaderNodeAttribute',attribute_name='ton').outputs['Color']; g=s.n('ShaderNodeTexImage',{'Vector':uv},image=bpy.data.images.load(f['diff'],check_existing=True)).outputs[0]
@@ -17,7 +17,7 @@ def material():
     kg=s.n('ShaderNodeTexVoronoi',{'Vector':s.pos(),'Scale':2.2}).outputs[0]; c=s.mix(s.ma('MULTIPLY',s.ramp(kg,(.035,1.),(.05,0.)),.55),c,h('#3b3733')) # Kaugummi
     b=s.n('ShaderNodeBump',{'Height':s.noise(120.,6,.7),'Strength':.35,'Distance':.002}).outputs[0]; s.p(Base_Color=c,Roughness=s.ma('ADD',s.ma('MULTIPLY',s.noise(14.),.3),.62),Normal=b)
     s=N('st_sand'); c=s.mix(s.noise(3.,9),h('#6f6656'),h('#a3967f')); s.p(Base_Color=s.mix(s.ramp(s.noise(60.,4),(.4,0.),(.6,.5)),c,h('#4a443b')),Roughness=.95,Normal=s.n('ShaderNodeBump',{'Height':s.noise(220.,5),'Strength':.6,'Distance':.003}).outputs[0])
-    pbr('st_bord','concrete_wall_008',1.4,ton='#b8a98f',hell=1.15,schmutz=.85,res='2k',fuss=0.); pbr('st_rampe','concrete_floor_worn_001',3.4,ton='#b3ab9b',hell=1.35,schmutz=.45)
+    pbr('st_bord','concrete_wall_008',1.4,ton='#b8a98f',hell=1.15,schmutz=.85,res='2k',fuss=0.); pbr('st_rampe','concrete_floor_worn_001',3.4,ton='#a39c8d',hell=1.2,schmutz=.75)
     # Fahrbahn: heller, vom Staub gebleichter Asphalt, dunklere Fahrspur, Risse, Flicken, Oel
     s=N('st_asphalt'); f=textur('asphalt_04'); g=textur('asphalt_02'); P=s.pos(); mp=s.n('ShaderNodeMapping',{'Vector':P,'Scale':(.33,.33,.33)}).outputs[0]; m2=s.n('ShaderNodeMapping',{'Vector':P,'Scale':(.62,.62,.62),'Rotation':(0,0,.7)}).outputs[0]
     im=lambda p,v,far:s.n('ShaderNodeTexImage',{'Vector':v},image=(lambda i:(None if far else setattr(i.colorspace_settings,'name','Non-Color'),i)[1])(bpy.data.images.load(p,check_existing=True))).outputs[0]
@@ -38,7 +38,7 @@ def senke(x,y): return .012*n2(x,y,.35)+.004*n2(x,y,2.)
 def bauen():
     material(); G=unary_union([ecke(0,-1),ecke(8,1)]); innen=prep(G.buffer(-.14)); L=.2; B_=.1; farben=['#d9c9b8','#cfbdac','#d6c4b5','#c8b8aa','#dccfbf','#c9b3a2','#bfb2a6']
     V=[];F=[];T=[];UV=[]
-    fehlt=[(R.uniform(-11,-1),R.uniform(.2,1.7)) for _ in range(3)]+[(R.uniform(9,28),R.uniform(.2,1.7)) for _ in range(6)]
+    fehlt=[(R.uniform(-10,-1),R.uniform(.2,1.7)) for _ in range(3)]+[(R.uniform(9,28),R.uniform(.2,1.7)) for _ in range(6)]
     def stein(cx,cy,w,d):
         if not innen.contains(Point(cx,cy)) or any(math.dist((cx,cy),q)<R.uniform(.08,.24) for q in fehlt): return
         t=h(R.choice(farben)); k=R.uniform(.82,1.08); t=tuple(k*v for v in t[:3])+(1,); z=senke(cx,cy)*.8+R.gauss(0,.0016); kx,ky=R.gauss(0,.006),R.gauss(0,.006); a=R.gauss(0,.008); g=.0022; u,v=R.random()*4,R.random()*4; f=.006; n0=len(V)
@@ -72,8 +72,8 @@ def bauen():
     strin=prep(G.buffer(-.09)); gitter('st_strasse',-32,-22,42,11.2,.12,lambda x,y:RT+senke(x,y)*1.6-.02*math.exp(-((y-GW-.25)/.3)**2)*(y>GW-.2),'st_asphalt',lambda x,y:not strin.contains(Point(x,y)) and(y>-.5 or 0<x<8))
     # Rampe rechts: Beton laeuft auf die Fahrbahn aus, davor das aufgebrochene Loch
     def rampe(x,y):
-        t=min(1,max(0,(y-.2)/2.9)); loch=max(0,1-((x+14.6)**2/.16+(y-2.)**2/.09)); u=min(1,max(0,min(-11.95-x,x+20)/1.3)); st=min(1,max(0,(y-GW+.12)/.12)); t=t*t*(3-2*t)*u+st*(1-u); return -.002+(RT+.012)*t+.006*n2(x,y,1.5)-.12*min(1,loch*2.5)-(.05 if y>2.95+.5*n2(x,0,1.2) or y>GW and -11.95-x<.35+.6*n2(0,y,1.4) else 0)
-    gitter('st_rampe',-20,0,-11.95,3.4,.04,rampe,'st_rampe')
+        t=min(1,max(0,(y-.2)/2.9)); loch=max(0,1-((x+14.6)**2/.16+(y-2.)**2/.09)); u=min(1,max(0,min(-10.4-x,x+20)/1.3)); st=min(1,max(0,(y-GW+.12)/.12)); t=t*t*(3-2*t)*u+st*(1-u); return -.002+(RT+.012)*t+.006*n2(x,y,1.5)-.12*min(1,loch*2.5)-(.05 if y>2.95+.5*n2(x,0,1.2) or y>GW and -10.4-x<.3+.5*n2(0,y,1.4) else 0)
+    gitter('st_rampe',-20,0,-10.4,3.4,.04,rampe,'st_rampe')
     # Einbahnschild an der Ecke
     farbe('st_rot','#b3161c',.35,schmutz=.35); farbe('st_weiss','#e6e4de',.4,schmutz=.35); farbe('st_mast','#a5a9a8',.42,.6,schmutz=.5); b=MB(); b.tube([(.45,1.55,-.1),(.46,1.55,2.75)],.028,'st_mast',14); O=b.M; b.M=Matrix.Translation((.46,1.6,2.45))@Matrix.Rotation(.25,4,'Z')@Matrix.Rotation(-math.pi/2,4,'X'); b.lathe([(0,0),(.3,0),(.302,.004),(.3,.006),(0,.006)],'st_rot',40,smooth=False); b.box(-.22,-.05,.0065,.22,.05,.008,'st_weiss'); b.M=O; stell(b,'st_schild',0)
     kleinkram()
@@ -90,7 +90,7 @@ def kleinkram():
     for i in range(1500):
         x=R.uniform(-19,30); u=R.random(); y,z=(R.uniform(.02,.12),0) if u<.25 else (GW+abs(R.gauss(0,.28))+.02,RT-.015) if u<.8 else (R.uniform(.1,1.8),.001) if u<.88 else (R.uniform(2.1,10),RT)
         if .0<x<8 and y<GW: continue
-        if -20<x<-11.9 and y<3.4: continue
+        if -20<x<-10.35 and y<3.4: continue
         O=b.M; b.M=Matrix.Translation((x,y,z+senke(x,y)+.002))@Matrix.Rotation(R.uniform(0,6.3),4,'Z'); k=R.random()
         if k<.5: r=R.uniform(.003,.013); b.lathe([(0,-r*.3),(r,.2*r),(r*.7,r*.8),(0,r)],'st_kies',6,smooth=True)
         elif k<.72: b.M=b.M@Matrix.Rotation(math.pi/2,4,'Y')@Matrix.Translation((-.004,0,0)); b.lathe([(0,0),(.0038,0),(.0038,.024),(0,.024)],'st_kippe',7)

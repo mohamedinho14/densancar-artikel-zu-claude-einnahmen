@@ -1,8 +1,12 @@
 """Alles zusammen: python szene.py bauen  -> out/nah.blend;  python szene.py bild name[,name] Breite Hoehe Proben Kerne"""
 from basis import *
 KAM=json.load(open(HG+'/kameras.json')) if os.path.exists(HG+'/kameras.json') else {}
+def blau():
+    # Sommerhimmel: kraeftiges Blau, nur fuer das direkt sichtbare Bild gesaettigter
+    t=bpy.context.scene.world.node_tree; sk=next(n for n in t.nodes if n.type=='TEX_SKY'); bg=next(n for n in t.nodes if n.type=='BACKGROUND'); q=t.nodes.new('ShaderNodeHueSaturation'); q.inputs['Saturation'].default_value=1.45; q.inputs['Value'].default_value=.8; m=t.nodes.new('ShaderNodeMix'); m.data_type='RGBA'; lp=t.nodes.new('ShaderNodeLightPath')
+    t.links.new(sk.outputs[0],q.inputs['Color']); t.links.new(lp.outputs[0],m.inputs[0]); t.links.new(sk.outputs[0],m.inputs[6]); t.links.new(q.outputs[0],m.inputs[7]); t.links.new(m.outputs[2],bg.inputs[0])
 def bauen():
-    bpy.ops.wm.open_mainfile(filepath=HG+'/out/umgebung.blend'); licht(); import strasse; strasse.bauen()
+    bpy.ops.wm.open_mainfile(filepath=HG+'/out/umgebung.blend'); licht(staerke=5.2); blau(); import strasse; strasse.bauen()
     for m in('schuhladen','optiker','rechts','autos_nah'):
         if os.path.exists(f'{HG}/{m}.py'):
             try: __import__(m).bauen(); print(m,'ok',flush=True)
