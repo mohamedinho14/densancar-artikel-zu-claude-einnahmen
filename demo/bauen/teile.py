@@ -2,7 +2,7 @@
 gruppe: bau | schild | ding | auto_<NAME>"""
 import bpy,sys,os,re,json,time,math,collections,numpy as np
 HD=os.path.dirname(os.path.abspath(__file__)); from PIL import Image; GR,ZIEL=sys.argv[1:3]; t0=time.time(); WEB=HD+'/../web/d'; bpy.ops.wm.open_mainfile(filepath=HD+'/../../gasse/out/'+os.environ.get('ORT','ekbal')+'.blend'); sc=bpy.context.scene
-SCH={'plaster':0,'concrete':1,'ziegel':2,'ziegel2':3}; GLAS=('laub','glass','vitrine','autoglas','folie','scheibe_tt','windschutz','klarglas'); AUTO=GR.startswith('auto_')
+SCH={'plaster':0,'concrete':1,'ziegel':2,'ziegel2':3}; GLAS=('laub','glass','vitrine','autoglas','folie','scheibe_tt','windschutz','klarglas'); AUTO=GR.startswith('auto_'); FEIN={'streuglas','blinkglas','ruecklicht','rueckfahr','reflektor','birne','lampengrund','klarglas','indicator','plate','tt_schild','taxi_nr','lb_nummer','lb_spruch','tt_heck','taillight','tacho'}
 ZIEL_DR={'HB_eisen':700,'HT_zu':420,'HT_auf':266,'HW_auf':420,'HW_zu':330,'AC':420,'SHOP_cafe':1700,'SHOP_glass':1500,'SHOP_roll':420,'HW_gitter':440,'WAESCHE':240,'FALAFEL':9000,'TEETISCH':1500,'MAST':900,'TANK':500,'DISH':260,'PH_covered_car':5000,'PH_':900}
 def gruppe(b):
     if b.startswith(('SIGN_','NAME_','WAND_')): return 'schild'
@@ -23,10 +23,18 @@ print(GR,len(ME),'Netze'); teile=[]; x=0
 for b in sorted(ME):
     me=ME[b]; T=sum(len(p.vertices)-2 for p in me.polygons); z=next((v for k,v in sorted(ZIEL_DR.items(),key=lambda a:-len(a[0])) if b.startswith(k)),None)
     if AUTO: z={'TUKTUK':42000,'TUKTUK2':30000}.get(b,42000)
+    fein=None
+    if AUTO: # Lampen und Schilder nicht vereinfachen, sonst laufen die Farben ineinander
+        import bmesh; ix={i for i,m in enumerate(me.materials) if m and m.name in FEIN}; me=me.copy(); fein=me.copy()
+        for k_,drin in((me,False),(fein,True)):
+            bm=bmesh.new(); bm.from_mesh(k_); bmesh.ops.delete(bm,geom=[f for f in bm.faces if (f.material_index in ix)!=drin],context='FACES'); bm.to_mesh(k_); bm.free()
+        T=sum(len(p.vertices)-2 for p in me.polygons)
     o=objekt(b,me)
     if z and T>z*1.1:
         w=o.modifiers.new('w','WELD'); w.merge_threshold=.0004; d=o.modifiers.new('d','DECIMATE'); d.ratio=z/T
     r=bpy.data.meshes.new_from_object(o.evaluated_get(dg())); bpy.data.objects.remove(o); q=objekt('T_'+b,r)
+    if fein and len(fein.polygons):
+        q2=objekt('F_'+b,fein); bpy.ops.object.select_all(action='DESELECT'); q2.select_set(True); q.select_set(True); bpy.context.view_layer.objects.active=q; bpy.ops.object.join(); r=q.data
     a=r.attributes.new('teil','INT','FACE'); a.data.foreach_set('value',[len(teile)]*len(r.polygons)); br=max((v.co.x for v in r.vertices),default=0)-min((v.co.x for v in r.vertices),default=0); q.location.x=x; w_=[min((v.co[i] for v in r.vertices),default=0) for i in range(3)]; teile.append((b,x)); x+=(br+1.)*(0 if AUTO else 1)
     print(b,T,'->',sum(len(p.vertices)-2 for p in r.polygons),end='; ')
 bpy.ops.object.select_all(action='SELECT'); bpy.context.view_layer.objects.active=sc.objects[0]
@@ -74,6 +82,6 @@ nor=backe('Normal'); ro=backe('Roughness',2)[:,:,0]; mt=backe('Metallic',1)[:,:,
 if AUTO: bild(np.dstack([srgb(B),ro,mt]),GR+'_o.jpg',88,2); bild(nor,GR+'_n.jpg',88,2)
 else: nor[:,:,2]=ro; bild(nor,GR+'_n.jpg',88,kl)
 # Netz ausgeben
-me.calc_loop_triangles(); n=len(me.loop_triangles); g=lambda k,m,t:(lambda a:(me.loop_triangles.foreach_get(k,a),a)[1])(np.empty(n*m,t)); vi=g('vertices',3,'i'); li=g('loops',3,'i'); pi=g('polygon_index',1,'i'); mi=g('material_index',1,'i'); v=np.empty(len(me.vertices)*3,'f'); me.vertices.foreach_get('co',v); nn=np.empty(len(me.loops)*3,'f'); me.corner_normals.foreach_get('vector',nn); u=np.empty(len(me.loops)*2,'f'); me.uv_layers['ATLAS'].data.foreach_get('uv',u); u=u.reshape(-1,2).copy(); ua=np.empty(len(me.loops)*2,'f'); alt and (me.uv_layers[alt].data.foreach_get('uv',ua)); lb=np.repeat(np.array([m=='laub' for m in mat]+[False])[mi],3); u[li[lb]]=ua.reshape(-1,2)[li[lb]]; tl=np.empty(len(me.polygons),'i'); me.attributes['teil'].data.foreach_get('value',tl); tl=tl[pi]; P=v.reshape(-1,3)[vi].reshape(n,3,3); P[:,:,0]-=np.array([a for _,a in teile])[tl][:,None]; L=np.array([253 if AUTO and m in('ruecklicht','taillight','blinkglas','indicator','streuglas') else SCH[m] if m in SCH and not AUTO else 249 if m=='laub' else 254 if m.startswith(GLAS) else 255 for m in mat]+[255])[mi]
+me.calc_loop_triangles(); n=len(me.loop_triangles); g=lambda k,m,t:(lambda a:(me.loop_triangles.foreach_get(k,a),a)[1])(np.empty(n*m,t)); vi=g('vertices',3,'i'); li=g('loops',3,'i'); pi=g('polygon_index',1,'i'); mi=g('material_index',1,'i'); v=np.empty(len(me.vertices)*3,'f'); me.vertices.foreach_get('co',v); nn=np.empty(len(me.loops)*3,'f'); me.corner_normals.foreach_get('vector',nn); u=np.empty(len(me.loops)*2,'f'); me.uv_layers['ATLAS'].data.foreach_get('uv',u); u=u.reshape(-1,2).copy(); ua=np.empty(len(me.loops)*2,'f'); alt and (me.uv_layers[alt].data.foreach_get('uv',ua)); lb=np.repeat(np.array([m=='laub' for m in mat]+[False])[mi],3); u[li[lb]]=ua.reshape(-1,2)[li[lb]]; tl=np.empty(len(me.polygons),'i'); me.attributes['teil'].data.foreach_get('value',tl); tl=tl[pi]; P=v.reshape(-1,3)[vi].reshape(n,3,3); P[:,:,0]-=np.array([a for _,a in teile])[tl][:,None]; L=np.array([253 if AUTO and m in('ruecklicht','taillight','blinkglas','indicator','streuglas') else SCH[m] if m in SCH and not AUTO else 249 if m=='laub' else 247 if m=='klarglas' else 254 if m.startswith(GLAS) else 255 for m in mat]+[255])[mi]
 RD=np.array([1 if m in('tyre','felge','felge_hell','kappe') else 0 for m in mat]+[0])[mi]
 np.savez(f'{ZIEL}/teile_{GR}.npz',P=P.astype('f'),N=nn.reshape(-1,3)[li].reshape(n,3,3),U=u.reshape(-1,2)[li].reshape(n,3,2),L=L,T=tl,R=RD,namen=np.array([a for a,_ in teile])); print('fertig',n,round(time.time()-t0),'s')

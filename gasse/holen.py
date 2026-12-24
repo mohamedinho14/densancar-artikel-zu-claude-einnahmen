@@ -13,4 +13,9 @@ d=os.path.join(ZIEL,'d')
 if not os.path.exists(d):
     print('lade Grundfigur und Skelett',flush=True); g=lambda *a:subprocess.run(['git','-C',d,*a],check=True)
     subprocess.run(['git','clone','-q','--filter=blob:none','--no-checkout','https://github.com/makehumancommunity/makehuman.git',d],check=True); g('sparse-checkout','set','--no-cone','/makehuman/data/3dobjs/base.obj','/makehuman/data/rigs/default*','/makehuman/data/targets/','/LICENSE*'); g('checkout','-q',STAND)
+# Schriftzug vom weissen T-Shirt entfernen (nur der obere, einfarbige Teil der Textur)
+f=os.path.join(ZIEL,'a/clothes/male_casualsuit06/male_casualsuit06_diffuse.png')
+if os.path.exists(f):
+    import numpy as np; from PIL import Image
+    a=np.array(Image.open(f).convert('RGB')); h=int(a.shape[0]*.42); o=a[:h].reshape(-1,3); m=np.median(o,0); o[np.abs(o.astype(int)-m).max(1)>5]=m; a[:h]=o.reshape(h,-1,3); Image.fromarray(a).save(f); print('Schriftzug entfernt')
 print('fertig')

@@ -172,7 +172,7 @@ def materialien():
     ob=lambda s:s.n('ShaderNodeTexCoord').outputs['Object']; HG=os.path.dirname(os.path.abspath(__file__))
     tuktuk2.lack('lack_flick',None,1.1,.35,1.)
     s=N('kappe'); o=ob(s); c,r_,m=tuktuk2.dreck(s,s.mix(s.ramp(s.noise(o,30,6,.7),.6,.66),h('#a7a9a8'),h('#4d4b47')),o,.38,1.); s.pbr(c,r_,None,.35)
-    s=N('lampengrund'); s.pbr(h('#9a9c9b'),.33,None,.85)
+    s=N('lampengrund'); s.pbr(h('#c4c6c4'),.33,None,.45)
     s=N('teppich'); o=ob(s); s.pbr(s.mix(s.noise(o,60,4),h('#5e1216'),h('#8c2226')),.95,s.bump(s.noise(o,300,3),.8,.006))
     s=N('klarglas'); o=ob(s); g=s.n('ShaderNodeBsdfGlossy',{'Roughness':.03,'Color':(1,1,1,1)}); tr=s.n('ShaderNodeBsdfTransparent',{'Color':(.93,.94,.92,1)}); di=s.n('ShaderNodeBsdfDiffuse',{'Color':h('#cfc6a8')}); F=s.n('ShaderNodeFresnel',{'IOR':1.6}); m1=s.n('ShaderNodeMixShader',{0:s.math('ADD',.06,F.outputs[0]),1:tr.outputs[0],2:g.outputs[0]}); st=s.math('ADD',.07,s.math('MULTIPLY',s.ramp(s.noise(o,9,8,.7),.4,.75),.26)); m2=s.n('ShaderNodeMixShader',{0:st,1:m1.outputs[0],2:di.outputs[0]}); au=[x for x in s.t.nodes if x.type=='OUTPUT_MATERIAL'] or [s.n('ShaderNodeOutputMaterial')]; s.t.links.new(m2.outputs[0],au[0].inputs[0]) # vergilbtes Scheinwerferglas
     # Windschutzscheibe: Staub, nur im Wischerbereich sauber

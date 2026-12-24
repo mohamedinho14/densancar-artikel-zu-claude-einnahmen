@@ -81,14 +81,14 @@ void kachel(int l,vec3 c0,float off){ vec3 n=normalize(vWN); bool bo=l==4||l==5|
      figur:`gC=texture2D(uMap,vU).rgb; gN=uvn(normalize(vWN)*(gl_FrontFacing?1.:-1.),vU,texture2D(uNor,vU).rgb,.9); gR=vM>1.5?.55:vM>.5?.12:.95; gS=vM>1.5?.6:vM>.5?1.:.18; if(vM>1.5){ float y=dot(gC,vec3(.3,.59,.11)); gC=mix(vec3(y),gC,.82); gC=mix(gC,uHf*1.1,smoothstep(.25,.8,vC.r)*.9); }`,
      haar:`gC=uHf*(.75+.4*abs(vU.x)); gR=.6; gS=.22; gN=normalize(vWN);`,
      laub:`vec4 q=texture2D(uMap,vU); if(q.a<.42) discard; gC=mix(q.rgb,vec3(.26,.255,.12),.28); gR=.6; gN=normalize(vWN*(gl_FrontFacing?1.:-1.)+vec3(0.,0.,.35)); gAO=.8;`,
-     glas:`gC=vec3(${glas?'.035,.04,.038':'.02,.025,.025'}); gR=.05; gN=normalize(vWN*(gl_FrontFacing?1.:-1.));`}[art];
+     glas:`gC=vec3(${glas?'.035,.04,.038':'.02,.025,.025'}); if(vC.a<250.) gC=vec3(.42,.4,.33); gR=.05; gN=normalize(vWN*(gl_FrontFacing?1.:-1.));`}[art];
     let g=s.fragmentShader.replace('#include <map_fragment>',F+' if(!(dot(gN,gN)>.01)) gN=vec3(0.,0.,1.); diffuseColor.rgb=gC;').replace('#include <roughnessmap_fragment>','float roughnessFactor=gR;').replace('#include <metalnessmap_fragment>','float metalnessFactor=gM;').replace('#include <normal_fragment_begin>',`float faceDirection=1.; ${art==='haar'?'vec3 vv=normalize(cameraPosition-vWP); gN=normalize(cross(cross(gN,vv),gN)+vec3(0.,0.,.4));':''} vec3 normal=normalize((viewMatrix*vec4(gN,0.)).xyz); vec3 nonPerturbedNormal=normal;`).replace('#include <normal_fragment_maps>','').replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=gE;').replace('#include <lights_fragment_maps>',INDIREKT).replace('#include <aomap_fragment>','').replace('#include <color_fragment>','');
     if(art==='haar') g='uniform vec3 uHf;\n'+g;
     if(art==='figur') g=g.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
  if(vM>1.5){ vec3 n=gN; vec3 s=vec3(.5,.24,.16)*gC; reflectedLight.indirectDiffuse+=s*.16*sonde(vWP,-n); }`);
     if(art==='laub') g=g.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
  { float d=clamp(dot(normalize((vec4(geometryViewDir,0.)*viewMatrix).xyz),-vec3(${SN}))*.5+.5,0.,1.); reflectedLight.indirectDiffuse+=gC*vec3(.9,1.15,.35)*d*.55*dot(sonde(vWP,vec3(0.,0.,1.)),vec3(.33)); }`);
-    if(art==='glas') g=g.replace('#include <opaque_fragment>',`float fr=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),4.); diffuseColor.a=${glas?'mix(.62,.95,fr)':'mix(.34,.9,fr)'}; ${glas?'{ float st=fbm(vWP.xy*3.+vWP.z*2.); outgoingLight+=vec3(.55,.47,.36)*dot(sonde(vWP+gN,gN),vec3(.33))*.16*st; }':''}
+    if(art==='glas') g=g.replace('#include <opaque_fragment>',`float fr=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),4.); diffuseColor.a=${glas?'mix(.62,.95,fr)':'mix(.34,.9,fr)'}; if(vC.a<250.) diffuseColor.a=mix(.13,.8,fr); ${glas?'{ float st=fbm(vWP.xy*3.+vWP.z*2.); outgoingLight+=vec3(.55,.47,.36)*dot(sonde(vWP+gN,gN),vec3(.33))*.16*st; }':''}
 #include <opaque_fragment>`);
     s.fragmentShader=g.replace('#include <opaque_fragment>',DUNST);
   };
