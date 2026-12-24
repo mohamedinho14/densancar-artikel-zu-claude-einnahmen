@@ -2,14 +2,14 @@
 const HIJAZ=[0,1,4,5,7,8,10],BAYATI=[0,1.5,3,5,7,8,10];
 const SENDER=[{name:'mahraganat',bpm:104,sk:HIJAZ,gr:50,kick:'x..x..x.x..x..x.',tak:'....x.......x..x',ha:'x.xxx.xxx.xxx.xx',bass:'x..x..x.x..x..x.',art:'square',f:2400},
  {name:'tarab',bpm:84,sk:BAYATI,gr:50,kick:'x.......x.......',tak:'..x...x.....x...',ha:'..xx..x...xx..xx',bass:'x.....x.x.......',art:'sawtooth',f:1500},
- {name:'alex',bpm:122,sk:BAYATI,gr:52,kick:'x...x...x...x...',tak:'..x..x....x..x..',ha:'..x...x...x...x.',bass:'x.x...x.x.x...x.',art:'triangle',f:3200}];
+ {name:'alex',bpm:122,sk:BAYATI,gr:52,kick:'x...x...x...x...',tak:'..x..x....x..x..',ha:'..x...x...x...x.',bass:'x.x...x.x.x...x.',art:'square',f:2700}];
 export class Radio{
   constructor(){ this.n=-1; this.an=false; }
   start(A,ziel,rausch){ if(this.A) return; this.A=A; this.r=rausch; const g=this.g=A.createGain(),f=this.f=A.createBiquadFilter(),h=A.createBiquadFilter(); g.gain.value=0; f.type='lowpass'; f.frequency.value=5200; h.type='highpass'; h.frequency.value=110; const e=A.createDelay(1),eg=A.createGain(); e.delayTime.value=.27; eg.gain.value=.24; g.connect(e); e.connect(eg).connect(e); eg.connect(f); g.connect(f).connect(h).connect(ziel); setInterval(()=>this.lauf(),90); }
   // Sender wechseln: aus, 1, 2, 3
   weiter(){ this.n=this.n>=SENDER.length-1?-1:this.n+1; this.t=0; return this.n<0?'radio_aus':'radio_'+SENDER[this.n].name; }
   im(auto){ if(auto===this.an) return; this.an=auto; if(auto&&this.n<0&&!this.war){ this.war=1; this.n=0; this.t=0; } }
-  lauf(){ const A=this.A,s=SENDER[this.n]; this.g.gain.setTargetAtTime(this.an&&s?.20:0,A.currentTime,.12); if(!s||!this.an||A.state!=='running'){ this.t=0; return; } if(!this.t||this.t<A.currentTime-.3){ this.t=A.currentTime+.06; this.k=0; this.stufe=0; this.neuesMotiv(s); } const d=60/s.bpm/4; while(this.t<A.currentTime+.32){ this.schlag(s,this.k,this.t,d); this.t+=d; this.k++; } }
+  lauf(){ const A=this.A,s=SENDER[this.n]; this.g.gain.setTargetAtTime(this.an&&s?.46:0,A.currentTime,.12); if(!s||!this.an||A.state!=='running'){ this.t=0; return; } if(!this.t||this.t<A.currentTime-.3){ this.t=A.currentTime+.06; this.k=0; this.stufe=0; this.neuesMotiv(s); } const d=60/s.bpm/4; while(this.t<A.currentTime+.32){ this.schlag(s,this.k,this.t,d); this.t+=d; this.k++; } }
   neuesMotiv(s){ // zwei Takte Melodie, spaeter abgewandelt wiederholt
     const m=[]; let st=[4,2,0,5][Math.floor(Math.random()*4)]; for(let i=0;i<32;i++){ const p=i%4===0?.8:i%2===0?.55:.24; if(Math.random()<p){ st+=[-1,-1,1,1,-2,2,0][Math.floor(Math.random()*7)]; st=Math.max(-2,Math.min(8,st)); if(i>=28) st=i===28?1:0; m.push([i,st]); } } this.motiv=m; }
   ton(s,st){ const n=s.sk.length,o=Math.floor(st/n); return s.gr+12+12*o+s.sk[((st%n)+n)%n]; }
