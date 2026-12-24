@@ -15,6 +15,7 @@ def grob(P,U,L,ziel):
     fn=np.cross(p[:,1]-p[:,0],p[:,2]-p[:,0]); fl=np.linalg.norm(fn,axis=1,keepdims=True); fn/=np.maximum(fl,1e-12); vn=np.zeros((len(g.vertices),3)); w=vi[li]; np.add.at(vn,w,np.repeat(fn*fl,3,0)); vn/=np.linalg.norm(vn,axis=1,keepdims=True)+1e-12; N=vn[w].reshape(-1,3,3); hart=(N*fn[:,None]).sum(2)<.7; N=np.where(hart[...,None],fn[:,None],N)
     bpy.data.objects.remove(o); return p,N.astype('f'),uu.reshape(-1,2)[li].reshape(-1,3,2),ar[mi[tp]]
 def kaesten(P,N,U,L,weit=0):
+    g=(L==254)&(N[:,:,1].mean(1)<-.7)&(P[:,:,1].max(1)<-.05); P,N,U=P.copy(),N.copy(),U.copy(); P[g]=P[g][:,::-1]; U[g]=U[g][:,::-1]; N[g]*=-1 # Fensterscheiben zeigen im Bauteil nach innen: umdrehen, sonst fallen sie weg
     wand=N[:,:,1].mean(1)>-.7; P,N,U,L=P[wand],N[wand],U[wand],L[wand] # Seiten zur Hauswand sieht niemand
     b,h,a=((.02,.012,.4),(.05,.035,.12))[weit]
     k=len(P); v,iv=np.unique(np.round(P.reshape(-1,3),3),axis=0,return_inverse=True); t=iv.ravel().reshape(-1,3); c=connected_components(coo_matrix((np.ones(3*k),(t.ravel(),np.roll(t,1,1).ravel())),shape=(len(v),)*2),False)[1][t[:,0]]
