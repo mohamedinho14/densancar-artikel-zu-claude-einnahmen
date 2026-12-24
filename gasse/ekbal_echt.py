@@ -7,6 +7,11 @@ from mathutils import Matrix,Vector
 B0=461. # Meter der Achse am Anfang der gebauten Strecke; Achse = B0 - s
 HAUS={
  370:dict(stil=0,col='#b9ae9e',laden=[('CANDY',2,'ek_weiss','SHOP_glass',1),('TAHONA',2,'ek_grau','SHOP_glass','ELSOGHAIRA')]),
+ # Ecke Abu Qir, Nr. 1 - 10
+ 482:dict(stil=2,col='#c6beb0',seiten={2:[('ETISALCO',4,'ek_weiss','SHOP_glass',0)],3:[('ETISALCO',3,'ek_weiss','SHOP_glass',0),('TUER',1)]}),
+ 481:dict(stil=1,col='#bdb5a6',laden=[('ليالي الشامي',2,'ek_braun','SHOP_burger',0),('TUER',1),('PIZZA HAT',3,'ek_rot','SHOP_burger',0)]),
+ 485:dict(stil=0,col='#cdc5b6',laden=[('LE VOILA',2,'ek_weiss','SHOP_glass',0),('TUER',1)]),
+ 487:dict(stil=2,col='#c1b8a8',laden=[('QUEEN LORANE',3,'ek_schwarz','SHOP_glass',0),('TUER',1)]),
  # Abschnitt Nr. 11 - 20 Richtung Abu Qir, Laeden nach Hausnummern
  476:dict(stil=0,col='#b5ad9e',laden=[('LAMISA BEAUTY',2,'ek_weiss','SHOP_glass',0),('TUER',1)]),
  448:dict(stil=2,col='#c3bbac',laden=[('KANAWATI MOBILE',2,'ek_weiss','SHOP_glass',0),('TUER',1),('صيدلية الخليلي',2,'ek_weiss','SHOP_glass',0)]),

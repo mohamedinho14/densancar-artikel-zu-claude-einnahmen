@@ -365,17 +365,17 @@ def mauer(b,p,r,art=0):
             for x in range(int((L-.4)/.13)): b.tube([(.25+x*.13,0,H+.05),(.25+x*.13,0,2.4)],.008,'iron',4)
             for z in(H+.2,2.25): b.box(.18,-.015,z,L-.18,.015,z+.03,'iron')
     a=p[-1]; b.M=Matrix.Translation((*a,.13)); b.box(-.18,-.18,0,.18,.18,2.55,'plaster'); b.box(-.23,-.23,2.55,.23,.23,2.66,'concrete'); b.M=Matrix.Identity(4)
-MEER=EK and os.environ.get('MEER','1')=='1'; SUED=float(os.environ.get('SUED','244'))
+MEER=EK and os.environ.get('MEER','1')=='1'; SUED=float(os.environ.get('SUED','420'))
 def main():
     global START
     t0=time.time(); bpy.ops.wm.read_factory_settings(use_empty=True); mats.build(); gmats.build(); echt.HEIL=3.*EK; echt.materialien(); (ekmat(),ek_farben(),EE.farben(),meer.materialien()) if EK else None; tuktuk.materialien(); autos.materialien(); autorund.materialien(); mikrobus.materialien(); sc=bpy.context.scene; C=City(); r=C.r; V=box(-85,-105,85,125)
     E=[(e['c'],e['w'],LineString(P(e['p'])),e['n'][0]) for e in D['e'] if len(e['p'])>3]
     if EK: # Strassenlinien in die freien Gassen zwischen den echten Haeusern ruecken (achse_ekbal.py); 10,6 m von Wand zu Wand
         from shapely.affinity import translate
-        A_=json.load(open(HG+'/achse_ekbal.json')); vx,vz=A_['neben']; E_=E; AX=LineString([(x-OX,OZ-z) for x,z in A_['mitte']+(A_.get('meer',[]) if MEER else [])]); E=[(c,min(w,6),translate(l,vx,-vz),n) for c,w,l,n in E if n!=WEG and c<8 and c!=1]
+        A_=json.load(open(HG+'/achse_ekbal.json')); vx,vz=A_['neben']; E_=E; AX=LineString([(x-OX,OZ-z) for x,z in (A_.get('sued',[]) if MEER else [])+A_['mitte']+(A_.get('meer',[]) if MEER else [])]); Q0=AX.project(Point(A_['mitte'][0][0]-OX,OZ-A_['mitte'][0][1])); E=[(c,w if c==2 else min(w,6),translate(l,vx,-vz),n) for c,w,l,n in E if n!=WEG and c<8 and c!=1]
         if MEER:
-            HV=weg([(4,FAHR,AX,WEG)],WEG,box(-600,-105,600,600)); ME=meer.Meer(D,P,HV,A_['neben']); from shapely.ops import substring; HV=weg([(4,FAHR,AX,WEG)],WEG,box(-600,-SUED,600,600)); V=unary_union([V,ME.V,substring(AX,0,AX.project(Point(0,0))).intersection(box(-600,-SUED,600,-90)).buffer(38,cap_style=2)]); # nach Sueden Richtung Abu Qir verlaengert
-            V=max(getattr(V,'geoms',[V]),key=lambda g:g.area); E+=[(1,13.,g,'طريق الجيش') for g in ME.fahr]; EE.B0=AX.project(Point(HV.coords[0])); START=START+EE.B0-461; print('B0',round(EE.B0,1),'Start',round(START,1))
+            HV=weg([(4,FAHR,AX,WEG)],WEG,box(-600,-105,600,600)); ME=meer.Meer(D,P,HV,A_['neben']); from shapely.ops import substring; HV=weg([(4,FAHR,AX,WEG)],WEG,box(-600,-SUED,600,600)); V=unary_union([V,ME.V,substring(AX,0,AX.project(Point(0,0))).buffer(38,cap_style=2),unary_union([l for c,w,l,_ in E if c==2]).intersection(Point(AX.coords[0]).buffer(62)).buffer(17,cap_style=2)]).buffer(2).buffer(-2); # nach Sueden Richtung Abu Qir verlaengert
+            V=max(getattr(V,'geoms',[V]),key=lambda g:g.area); E+=[(1,13.,g,'طريق الجيش') for g in ME.fahr]; EE.B0=AX.project(Point(HV.coords[0]))-Q0; START=START+EE.B0-461; print('B0',round(EE.B0,1),'Start',round(START,1))
         E+=[(4,FAHR,AX,WEG)]
     hw=lambda c,w:((w/2+(.9 if c<8 else 0) if c>4 else w/2+2.2 if w!=FAHR else FAHR/2+GEHW) if EK else w/2 if c>4 else w/2+.8); road=unary_union([l.buffer(hw(c,w)) for c,w,l,_ in E]); names=[(n,l) for c,w,l,n in E if n]
     platz=road.buffer(.05 if EK else .9,join_style=2)
@@ -437,7 +437,7 @@ def main():
     def seil(a,b,sag,rad,mt,n_=12): pts=[a.lerp(b,i/n_)-Vector((0,0,sag*4*(i/n_)*(1-i/n_))) for i in range(n_+1)]; k.tube(pts,rad,mt,4); return pts
     lines=[HA]+[l for c,w,l,_ in E if c>4 and V.intersects(l) and l.distance(HA)<70 and HA.distance(l.interpolate(.5,True))>4]
     if os.environ.get('NUR_WEGE'):
-        zus=[l for c,w,l,n in E if c in(1,4) and l is not HA and not l.equals(AX) and V.intersects(l)] if MEER else []; zus=[q for l in zus for q in getattr(l.intersection(V),'geoms',[l.intersection(V)]) if q.geom_type=='LineString' and q.length>12]; SEED=json.load(open(HG+'/out/meer.json')) if MEER else {}
+        zus=[l for c,w,l,n in E if c in(1,2,4) and l is not HA and not l.equals(AX) and V.intersects(l)] if MEER else []; zus=[q for l in zus for q in getattr(l.intersection(V),'geoms',[l.intersection(V)]) if q.geom_type=='LineString' and q.length>12]; SEED=json.load(open(HG+'/out/meer.json')) if MEER else {}
         json.dump({**SEED,'quer':[[list(map(float,c_)) for c_ in l.coords] for l in zus],'rand':[list(c_) for c_ in V.exterior.coords],'B0':EE.B0,'wege':[[list(map(float,c_)) for c_ in l.coords] for l in lines],'haus':[[list(map(float,c_)) for c_ in p.exterior.coords] for p in fp],'frei':list(V.bounds),'S0':START},open(os.environ['NUR_WEGE'],'w')); print('Wege',len(lines)); sys.exit()
     for li,l in enumerate(lines):
         s=1.5
