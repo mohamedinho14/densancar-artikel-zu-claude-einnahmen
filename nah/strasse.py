@@ -13,7 +13,7 @@ def ecke(x0,rich):
     return Polygon(P)
 def material():
     s=N('st_pflaster'); f=textur('concrete_wall_008','2k'); uv=s.n('ShaderNodeTexCoord').outputs['UV']; a=s.n('ShaderNodeAttribute',attribute_name='ton').outputs['Color']; g=s.n('ShaderNodeTexImage',{'Vector':uv},image=bpy.data.images.load(f['diff'],check_existing=True)).outputs[0]
-    c=s.mix(.75,a,s.n('ShaderNodeHueSaturation',{'Color':g,'Saturation':.2,'Value':1.75}).outputs[0],'MULTIPLY'); c=s.mix(.75,c,s.ramp(s.noise(1.1,10,.72),(.33,.42),(.6,1.)),'MULTIPLY'); c=s.mix(.8,c,s.ramp(s.noise(7.,8,.7),(.24,.35),(.38,1.)),'MULTIPLY')
+    c=s.mix(.75,a,s.n('ShaderNodeHueSaturation',{'Color':g,'Saturation':.2,'Value':1.75}).outputs[0],'MULTIPLY'); c=s.mix(.75,c,s.ramp(s.noise(1.1,10,.72),(.35,.34),(.62,.95)),'MULTIPLY'); c=s.mix(.9,c,s.ramp(s.noise(7.,8,.7),(.3,.3),(.47,1.)),'MULTIPLY')
     kg=s.n('ShaderNodeTexVoronoi',{'Vector':s.pos(),'Scale':2.2}).outputs[0]; c=s.mix(s.ma('MULTIPLY',s.ramp(kg,(.035,1.),(.05,0.)),.55),c,h('#3b3733')) # Kaugummi
     b=s.n('ShaderNodeBump',{'Height':s.noise(120.,6,.7),'Strength':.35,'Distance':.002}).outputs[0]; s.p(Base_Color=c,Roughness=s.ma('ADD',s.ma('MULTIPLY',s.noise(14.),.3),.62),Normal=b)
     s=N('st_sand'); c=s.mix(s.noise(3.,9),h('#6f6656'),h('#a3967f')); s.p(Base_Color=s.mix(s.ramp(s.noise(60.,4),(.4,0.),(.6,.5)),c,h('#4a443b')),Roughness=.95,Normal=s.n('ShaderNodeBump',{'Height':s.noise(220.,5),'Strength':.6,'Distance':.003}).outputs[0])
@@ -75,7 +75,7 @@ def bauen():
         t=min(1,max(0,(y-.2)/2.9)); loch=max(0,1-((x+14.6)**2/.16+(y-2.)**2/.09)); u=min(1,max(0,min(-10.4-x,x+20)/1.3)); st=min(1,max(0,(y-GW+.12)/.12)); t=t*t*(3-2*t)*u+st*(1-u); return -.002+(RT+.012)*t+.006*n2(x,y,1.5)-.12*min(1,loch*2.5)-(.05 if y>2.95+.5*n2(x,0,1.2) or y>GW and -10.4-x<.3+.5*n2(0,y,1.4) else 0)
     gitter('st_rampe',-20,0,-10.4,3.4,.04,rampe,'st_rampe')
     # Einbahnschild an der Ecke
-    farbe('st_rot','#b3161c',.35,schmutz=.35); farbe('st_weiss','#e6e4de',.4,schmutz=.35); farbe('st_mast','#a5a9a8',.42,.6,schmutz=.5); b=MB(); b.tube([(.45,1.55,-.1),(.46,1.55,2.75)],.028,'st_mast',14); O=b.M; b.M=Matrix.Translation((.46,1.6,2.45))@Matrix.Rotation(.25,4,'Z')@Matrix.Rotation(-math.pi/2,4,'X'); b.lathe([(0,0),(.3,0),(.302,.004),(.3,.006),(0,.006)],'st_rot',40,smooth=False); b.box(-.22,-.05,.0065,.22,.05,.008,'st_weiss'); b.M=O; stell(b,'st_schild',0)
+    farbe('st_rot','#b3161c',.35,schmutz=.35); farbe('st_weiss','#e6e4de',.4,schmutz=.35); farbe('st_mast','#a5a9a8',.42,.6,schmutz=.5); b=MB(); b.tube([(.6,-1.65,-.1),(.61,-1.65,2.75)],.028,'st_mast',14); O=b.M; b.M=Matrix.Translation((.63,-1.6,2.45))@Matrix.Rotation(-.7,4,'Z')@Matrix.Rotation(-math.pi/2,4,'X'); b.lathe([(0,0),(.3,0),(.302,.004),(.3,.006),(0,.006)],'st_rot',40,smooth=False); b.box(-.22,-.05,.0065,.22,.05,.008,'st_weiss'); b.M=O; stell(b,'st_schild',0)
     kleinkram()
 def kleinkram():
     farbe('st_sack','#e9e8e6',.38,schmutz=.25); farbe('st_eimer','#c9c6bd',.45,schmutz=.7); farbe('st_draht','#5c4a3c',.7,schmutz=.6)

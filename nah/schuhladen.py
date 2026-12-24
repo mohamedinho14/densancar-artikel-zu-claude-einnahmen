@@ -356,7 +356,7 @@ def schuhfenster():
     for p in([(-.026,-.09),(.026,-.09),(.034,-.075),(-.034,-.075)],[(-.022,-.07),(.022,-.07),(.032,.0),(-.032,.0)],[(-.036,.004),(.036,.004),(.012,.05),(-.012,.05)],[(-.004,.05),(.004,.05),(.004,.075),(-.004,.075)]): b.add([(ox+.235-x,.0065,oz+z) for x,z in p],[(0,1,2,3)],'sl_tinte')
     b.add([(ox+.235-x,.0072,oz+z) for x,z in((-.012,-.06),(.012,-.06),(.017,-.012),(-.017,-.012))],[(0,1,2,3)],'sl_senf'); stell(b,'sl_schuh_papier',0)
     ti=bpy.data.materials['sl_tinte']; wort('30%','sl_rabatt',ti,.095,(ox+.05,.0055,oz),.002,'pop',.0002,breit=.9); wort('خصم','sl_rabatt_ar',ti,.12,(ox-.20,.0055,oz-.01),.002,'changa',.0002)
-    wort('مقاسات','sl_zettel1',ti,.058,(-7.585,.0062,1.895),.002,'changa',.0002,roll=.035); wort('كبيرة','sl_zettel2',ti,.075,(-7.585,.0062,1.795),.002,'changa',.0002,roll=.035)
+    wort('يوجد','sl_zettel1',ti,.062,(-7.585,.0062,1.895),.002,'changa',.0002,roll=.035); wort('شنط مدارس','sl_zettel2',ti,.066,(-7.585,.0062,1.795),.002,'changa',.0002,roll=.035)
     for x,z,r in((-6.85,1.75,.3),(-7.75,1.72,-.2),(-8.2,1.33,.25),(-7.1,1.27,.2),(-6.95,.45,-.1),(-7.5,.42,.15)): wort('لمون','sl_wandschrift',bpy.data.materials['sl_dunkel'],.085,(x,tief+.004,z),.003,'changa',.0003,roll=r) # Aufdruck der Rueckwand
 def schuhschild():
     """Kastenschild, eigener Entwurf"""
