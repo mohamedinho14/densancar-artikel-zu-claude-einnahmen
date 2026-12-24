@@ -153,7 +153,7 @@ def schild():
 FP_FREI=lambda m,o:True
 def haus(c,poly,fl,seed,road,names,detail=True):
     r=random.Random(seed); pg=shapely.geometry.polygon.orient(Polygon(poly).simplify(.35)); poly=list(pg.exterior.coords)[:-1]; n=len(poly); top=GF+fl*FH; b=MB(); col=mats.h(r.choice(('#d8c39a','#c98f6a','#b9c4b4','#d9cdb8','#9fb4c4','#d4a24e','#c7b7a2','#cfae9a','#b7a486'))); zg=r.choice(('ziegel','ziegel','ziegel2')); verputzt=r.random()<PUTZ; bis=fl if r.random()<.55 else r.randint(1,max(1,fl-1)); sc=r.choice(('green','brown','blue')); tc=r.choice(('gruen','blau','braun')); hb=r.choice(('ziegel','putz','eisen','eisen','blech')); sg=r.randrange(15)
-    if EK: col=mats.h(r.choice(('#d9cbb0','#e0d8c8','#cfc3ae','#d6c39c','#c9c6bd','#dcd2bd','#c7b08c','#d8b99a','#bfc2bf','#e2dccf'))); hb=r.choice(('putz','eisen','eisen','putz','putz')); bis=fl; sc=r.choice(('brown','brown','green')); fla=pg.area; stil=(2 if fl<=5 else r.choice((0,0,1,2)) if fl<=8 else r.choice((0,1,1))); col=mats.h(r.choice((('#a8a298','#978c7c','#bdb4a4','#a8927a','#8f8b84','#b59e7c','#9ea3a3','#8e7b69'),('#ddd6c8','#d6bf98','#c4a283','#e6e2d9','#d2a78c','#b98d6a','#cfd3cf','#c9b8a6'),('#cfa565','#c08f66','#d4c39e','#a87a58','#c3b8a4','#c39c8c','#9fae9d'))[stil]))
+    if EK: col=mats.h(r.choice(('#d9cbb0','#e0d8c8','#cfc3ae','#d6c39c','#c9c6bd','#dcd2bd','#c7b08c','#d8b99a','#bfc2bf','#e2dccf'))); hb=r.choice(('putz','eisen','eisen','putz','putz')); bis=fl; sc=r.choice(('brown','brown','green')); fla=pg.area; stil=(2 if fl<=5 else r.choice((0,0,1,2)) if fl<=8 else r.choice((0,1,1))); col=mats.h(r.choice((('#a8a49c','#98938a','#bcb7ab','#a69e91','#8f8d88','#b3aa98','#a0a3a2','#8e867b'),('#d8d4ca','#cdc4b3','#bdb3a4','#e0ddd6','#c6b9ab','#b3a898','#cacdca','#c4bbaf'),('#c4b99f','#b3a690','#cdc3ae','#a39783','#bfb7a9','#b8aca0','#a9aea4'))[stil]))
     sp=EE.HAUS.get(seed-6000) if EK else None
     hl=next((g_ for nm_,g_ in names if nm_==WEG),None)
     if sp:
@@ -302,13 +302,13 @@ def baum(seed):
     return b
 def ekbal_strasse(C,HA,lines,an,free,hz,COL,COLA,h):
     """Geparkte Autos dicht an beiden Bordsteinen, Baeume und Laternen auf dem Gehweg"""
-    r=random.Random(77); FA=['#d8d8d4','#d8d8d4','#a9abac','#a9abac','#1b1c1e','#6d7073','#1d3a5c','#701814','#a89c7c','#33463a']
+    r=random.Random(77); FA=['#d8d8d4','#d8d8d4','#a9abac','#a9abac','#17181a','#17181a','#26282b','#6d7073','#4a4d50','#1d2f49','#5c1a1a','#8d8778']
     for li,l,sd in [(0,lines[0],-1),(0,lines[0],1)]+[(i,q,r.choice((-1,1))) for i,q in enumerate(lines) if i]: # Einbahnstrasse Richtung Meer: Parkreihe links in Fahrtrichtung; rechts nur an der Schulmauer ein paar
         s=5+r.random()*2
         while s<l.length-5:
-            off=sd*(FAHR/2-.98 if li==0 else 1.62); x,y,a=an(s,off,l); kf=r.choice(('CAR_RUND','CAR_RUND2','CAR_LIMO','CAR_RUND','CAR_RUND2','CAR_RUND','CAR_RUND2','CAR_RTAXI','CAR_LIMO','CAR_MIKRO')); fr=min((q.distance(Point(x,y)) for k,q in enumerate(lines) if q is not l),default=99)
+            off=sd*(FAHR/2-.98 if li==0 else 1.62); x,y,a=an(s,off,l); kf=r.choice(('CAR_RUND','CAR_RUND2','CAR_LIMO','CAR_RUND','CAR_RUND2','CAR_RUND','CAR_RUND2','CAR_RUND','CAR_LIMO','CAR_MIKRO','CAR_RUND2','CAR_RUND')); fr=min((q.distance(Point(x,y)) for k,q in enumerate(lines) if q is not l),default=99)
             if li==0 and sd>0 and not 236<EE.B0-s<300: s+=2; continue
-            if fr>5.6 and r.random()<((.95 if sd<0 else .5) if li==0 else .6) and free.contains(Point(x,y).buffer(.9)) and abs(s-START)>(3.6 if li==0 and sd>0 else -1): C.put(kf,x,y,hz(x,y)*.6,a+(math.pi if li==0 or r.random()<.5 else 0)+r.uniform(-.035,.035),h(r.choice(FA if kf!='CAR_MIKRO' else FA[:2]))); s+=.35*(kf=='CAR_MIKRO')
+            if fr>5.6 and r.random()<((1. if sd<0 else .5) if li==0 else .6) and free.contains(Point(x,y).buffer(.9)) and abs(s-START)>(3.6 if li==0 and sd>0 else -1): C.put(kf,x,y,hz(x,y)*.6,a+(math.pi if li==0 or r.random()<.5 else 0)+r.uniform(-.035,.035),h(r.choice(FA if kf!='CAR_MIKRO' else FA[:2]))); s+=.35*(kf=='CAR_MIKRO')
             s+=r.uniform(4.75,5.3)
     l=lines[0]
     for s,sd in [(q,(-1)**i) for i,q in enumerate(range(6,int(l.length)-4,26))]: # Laternen
@@ -318,8 +318,8 @@ def ekbal_strasse(C,HA,lines,an,free,hz,COL,COLA,h):
         s=12+r.random()*10
         while s<l.length-6:
             x,y,a=an(s,sd*(FAHR/2+.55),l)
-            if free.contains(Point(x,y)) and min((q.distance(Point(x,y)) for q in lines[1:]),default=99)>5 and min(abs(s-q) for q in range(6,int(l.length),26))>3: C.put(f'BAUM_{r.randrange(3)}',x,y,0,r.uniform(0,6.3),(1,1,1,1),r.uniform(.8,1.1))
-            s+=r.uniform(16,34)
+            if free.contains(Point(x,y)) and min((q.distance(Point(x,y)) for q in lines[1:]),default=99)>5 and min(abs(s-q) for q in range(6,int(l.length),26))>3: C.put(f'BAUM_{r.randrange(3)}',x,y,0,r.uniform(0,6.3),(1,1,1,1),r.uniform(1.35,1.95))
+            s+=r.uniform(12,25)
 def gaerten(C,lines,V,FP,road,an,r):
     """Wo an der Strasse kein Haus steht, stehen in Loran Gartenmauern mit Eisengitter; dahinter Baeume. Die Luecken selbst stammen aus den echten Umrissen."""
     b=MB(); n=0; ges=0
@@ -367,7 +367,7 @@ def mauer(b,p,r,art=0):
 MEER=EK and os.environ.get('MEER','1')=='1'
 def main():
     global START
-    t0=time.time(); bpy.ops.wm.read_factory_settings(use_empty=True); mats.build(); gmats.build(); echt.HEIL=float(EK); echt.materialien(); (ekmat(),ek_farben(),EE.farben(),meer.materialien()) if EK else None; tuktuk.materialien(); autos.materialien(); autorund.materialien(); mikrobus.materialien(); sc=bpy.context.scene; C=City(); r=C.r; V=box(-85,-105,85,125)
+    t0=time.time(); bpy.ops.wm.read_factory_settings(use_empty=True); mats.build(); gmats.build(); echt.HEIL=1.75*EK; echt.materialien(); (ekmat(),ek_farben(),EE.farben(),meer.materialien()) if EK else None; tuktuk.materialien(); autos.materialien(); autorund.materialien(); mikrobus.materialien(); sc=bpy.context.scene; C=City(); r=C.r; V=box(-85,-105,85,125)
     E=[(e['c'],e['w'],LineString(P(e['p'])),e['n'][0]) for e in D['e'] if len(e['p'])>3]
     if EK: # Strassenlinien in die freien Gassen zwischen den echten Haeusern ruecken (achse_ekbal.py); 10,6 m von Wand zu Wand
         from shapely.affinity import translate
@@ -380,7 +380,7 @@ def main():
     # Haeuser aus der Karte, dann Luecken zwischen den Strassen fuellen
     fp=[]; tops=[]; n=0
     # echte Umrisse und Hoehen: Google Open Buildings v3 + 2.5D Temporal (CC BY 4.0)
-    UM=[(Polygon(P(u['p'])).buffer(0),u['h']) for u in json.load(open(f'{HG}/umrisse_{ORT}.json'))]; UT=shapely.STRtree([u for u,_ in UM]); etagen=lambda h:max(1,min(20 if EK else 12,round(h/3.1)))
+    UM=[(Polygon(P(u['p'])).buffer(0),u['h']) for u in json.load(open(f'{HG}/umrisse_{ORT}.json'))]; UT=shapely.STRtree([u for u,_ in UM]); etagen=lambda h:max(1,min(20 if EK else 12,round(h*(1.22 if EK and h>17 else 1)/3.1))) # Hoehen aus Satellitendaten fallen bei Hochhaeusern zu niedrig aus; die Videos zeigen 9 bis 15 Geschosse
     def hoehe(pg):
         T=[(UM[i][0].intersection(pg).area,UM[i][1]) for i in UT.query(pg)]; T=[t for t in T if t[0]>.2*pg.area]
         return etagen(max(T)[1]) if T and max(T)[1]>2 else None
@@ -516,7 +516,7 @@ def main():
         for i,(m_,M_,c_) in enumerate(C.inst):
             if m_.startswith(('PH_','P_','FALAFEL','TEETISCH','MAST','BAUM')) and 'fahrer' not in m_ and M_.translation.z<.12: M_=M_.copy(); M_.translation.z=hz(M_.translation.x,M_.translation.y); C.inst[i]=(m_,M_,c_)
     # Ferne Umgebung
-    f=MB(); fv=[]; CO=['#cbbfa8','#c0b299','#d6ccba','#b7a88f','#c6b7a3','#ab9d88','#d0bf9d','#bab4a8','#bd9f82','#d9d3c6'] if EK else ['#b98d6b','#a87a5c','#c7b7a2','#b7a486','#cdb48c']; far=[]
+    f=MB(); fv=[]; CO=['#c6bfb1','#b9b2a5','#d0cabe','#b0a99c','#c2bbaf','#a7a196','#cac2b0','#b8b5ad','#b5a899','#d5d1c8'] if EK else ['#b98d6b','#a87a5c','#c7b7a2','#b7a486','#cdb48c']; far=[]
     for h in D['b']:
         pg=Polygon(P(h['p'])).buffer(0)
         if pg.geom_type=='Polygon' and pg.area>20 and not V.intersects(pg): far.append((shapely.geometry.polygon.orient(pg.simplify(.4)),max(2,h['f'])))

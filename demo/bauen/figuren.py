@@ -40,7 +40,8 @@ def schimpfen(p):
     P,_=stehen(p); a=math.sin(p); b=math.sin(2*p); P.update(ruecken(.13+.03*b)); P.update({'upperarm01.R':(-.5,.12+.1*b,.75),'lowerarm01.R':(.1+.28*a,1,.45+.35*b),'upperarm01.L':(.4,-1,.2),'lowerarm01.L':(.15,.05+.25*a,1),'griff':.4,'neck01':(.05*a,1,.35)}); return P,0.
 FO+=[schlag(i/13) for i in range(14)]+[treffer(i/9) for i in range(10)]; PA=len(FO)
 for n,f in((16,panik),(28,reden),(14,schimpfen)): FO+=[f(2*math.pi*i/n) for i in range(n)]
-CLIPS.update(schlag=[69,14],treffer=[83,10],panik=[93,16],redet=[109,28],schimpft=[137,14])
+FO+=[({**L.POSE['steht'],'upperarm01.R':(-.10,-.10,1),'lowerarm01.R':(.10,.07,1),'griff':1.2,'dreh':.8},0.)]
+CLIPS.update(zielt=[151,1],schlag=[69,14],treffer=[83,10],panik=[93,16],redet=[109,28],schimpft=[137,14])
 def knochen(V,P):
     """Matrizen (3x4) je Knochen, gleiche Rechnung wie leute.pose"""
     e=np.zeros((4,3)); e[1:]=np.eye(3); W=np.eye(len(L.BN)); aus=[]

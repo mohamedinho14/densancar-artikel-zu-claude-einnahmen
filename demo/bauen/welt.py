@@ -32,7 +32,7 @@ for o in obs:
         if m is None or not s.any(): continue
         if m.name=='gasse': lay[s]=4; continue
         if m.name=='plaster_fuge': lay[s]=0; col[s]=o.color[:3]; continue
-        if m.name=='trim': f_=np.array(o.color[:3]); f_=f_*min(1.1,.84/f_.max()); lay[s]=0; col[s]=f_*(np.array((.98,.9,.78)) if f_.min()>.8 else 1); continue
+        if m.name=='trim': f_=np.array(o.color[:3]); f_=f_*min(1.1,.84/f_.max()); lay[s]=0; col[s]=f_*(np.array((.97,.95,.91)) if f_.min()>.8 else 1); continue
         if m.name in SCH: lay[s]=SCH.index(m.name); col[s]=o.color[:3]
         elif m.name=='pfuetze': lay[s]=251
         else: col[s]=flach(m,o.color)
