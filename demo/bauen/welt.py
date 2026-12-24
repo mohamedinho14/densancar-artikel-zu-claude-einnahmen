@@ -3,7 +3,7 @@ import bpy,sys,os,re,json,time,numpy as np
 HD=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HD+'/../../unreal'); import export as X; from PIL import Image; from types import SimpleNamespace as NS
 ZIEL=sys.argv[1]; t0=time.time(); bpy.ops.wm.open_mainfile(filepath=HD+'/../../gasse/out/'+os.environ.get('ORT','ekbal')+'.blend'); sc=bpy.context.scene; X.SC=sc; WEB=HD+'/../web/d'
 SCH=['plaster','concrete','ziegel','ziegel2','asphalt','roof','farwall','gehweg']; GR=[8.,6.,3.8,4.,12.,6.,12.,6.8]; NUR=os.environ.get('NUR','0,4,7').split(',')
-obs=[NS(name=o.name,data=o.data,color=tuple(o.color),M=np.array(o.matrix_world)) for o in sc.objects if o.type=='MESH' and (o.name.startswith('haus_') or o.name.split('.')[0] in('gassenboden','gehweg','kabel_wimpel','kleinmuell','umgebung','pfuetzen'))]
+obs=[NS(name=o.name,data=o.data,color=tuple(o.color),M=np.array(o.matrix_world)) for o in sc.objects if o.type=='MESH' and (o.name.startswith('haus_') or o.name.split('.')[0] in('gassenboden','mauern','gehweg','kabel_wimpel','kleinmuell','umgebung','pfuetzen'))]
 bod=next(o for o in obs if o.name.startswith('gassenboden')); 
 for o in obs: o.data.use_fake_user=True
 bpy.data.batch_remove(list(sc.objects)); sc.world=None; sc.render.engine='CYCLES'; sc.cycles.samples=4; sc.cycles.use_denoising=False; sc.render.use_compositing=False; sc.render.threads_mode='FIXED'; sc.render.threads=2
@@ -25,6 +25,7 @@ for o in obs:
         s=m3==i
         if m is None or not s.any(): continue
         if m.name=='gasse': lay[s]=4; continue
+        if m.name=='plaster_fuge': lay[s]=0; col[s]=o.color[:3]; continue
         if m.name in SCH: lay[s]=SCH.index(m.name); col[s]=o.color[:3]
         elif m.name=='pfuetze': lay[s]=251
         else: col[s]=flach(m,o.color)

@@ -5,7 +5,7 @@ import bpy,shapely
 from shapely.geometry import Polygon,LineString,Point,box
 from shapely.ops import unary_union
 from mathutils import Matrix,Vector
-import echt,mats,modules,gmats,schrift,tuktuk2 as tuktuk,autos,autorund,cars2,leute,props
+import signs,ekbal_echt as EE,echt,mats,modules,gmats,schrift,tuktuk2 as tuktuk,autos,autorund,cars2,leute,props
 from modules import reveal,room,casement,shutter
 from mb import MB
 from city import City,tri,sweep
@@ -14,7 +14,7 @@ ORTE={'gasse':((-4222,5262),'karte.json',[-4274,5148,-4263,5165,-4243.8,5212.7,-
  'sultan':((-4705,4511),'karte_sultan.json',None,96.,.92),
  'ekbal':((2385,-2535),'karte_ekbal.json','شارع الاقبال',150.,1.)}
 ORT=sys.argv[1] if len(sys.argv)>1 and sys.argv[1] in ORTE else 'gasse'; (OX,OZ),KARTE,WEG,START,PUTZ=ORTE[ORT]; D=json.load(open(HG+'/'+KARTE)); EK=ORT=='ekbal'; P=lambda r:[(r[i]-OX,OZ-r[i+1]) for i in range(0,len(r),2)]
-WF,WH=1.1,1.35; TF,TH=1.05,2.25; GF=4.35; FH=3.0; BW=3.3; HD=(1.35,2.75)
+WF,WH=1.1,1.35; TF,TH=1.05,2.25; GF=4.35; FH=3.0; BW=3.3; HD=(1.35,2.75); FAHR=9.; GEHW=1.9
 def lager(name,fn):
     # fertige Fahrzeuge zwischenspeichern, gueltig solange sich die Quelltexte nicht aendern
     import hashlib,pickle; k=hashlib.sha1(b''.join(open(f'{HG}/{f}.py','rb').read() for f in('autos','autorund','tuktuk2','tuktuk'))+name.encode()).hexdigest()[:12]; p=f'{HG}/out/lager/{name}_{k}.pkl'; os.makedirs(HG+'/out/lager',exist_ok=True)
@@ -91,30 +91,107 @@ def bauteile():
         b.lathe([(.3,.66),(.3,.69),(.0,.695)],'edelstahl',20); b.lathe([(.03,0),(.025,.66)],'iron',8); b.lathe([(.2,0),(.19,.03),(.03,.05)],'iron',14)
         for x,y in((.1,.12),(-.12,-.05),(.05,-.17)): b.lathe([(.024,.695),(.022,.75),(.03,.79)],'glas_tee',10,(x,y,0)); b.lathe([(.05,.694),(.055,.7)],'pvc',12,(x,y,0))
     mk('TEETISCH',teetisch)
+    if EK:
+        alexteile(mk); EE.teile(mk,FH); mk('SHOP_burger',lambda b:EE.burger(b,modules.SH,None)); [mk(f'EK_PALME_{i}',lambda b,i=i:EE.palm(b,i)) for i in range(2)]; mk('EK_FEN',lambda b:(b.box(-.62,.0,-.06,.62,.1,0,'trim'),b.box(-.55,.005,0,.55,.02,1.25,'glas_bronze'),*[b.box(x-.03,0,0,x+.03,.05,1.25,'alu') for x in(-.55,0,.55)],b.box(-.55,0,1.2,.55,.05,1.27,'alu'),b.box(-.55,0,0,.55,.05,.06,'alu')))
     return M
-SI=[0]
+def alexteile(mk):
+    """Typische Teile an Alexandriner Wohnhaeusern (nach freien Fotos aus der Stadt, nicht von einem bestimmten Haus): Erker mit getoentem Glas, Balkonmarkisen, Konsolen, Rollladenkaesten"""
+    def erker(b,bogen):
+        w,d,h=2.5,.8,FH; X=w/2; F=.42
+        v=[(-X,0),(-X,d-F),(-X+F,d),(X-F,d),(X,d-F),(X,0)]
+        for z0,z1,m,e in((0,.95,'plaster',0),(2.45,h,'plaster',0),(.88,.97,'trim',.04),(2.42,2.5,'trim',.04)):
+            p=[(x*(1+e/X),y+e if y else 0) for x,y in v]; n=len(p); b.add([(x,y,z0) for x,y in p]+[(x,y,z1) for x,y in p],[(i+1,i,n+i,n+i+1) for i in range(n-1)]+[tuple(range(n)),tuple(range(2*n-1,n-1,-1))],m)
+        for i in range(5):
+            (x0,y0),(x1,y1)=v[i],v[i+1]; k=3 if i==2 else 1; b.quad((x1,y1-.05,.95),(x0,y0-.05,.95),(x0,y0-.05,2.45),(x1,y1-.05,2.45),'glas_bronze')
+            for j in range(k+1): t=j/k; x,y=x0+(x1-x0)*t,y0+(y1-y0)*t; b.box(x-.035,y-.08,.95,x+.035,y,2.45,'alu_bronze')
+        b.box(-X+.05,.02,1.95,X-.05,d-.1,1.99,'alu_bronze')
+        if bogen: b.add([(q*math.cos(a)*X*.72,d+.012,1.2+q*math.sin(a)*1.6) for a in[j/14*math.pi for j in range(15)] for q in(1.,.9)],[(2*j,2*j+2,2*j+3,2*j+1) for j in range(14)],'trim')
+    mk('EK_ERKER_0',lambda b:erker(b,0)); mk('EK_ERKER_1',lambda b:erker(b,1))
+    def markise(b,m,roll):
+        X=1.55; a=(.1,2.72); c=(1.72,1.95) if not roll else (1.42,1.3); n=16
+        for i in range(n):
+            x0,x1=-X+2*X*i/n,-X+2*X*(i+1)/n; mt=m if i%2 else 'mark_hell'; k=6; v=[]
+            for j in range(k+1): t=j/k; y=a[0]+(c[0]-a[0])*t; z=a[1]+(c[1]-a[1])*t-.09*math.sin(math.pi*t); v+=[(x0,y,z),(x1,y,z)]
+            b.add(v,[(2*j,2*j+1,2*j+3,2*j+2) for j in range(k)],mt,True); b.quad((x1,c[0],c[1]),(x0,c[0],c[1]),(x0,c[0],c[1]-.2+.03*(i%2)),(x1,c[0],c[1]-.2+.03*(i%2)),mt)
+        for sx in(-X+.02,X-.02): b.tube([(sx,1.3,1.0),(sx,c[0],c[1])],.012,'iron',5)
+        b.tube([(-X,c[0],c[1]),(X,c[0],c[1])],.014,'iron',5)
+    for i,m in enumerate(('mark_gruen','mark_blau','mark_rost')): mk(f'EK_MARK_{i}',lambda b,m=m,i=i:markise(b,m,i==1))
+    def konsole(b): b.prism([(0,0),(.1,0),(.18,.12),(.2,.24),(.42,.32),(.62,.36),(.62,.46),(0,.46)],-.1,.1,'trim')
+    mk('EK_KONS',konsole)
+    def reklame(b,m):
+        b.box(.12,-.07,0,1.0,.07,1.5,'sign_side'); b.box(0,-.02,.25,.12,.02,.3,'iron'); b.box(0,-.02,1.2,.12,.02,1.25,'iron')
+        for y,k in((.075,1),(-.075,-1)): b.quad(*[(.15,y,.05),(.97,y,.05),(.97,y,1.45),(.15,y,1.45)][::-k],m); [b.quad(*[(.27,y*1.05,z),(.85,y*1.05,z),(.85,y*1.05,z+.12),(.27,y*1.05,z+.12)][::-k],'sign_side') for z in(.3,.55,1.0)]
+    for i,m in enumerate(('rek_rot','rek_blau','rek_gelb','rek_gruen')): mk(f'EK_REK_{i}',lambda b,m=m:reklame(b,m))
+def ek_fassade(c,b,F,P_,loch,r,seed,stil,k,nb,f,fl,x0,xc,z0,z1,m,sc,haupt):
+    """Ein Fassadenfeld. stil 0: Betonhaus der 60er/70er mit Balkonbaendern, 1: Neubau mit Erkern, 2: aelteres Haus mit Laeden und Eisenbalkonen"""
+    t=r.random(); wm_,dm_=modules.WM,modules.DM; breit=lambda n,d,z:(loch(x0,x0+BW,z0,z1,(xc-d[0]/2,xc+d[0]/2,z0+z,z0+z+d[1]),m),P_(n,xc,z0+z)); rs=random.Random(seed*31+k); sym=min(k,nb-1-k)
+    def leben(d): # Bewohner: Markisen, Waesche, Klimageraete
+        q=r.random()
+        if q<.17: P_(f'EK_MARK_{seed%3 if r.random()<.6 else r.randrange(3)}',xc,z0)
+        elif q<.36: P_('WASH',xc,z0+.05)
+        if r.random()<.45: P_('AC',xc+r.choice((-1.15,1.15)),z0+2.15) if r.random()<.5 else P_('AC',xc+r.choice((-1.05,1.05)),z0+.02,0)
+    if stil==0:
+        if (sym+seed)%3!=2 or nb<3: breit(('DM_a','DM_b')[t<.3],dm_,.05); P_('BM_box' if t>.72 else 'BM_wall' if (seed//3)%3 else 'BM_rail',xc,z0+.02); t<=.72 and leben(1)
+        else: breit(('WM_a','WM_b','WM_c','WM_d')[int(t*4)],wm_,.95); r.random()<.6 and P_('AC',xc+r.choice((-1.1,1.1)),z0+.3)
+    elif stil==1:
+        if sym%2==(seed%2) or nb==1: Qw=b.quad((x0+BW,0,z0),(x0,0,z0),(x0,0,z1),(x0+BW,0,z1),m); P_(f'EK_ERKER_{int(f==fl-1)}',xc,z0); r.random()<.3 and P_('AC',xc+r.choice((-1.5,1.5)),z0+.1)
+        else: breit('DM_a',dm_,.05); P_('BM_wall' if seed%4 else 'BM_rail',xc,z0+.02); leben(1)
+    else:
+        if (k+seed)%2 or nb==1: loch(x0,x0+BW,z0,z1,(xc-TF/2,xc+TF/2,z0+.05,z0+.05+TH),m); P_(('HT_auf_' if t<.6 else 'HT_zu_')+sc,xc,z0+.05); P_('HB_eisen' if seed%3 else 'HB_putz',xc,z0+.02); [P_('EK_KONS',xc+q,z0-.6) for q in(-1.05,1.05)] if f else None; r.random()<.3 and P_(f'WAESCHE_{r.randrange(3)}',xc,z0+.1)
+        else: loch(x0,x0+BW,z0,z1,(xc-WF/2,xc+WF/2,z0+1.,z0+1.+WH),m); P_(('HW_auf_' if t<.5 else 'HW_zu_')+sc,xc,z0+1.); r.random()<.5 and P_('AC',xc+r.choice((-1.,1.)),z0+.25)
+SI=[0]; FEST=set()
+def ek_farben():
+    from mats import simple,h,glass
+    simple('alu_bronze',h('#4a3526'),.4,.5); simple('mark_hell',h('#d9cfb8'),.9); simple('mark_gruen',h('#3f6b4e'),.9); simple('mark_blau',h('#3d5f80'),.9); simple('mark_rost',h('#a2542f'),.9)
+    simple('glas_bronze',h('#2c2a29'),.08,.0,noise=.05)
+    for n,c in(('rot','#b3201c'),('blau','#1d4f9a'),('gelb','#e0a81c'),('gruen','#1c7a48')): simple('rek_'+n,h(c),.45,noise=.12)
 def schild():
     SI[0]+=1
     if EK: import signs; E9=[signs.E0+i for i in range(len(signs.EKBAL))]+[1,4,9,14]; return E9[SI[0]*7%len(E9)]
     return [i for i in range(15) if i not in(3,6,11,12)][SI[0]*4%11]
+FP_FREI=lambda m,o:True
 def haus(c,poly,fl,seed,road,names,detail=True):
     r=random.Random(seed); pg=shapely.geometry.polygon.orient(Polygon(poly).simplify(.35)); poly=list(pg.exterior.coords)[:-1]; n=len(poly); top=GF+fl*FH; b=MB(); col=mats.h(r.choice(('#d8c39a','#c98f6a','#b9c4b4','#d9cdb8','#9fb4c4','#d4a24e','#c7b7a2','#cfae9a','#b7a486'))); zg=r.choice(('ziegel','ziegel','ziegel2')); verputzt=r.random()<PUTZ; bis=fl if r.random()<.55 else r.randint(1,max(1,fl-1)); sc=r.choice(('green','brown','blue')); tc=r.choice(('gruen','blau','braun')); hb=r.choice(('ziegel','putz','eisen','eisen','blech')); sg=r.randrange(15)
-    if EK: col=mats.h(r.choice(('#d9cbb0','#e0d8c8','#cfc3ae','#d6c39c','#c9c6bd','#dcd2bd','#c7b08c','#d8b99a','#bfc2bf','#e2dccf'))); hb=r.choice(('putz','eisen','eisen','putz','putz')); bis=fl; sc=r.choice(('brown','brown','green'))
+    if EK: col=mats.h(r.choice(('#d9cbb0','#e0d8c8','#cfc3ae','#d6c39c','#c9c6bd','#dcd2bd','#c7b08c','#d8b99a','#bfc2bf','#e2dccf'))); hb=r.choice(('putz','eisen','eisen','putz','putz')); bis=fl; sc=r.choice(('brown','brown','green')); fla=pg.area; stil=(2 if fl<=5 else r.choice((0,0,1,2)) if fl<=8 else r.choice((0,1,1))); col=mats.h(r.choice((('#a8a298','#978c7c','#bdb4a4','#a8927a','#8f8b84','#b59e7c','#9ea3a3','#8e7b69'),('#ddd6c8','#d6bf98','#c4a283','#e6e2d9','#d2a78c','#b98d6a','#cfd3cf','#c9b8a6'),('#cfa565','#c08f66','#d4c39e','#a87a58','#c3b8a4','#c39c8c','#9fae9d'))[stil]))
+    sp=EE.HAUS.get(seed-6000) if EK else None
+    hl=next((g_ for nm_,g_ in names if nm_==WEG),None)
+    if sp:
+        stil=sp['stil']; col=mats.h(sp['col'])
+        if sp.get('ecke'): # runde Hausecke zur Strasse: Ecken abschraegen
+            pp=[]
+            for i in range(n):
+                a_,b_,c_=(Vector(poly[(i+j)%n]) for j in(-1,0,1)); u_,v_=a_-b_,c_-b_; t_=sp['ecke']
+                if hl.distance(Point(b_))<13 and min(u_.length,v_.length)>2.4*t_ and u_.angle(v_)<2.2: pp+=[tuple(b_+u_.normalized()*t_),tuple(b_+(u_.normalized()+v_.normalized())*t_*.36),tuple(b_+v_.normalized()*t_)]
+                else: pp.append(tuple(b_))
+            poly=pp; pg=Polygon(poly); n=len(poly)
+        hauptkante=max(range(n),key=lambda i:math.dist(poly[i],poly[(i+1)%n]) if hl.distance(Point((poly[i][0]+poly[(i+1)%n][0])/2,(poly[i][1]+poly[(i+1)%n][1])/2))<FAHR/2+GEHW+1.6 and abs((Vector(poly[(i+1)%n])-Vector(poly[i])).normalized().dot((lambda u,v:Vector((v.x-u.x,v.y-u.y)).normalized())(*(hl.interpolate(hl.project(Point(poly[i]))+q) for q in(-1,1)))))>.8 else 0)
     for i in range(n):
         p,q=Vector(poly[i]),Vector(poly[(i+1)%n]); d=q-p; W=d.length
         if W<.4: continue
         d.normalize(); out=Vector((d.y,-d.x)); X=-d; F=Matrix(((X.x,out.x,0,q.x),(X.y,out.y,0,q.y),(0,0,1,0),(0,0,0,1))); b.M=F; mid=(p+q)/2; dr=road.distance(Point(mid+out*.6)); front=dr<3.2 and W>2.6
-        wm=lambda f:'plaster' if EK or front and verputzt and f<bis else zg
+        wm=lambda f:'plaster_fuge' if sp and stil==5 else 'plaster' if EK or front and verputzt and f<bis else zg
         Q=lambda a,e,z0,z1,m:b.quad((e,0,z0),(a,0,z0),(a,0,z1),(e,0,z1),m) if e-a>1e-3 and z1-z0>1e-3 else None
         def loch(x0,x1,z0,z1,o,m): a,e,z2,z3=o; Q(x0,a,z0,z1,m); Q(e,x1,z0,z1,m); Q(a,e,z0,z2,m); Q(a,e,z3,z1,m)
         P_=lambda m,x,z,dy=0,ro=0:c.inst.append((m,F@Matrix.Translation((x,dy,z))@Matrix.Rotation(ro,4,'Z'),col))
-        nb=int((W-.5)/BW) if front else 0; mg=(W-nb*BW)/2
+        nb=int((W-.5)/BW) if front else 0; mg=(W-nb*BW)/2; haupt=EK and dr<1.6 and any(nm_==WEG and g_.distance(Point(mid+out*5.3))<2.2 for nm_,g_ in names)
+        plan={}; hl=next((g_ for nm_,g_ in names if nm_==WEG),None)
+        if sp and sp.get('laden') and nb and (haupt and i==hauptkante or sp.get('alle') and front and W>6): # Laeden in echter Reihenfolge, vom Landesinneren zum Meer
+            vor=hl.project(Point(q))<hl.project(Point(p)); kk=0
+            for name_,nn_,mat_,art_,hoch_ in [(*e_,'plaster','',0) if len(e_)==2 else e_ for e_ in sp['laden']]:
+                nn_=min(nn_,nb-kk); K_=[(j if vor else nb-1-j) for j in range(kk,kk+nn_)]; kk+=nn_
+                for j in K_: plan[j]=(name_,mat_,art_,hoch_)
+                if name_ not in('','TUER') and K_: # Schild ueber alle Achsen des Ladens
+                    xc=mg+(sum(K_)/len(K_)+.5)*BW; sx=len(K_)*BW/3.24; sz=min(1.75,1.05+.28*len(K_)); nr=signs.IDX(name_); FEST.add(nr); mt_=lambda z,y,sx,sz:c.inst.append((f'SIGN_{nr:02}',F@Matrix.Translation((xc,y,z))@Matrix.Diagonal((sx,1,sz,1)),col)); mt_(GF+.75,.1,sx*.98,2.1) if hoch_==1 else mt_(3.42,.02,sx*.98,sz)
+                    if isinstance(hoch_,str): nr=signs.IDX(hoch_); FEST.add(nr); mt_(GF+.75,.1,sx*.98,2.1)
         for f in range(-1,fl):
             z0,z1=(0,GF) if f<0 else(GF+f*FH,GF+(f+1)*FH); m=wm(max(f,0)); roh=m==zg
             if not nb: 
                 Q(0,W,z0,z1,m)
                 if roh and detail: k=max(1,round(W/3.6)); [b.box(W*j/k-.15 if 0<j<k else(0 if j==0 else W-.3),0,z0,W*j/k+.15 if 0<j<k else(.3 if j==0 else W),.02,z1,'concrete') for j in range(k+1)] if W>1.2 else None; b.box(0,0,z1-.28,W,.025,z1,'concrete')
-                if f>=0 and W>3 and dr>2 and r.random()<.35: P_('HW_alu',W/2,z0+1.) if 0 else None
+                if EK and f>=0 and W>3.4 and FP_FREI(mid,out): # Seiten- und Hofwaende: kleine Fenster, Klimageraete, Fallrohre
+                    for k in range(int((W-.8)/3.9)):
+                        xc=.4+3.9*(k+.5)+(W-.8-int((W-.8)/3.9)*3.9)/2
+                        if (seed+k)%3: P_('EK_FEN',xc,z0+1.); r.random()<.3 and P_('AC',xc+1.1,z0+.4)
                 continue
             Q(0,mg,z0,z1,m); Q(W-mg,W,z0,z1,m)
             if roh: [b.box(max(0,min(W-.3,mg+k*BW-.15)),0,z0,max(0,min(W-.3,mg+k*BW-.15))+.3,.02,z1,'concrete') for k in range(nb+1)]
@@ -123,9 +200,17 @@ def haus(c,poly,fl,seed,road,names,detail=True):
                 x0=mg+k*BW; xc=x0+BW/2; t=r.random()
                 if f<0:
                     dk=nb//2 if nb>1 else 0
-                    if k==dk and (nb>1 or r.random()<.5): w,h=HD; loch(x0,x0+BW,z0,z1,(xc-w/2,xc+w/2,0,h),m); P_('HAUSTUER_'+tc,xc,0)
-                    elif t<.62: w,h=modules.SH; loch(x0,x0+BW,z0,z1,(xc-w/2,xc+w/2,0,h),m); P_('SHOP_roll' if t<(.14 if EK else .32) else 'SHOP_glass' if t<(.36 if EK else .46) else 'SHOP_cafe',xc,0); P_('SIGN_%02d'%schild(),xc,3.58) if t>.12 else None; P_('AWN_%d'%r.randrange(2),xc,3.5) if t>.5 else None
+                    if k in plan:
+                        nm_,mm_,ar_,_h=plan[k]
+                        if nm_=='TUER': w,h=HD; loch(x0,x0+BW,z0,z1,(xc-w/2,xc+w/2,0,h),m); P_('HAUSTUER_'+tc,xc,0)
+                        else: w,h=modules.SH; loch(x0,x0+BW,z0,z1,(xc-w/2,xc+w/2,0,h),mm_); P_(ar_,xc,0)
+                    elif sp and stil==4: Q(x0,x0+BW,z0,z1,m)
+                    elif k==dk and (nb>1 or r.random()<.5): w,h=HD; loch(x0,x0+BW,z0,z1,(xc-w/2,xc+w/2,0,h),m); P_('HAUSTUER_'+tc,xc,0)
+                    elif t<(.93 if haupt else .5 if EK else .62): w,h=modules.SH; loch(x0,x0+BW,z0,z1,(xc-w/2,xc+w/2,0,h),m); P_('SHOP_roll' if t<(.14 if EK else .32) else 'SHOP_glass' if t<(.62 if EK else .46) else 'SHOP_cafe',xc,0); haupt and r.random()<.42 and P_(f'EK_REK_{r.randrange(4)}',x0+.1,GF+r.uniform(-.1,1.2),0,math.pi/2); P_('SIGN_%02d'%schild(),xc,3.58) if t>.12 else None; P_('AWN_%d'%r.randrange(2),xc,3.5) if t>.5 else None
                     else: loch(x0,x0+BW,z0,z1,(xc-WF/2,xc+WF/2,1.45,1.45+WH),m); P_('HW_gitter',xc,1.45); P_(f'WAND_{r.randrange(4)}',xc,.8) if r.random()<(.1 if EK else .45) else None
+                elif EK and f==0 and k in plan and plan[k][3]: Q(x0,x0+BW,z0,z1,plan[k][1])
+                elif EK and stil>2: EE.fassade(P_,loch,b,r,seed,stil,k,nb,f,fl,x0,xc,z0,z1,m,BW,modules.WM,modules.DM,WF,WH)
+                elif EK: ek_fassade(c,b,F,P_,loch,r,seed,stil,k,nb,f,fl,x0,xc,z0,z1,m,sc,haupt)
                 else:
                     balk=(k%2==(seed%2)) if nb>1 else True
                     if balk: loch(x0,x0+BW,z0,z1,(xc-TF/2,xc+TF/2,z0+.05,z0+.05+TH),m); P_(('HT_auf_' if t<.55 else 'HT_zu_')+sc,xc,z0+.05); P_('HB_'+(hb if EK or r.random()<.75 else r.choice(('ziegel','eisen','blech'))),xc,z0+.02); P_(f'WAESCHE_{r.randrange(3)}',xc,z0+.1) if r.random()<(.16 if EK else .5) else None
@@ -142,6 +227,10 @@ def haus(c,poly,fl,seed,road,names,detail=True):
             if best in schrift.NAMEN and (r.random()<.7): P_('NAME_%02d'%schrift.NAMEN.index(best),W-.75 if r.random()<.5 else .75,3.95 if W<6 else 2.95)
         # Dachrand: Saeulen mit herausstehendem Eisen (typisch fuer weiteren Ausbau)
         b.box(0,-.12,top,W,0,top+r.choice((.25,.9)),'plaster' if EK else zg)
+        if EK and front: # Gesims, Sockel aus Stein, Rohre, haengende Kabel
+            b.box(-.05,0,top-.12,W+.05,.28 if stil else .12,top+.06,'trim'); b.box(-.02,0,GF-.2,W+.02,.1,GF+.04,'trim')
+            if stil==1: [b.box(max(0,mg+j*BW-.09),0,GF,min(W,mg+j*BW+.09),.07,top,'trim') for j in range(0,nb+1,2)]
+            for j in range(int(W/5)): x=r.uniform(.3,W-.3); b.tube([(x,.03,r.uniform(3,5)),(x+.1,.03,(GF+top)/2),(x,.03,top-r.uniform(0,3))],.008,'kabel',4)
         if r.random()<(.12 if EK else .6) and detail:
             k=max(1,round(W/3.6))
             for j in range(k+1): x=min(W-.3,max(0,W*j/k-.15)); b.box(x,-.3,top,x+.3,0,top+.75,'concrete'); [b.tube([(x+a,-.3+e,top+.7),(x+a+.01,-.3+e,top+1.45)],.008,'rost',4) for a in(.05,.25) for e in(.05,.25)]
@@ -166,11 +255,11 @@ def ekmat():
             for k in range(17): t=k/8 if k<=8 else (16-k)/8; q=math.sin(math.pi*min(1,t*1.02)**.8)*w*(1 if k<=8 else -1); p.append((x+math.cos(a)*t*L-math.sin(a)*q,y+math.sin(a)*t*L+math.cos(a)*q))
             d.polygon(p,fill=(int(52*g),int(92*g),int(30*g),255)); d.line([p[0],p[8]],fill=(int(95*g),int(125*g),int(60*g),255),width=3)
         im.save(f)
-    s=N('laub'); t=s.n('ShaderNodeTexImage',{'Vector':s.n('ShaderNodeUVMap').outputs[0]},image=bpy.data.images.load(f,check_existing=True)); p=s.pbr(s.mix(.35,t.outputs[0],h('#8b8a62')),.5); s.t.links.new(t.outputs[1],p.inputs['Alpha']); mats.simple('kalk',h('#cfcabb'),.8,noise=.4,sc=6); mats.simple('rinde',h('#5d4f3f'),.9,noise=.6,sc=20)
+    s=N('laub'); t=s.n('ShaderNodeTexImage',{'Vector':s.n('ShaderNodeUVMap').outputs[0]},image=bpy.data.images.load(f,check_existing=True)); p=s.pbr(s.mix(.3,t.outputs[0],h('#46562f')),.45); s.t.links.new(t.outputs[1],p.inputs['Alpha']); mats.simple('kalk',h('#cfcabb'),.8,noise=.4,sc=6); mats.simple('rinde',h('#5d4f3f'),.9,noise=.6,sc=20)
     s=N('gehweg'); g=s.geo(); c=s.tex('square_concrete_pavers','diff',1.7); c=s.mix(1,c,(1.02,.95,.85,1),'MULTIPLY'); st=s.ramp(s.noise(g,.8,9,.75),.42,.72); c=s.mix(s.math('MULTIPLY',st,.45),c,h('#8f8371')); fl=s.ramp(s.noise(g,1.1,6,.65),.6,.7); c=s.mix(s.math('MULTIPLY',fl,.5),c,h('#3a332a')); s.pbr(c,s.math('ADD',.6,s.math('MULTIPLY',st,.3)),s.nrm('square_concrete_pavers',1.7,1.2,g))
 def strasse(C,E,V,FP,noise):
     """Asphalt, Bordstein (schwarz-weiss gestrichen) und Gehweg; gibt die Bodenhoehe zurueck"""
-    fahr=unary_union([l.buffer(w/2 if c<=4 else w/2-.5 if c<8 else w/2+.4) for c,w,l,_ in E]).buffer(-1.2).buffer(1.2).buffer(.8).buffer(-.8).intersection(V); geh=V.difference(fahr); PR=shapely.prepared.prep(fahr); h=lambda x,y:.02*noise.noise((x*.2,y*.2,1.))+.008*noise.noise((x*1.1,y*1.1,4.)); hz=lambda x,y:h(x,y) if PR.contains(Point(x,y)) else .15
+    fahr=unary_union([l.buffer(w/2 if c<=4 else w/2-.5 if c<8 else w/2+.4) for c,w,l,_ in E]).buffer(-1.2).buffer(1.2).buffer(2.2).buffer(-2.2).intersection(V); geh=V.difference(fahr); PR=shapely.prepared.prep(fahr); h=lambda x,y:.02*noise.noise((x*.2,y*.2,1.))+.008*noise.noise((x*1.1,y*1.1,4.)); hz=lambda x,y:h(x,y) if PR.contains(Point(x,y)) else .15
     x0,y0,x1,y1=V.bounds; st=1.; g=MB(); ix={}; vs=[]; fs=[]; nah=shapely.prepared.prep(fahr.buffer(1.5))
     def vi(i,j):
         if (i,j) not in ix: x,y=x0+i*st,y0+j*st; ix[i,j]=len(vs); vs.append((x,y,h(x,y)))
@@ -183,43 +272,92 @@ def strasse(C,E,V,FP,noise):
         if z.geom_type=='Polygon' and z.area>.5: tri(b,z.simplify(.03),.15,'gehweg')
     for z in getattr(fahr,'geoms',[fahr]):
         for ring in (z.exterior,*z.interiors):
-            L=ring.length; n=max(3,int(L/.9)); p=[ring.interpolate(L*i/n) for i in range(n+1)]; sg=1
+            L=ring.length; n=max(3,int(L/.45)); p=[ring.interpolate(L*i/n) for i in range(n+1)]; sg=1
             for i in range(n):
                 a,c=Vector((p[i].x,p[i].y)),Vector((p[i+1].x,p[i+1].y)); d=c-a
                 if d.length<.05 or not V.buffer(-.3).contains(Point(a)): continue
                 d.normalize(); o=Vector((d.y,-d.x)); m_=a+(c-a)/2+o*.1
                 if PR.contains(Point(m_)): o=-o
-                q=[a,c,c+o*.17,a+o*.17]; k=.158; b.add([(v.x,v.y,-.05) for v in q[:2]]+[(q[0].x+o.x*.02,q[0].y+o.y*.02,k),(q[1].x+o.x*.02,q[1].y+o.y*.02,k)]+[(v.x,v.y,k) for v in q[2:]],[(0,1,3,2),(2,3,4,5)] if o.dot(Vector((d.y,-d.x)))<0 else [(1,0,2,3),(3,2,5,4)],'kerb_a' if i%2 else 'kerb_b')
+                q=[a,c,c+o*.17,a+o*.17]; k=.158; b.add([(v.x,v.y,-.05) for v in q[:2]]+[(q[0].x+o.x*.02,q[0].y+o.y*.02,k),(q[1].x+o.x*.02,q[1].y+o.y*.02,k)]+[(v.x,v.y,k) for v in q[2:]],[(0,1,3,2),(2,3,4,5)] if o.dot(Vector((d.y,-d.x)))<0 else [(1,0,2,3),(3,2,5,4)],'kerb_a' if i//2%2 else 'kerb_b')
     C.big.append((b.mesh('gehweg',0),(1,1,1,1))); return hz
 def baum(seed):
     """Strassenbaum (Ficus): Stamm mit weissem Kalkanstrich unten, geschnittene runde Krone aus Blattbueschel-Karten"""
     r=random.Random(seed); b=MB(); hh=2.5+r.random()*.5; b.lathe([(.16,0),(.13,.3),(.12,1.1)],'kalk',10); b.lathe([(.12,1.1),(.105,1.9),(.1,hh)],'rinde',10); k=[]
     for i in range(6): a=i*1.05+r.random(); e=Vector((math.cos(a)*(.7+r.random()*.5),math.sin(a)*(.7+r.random()*.5),hh+.7+r.random()*.8)); b.tube([(0,0,hh-.25),tuple(e*.5+Vector((0,0,hh*.52))),tuple(e)],.04,'rinde',5)
-    for i in range(420):
-        u=Vector((r.gauss(0,1),r.gauss(0,1),r.gauss(0,1))).normalized(); q=r.uniform(.72,1.) if i%4 else r.uniform(.3,.75); p=Vector((u.x*1.55*q,u.y*1.55*q,hh+1.15+u.z*1.15*q)); n_=(u+Vector((r.gauss(0,.45),r.gauss(0,.45),r.gauss(0,.45)+.35))).normalized(); t=n_.cross(Vector((r.gauss(0,1),r.gauss(0,1),r.gauss(0,1)))).normalized(); s_=n_.cross(t); w=r.uniform(.2,.33)
+    ku=[Vector((math.cos(i*1.05+.3)*r.uniform(.75,1.35),math.sin(i*1.05+.3)*r.uniform(.75,1.35),hh+r.uniform(.5,1.7))) for i in range(6)]+[Vector((r.uniform(-.3,.3),r.uniform(-.3,.3),hh+r.uniform(1.6,2.2)))]; kr=[r.uniform(.65,1.05) for _ in ku]
+    for i in range(520):
+        u=Vector((r.gauss(0,1),r.gauss(0,1),r.gauss(0,1))).normalized(); q=r.uniform(.72,1.) if i%4 else r.uniform(.3,.75); j_=i%7; p=ku[j_]+Vector((u.x,u.y,u.z*.72))*kr[j_]*q; n_=(u+Vector((r.gauss(0,.45),r.gauss(0,.45),r.gauss(0,.45)+.35))).normalized(); t=n_.cross(Vector((r.gauss(0,1),r.gauss(0,1),r.gauss(0,1)))).normalized(); s_=n_.cross(t); w=r.uniform(.2,.33)
         n0=len(b.v); b.add([tuple(p-t*w-s_*w),tuple(p+t*w-s_*w),tuple(p+t*w+s_*w),tuple(p-t*w+s_*w)],[(0,1,2,3)],'laub')
     return b
 def ekbal_strasse(C,HA,lines,an,free,hz,COL,COLA,h):
     """Geparkte Autos dicht an beiden Bordsteinen, Baeume und Laternen auf dem Gehweg"""
     r=random.Random(77); FA=['#d8d8d4','#d8d8d4','#a9abac','#a9abac','#1b1c1e','#6d7073','#1d3a5c','#701814','#a89c7c','#33463a']
+    for li,l,sd in [(0,lines[0],-1),(0,lines[0],1)]+[(i,q,r.choice((-1,1))) for i,q in enumerate(lines) if i]: # Einbahnstrasse Richtung Meer: Parkreihe links in Fahrtrichtung; rechts nur an der Schulmauer ein paar
+        s=5+r.random()*2
+        while s<l.length-5:
+            off=sd*(FAHR/2-.98 if li==0 else 1.62); x,y,a=an(s,off,l); kf=r.choice(('CAR_RUND','CAR_RUND2','CAR_LIMO','CAR_RUND','CAR_RUND2','CAR_RTAXI','CAR_RUND','CAR_LIMO')); fr=min((q.distance(Point(x,y)) for k,q in enumerate(lines) if q is not l),default=99)
+            if li==0 and sd>0 and not 236<EE.B0-s<300: s+=2; continue
+            if fr>5.6 and r.random()<((.95 if sd<0 else .5) if li==0 else .6) and free.contains(Point(x,y).buffer(.9)) and abs(s-START)>(3.6 if li==0 and sd>0 else -1): C.put(kf,x,y,hz(x,y)*.6,a+(math.pi if li==0 or r.random()<.5 else 0)+r.uniform(-.035,.035),h(r.choice(FA)))
+            s+=r.uniform(4.75,5.3)
+    l=lines[0]
+    for s,sd in [(q,(-1)**i) for i,q in enumerate(range(6,int(l.length)-4,26))]: # Laternen
+        x,y,a=an(s,sd*(FAHR/2+.42),l)
+        if free.contains(Point(x,y)) and min((q.distance(Point(x,y)) for q in lines[1:]),default=99)>4: C.put('MAST',x,y,0,a-math.pi/2+(math.pi if sd<0 else 0))
+    for sd in(-1,1): # wenige Strassenbaeume, unregelmaessig
+        s=12+r.random()*10
+        while s<l.length-6:
+            x,y,a=an(s,sd*(FAHR/2+.55),l)
+            if free.contains(Point(x,y)) and min((q.distance(Point(x,y)) for q in lines[1:]),default=99)>5 and min(abs(s-q) for q in range(6,int(l.length),26))>3: C.put(f'BAUM_{r.randrange(3)}',x,y,0,r.uniform(0,6.3),(1,1,1,1),r.uniform(.8,1.1))
+            s+=r.uniform(16,34)
+def gaerten(C,lines,V,FP,road,an,r):
+    """Wo an der Strasse kein Haus steht, stehen in Loran Gartenmauern mit Eisengitter; dahinter Baeume. Die Luecken selbst stammen aus den echten Umrissen."""
+    b=MB(); n=0; ges=0
     for li,l in enumerate(lines):
+        w=FAHR/2+GEHW if li==0 else 3.9
         for sd in(-1,1):
-            s=5+r.random()*3
-            while s<l.length-6:
-                off=sd*(3.05 if li==0 else 1.65); x,y,a=an(s,off,l); kf=r.choice(('CAR_RUND','CAR_RUND2','CAR_LIMO','CAR_RUND','CAR_RTAXI','CAR_TAXI','CAR_LIMO','TUKTUK2')); fr=min((q.distance(Point(x,y)) for k,q in enumerate(lines) if q is not l),default=99)
-                if fr>6.5 and r.random()<(.86 if li==0 else .45) and free.contains(Point(x,y).buffer(.9)): C.put(kf,x,y,hz(x,y)*.6,a+(math.pi if li==0 or r.random()<.5 else 0)+r.uniform(-.03,.03),h(r.choice(FA)) if kf[0]=='C' else r.choice(COL))
-                s+=r.uniform(4.9,5.6) if kf[0]=='C' else 3.6
-        if li: continue
-        for sd in(-1,1):
-            s=4 if sd>0 else 9
-            while s<l.length-4:
-                x,y,a=an(s,sd*4.75,l); fr=min((q.distance(Point(x,y)) for q in lines[1:]),default=99)
-                if fr>5.5 and free.contains(Point(x,y)): C.put('MAST',x,y,0,a-math.pi/2+(math.pi if sd<0 else 0)) if int(s/8.5)%3==0 else C.put(f'BAUM_{r.randrange(3)}',x,y,0,r.uniform(0,6.3),(1,1,1,1),r.uniform(.85,1.2))
-                s+=8.5
+            lauf=[]; s=.5
+            while s<l.length-.4:
+                x,y,a=an(s,sd*(w+.12),l); x2,y2,_=an(s,sd*(w+2.6),l); ok=V.contains(Point(x,y)) and FP.distance(Point(x,y))>.25 and not FP.intersects(LineString([(x,y),(x2,y2)])) and min((q.distance(Point(x,y)) for q in lines if q is not l),default=99)>4.3 and road.distance(Point(x,y))>.04
+                if ok: lauf.append((x,y))
+                if (not ok or s+.5>=l.length-.4) and lauf:
+                    if len(lauf)>4: mauer(b,lauf,r,EE.mauerart(l,lauf,sd,WEG) if li==0 else 0); n+=1; ges+=len(lauf)*.5
+                    lauf=[]
+                s+=.5
+    C.big.append((b.mesh('mauern',0),(.86,.8,.68,1))); hof=V.difference(road.buffer(1.7)).difference(FP.buffer(1.9)); m=0
+    for g in getattr(hof,'geoms',[hof]):
+        if g.area<9: continue
+        x0,y0,x1,y1=g.bounds; T=[]
+        for _ in range(int(g.area/9)):
+            p=(r.uniform(x0,x1),r.uniform(y0,y1))
+            if g.contains(Point(p)) and all(math.dist(p,q)>4.4 for q in T): T.append(p); C.put(f'BAUM_{r.randrange(3)}',*p,0,r.uniform(0,6.3),(1,1,1,1),r.uniform(1.,1.75)); m+=1
+    json.dump(MAUERN,open(HG+'/out/mauern_ekbal.json','w'))
+    print('Gartenmauern',n,'Laenge',round(ges),'m, Baeume in Hoefen',m)
+MAUERN=[]
+def mauer(b,p,r,art=0):
+    MAUERN.append([[round(x,2),round(y,2)] for x,y in p[::2]+p[-1:]])
+    if art: return EE.mauer(b,p,art)
+    k=0; H=r.choice((1.1,1.5,2.3)); tor=len(p)//2 if len(p)>14 else -9
+    for i in range(0,len(p)-1,6):
+        q=p[i:i+7]; a,c=Vector(q[0]),Vector(q[-1]); d=c-a; L=d.length
+        if L<.2: continue
+        b.M=Matrix.Translation((a.x,a.y,.13))@Matrix.Rotation(math.atan2(d.y,d.x),4,'Z'); b.box(-.18,-.18,0,.18,.18,2.55,'plaster'); b.box(-.23,-.23,2.55,.23,.23,2.66,'concrete')
+        if i<=tor<i+6:
+            for x in range(int(L/.12)): b.tube([(.2+x*.12,0,.1),(.2+x*.12,0,2.2)],.009,'iron',4)
+            for z in(.15,1.1,2.1): b.box(.18,-.02,z,L-.18,.02,z+.05,'iron')
+            continue
+        b.box(.18,-.1,0,L-.18,.1,H,'plaster'); b.box(.16,-.13,H,L-.16,.13,H+.07,'concrete')
+        if H<2:
+            for x in range(int((L-.4)/.13)): b.tube([(.25+x*.13,0,H+.05),(.25+x*.13,0,2.4)],.008,'iron',4)
+            for z in(H+.2,2.25): b.box(.18,-.015,z,L-.18,.015,z+.03,'iron')
+    a=p[-1]; b.M=Matrix.Translation((*a,.13)); b.box(-.18,-.18,0,.18,.18,2.55,'plaster'); b.box(-.23,-.23,2.55,.23,.23,2.66,'concrete'); b.M=Matrix.Identity(4)
 def main():
-    t0=time.time(); bpy.ops.wm.read_factory_settings(use_empty=True); mats.build(); gmats.build(); echt.HEIL=float(EK); echt.materialien(); ekmat() if EK else None; tuktuk.materialien(); autos.materialien(); autorund.materialien(); sc=bpy.context.scene; C=City(); r=C.r; V=box(-85,-105,85,125)
-    E=[(e['c'],e['w'],LineString(P(e['p'])),e['n'][0]) for e in D['e'] if len(e['p'])>3]; hw=lambda c,w:((w/2+(1.1 if c<8 else 0) if c>4 else w/2+2.2) if EK else w/2 if c>4 else w/2+.8); road=unary_union([l.buffer(hw(c,w)) for c,w,l,_ in E]); names=[(n,l) for c,w,l,n in E if n]
-    platz=road.buffer(.9,join_style=2)
+    t0=time.time(); bpy.ops.wm.read_factory_settings(use_empty=True); mats.build(); gmats.build(); echt.HEIL=float(EK); echt.materialien(); (ekmat(),ek_farben(),EE.farben()) if EK else None; tuktuk.materialien(); autos.materialien(); autorund.materialien(); sc=bpy.context.scene; C=City(); r=C.r; V=box(-85,-105,85,125)
+    E=[(e['c'],e['w'],LineString(P(e['p'])),e['n'][0]) for e in D['e'] if len(e['p'])>3]
+    if EK: # Strassenlinien in die freien Gassen zwischen den echten Haeusern ruecken (achse_ekbal.py); 10,6 m von Wand zu Wand
+        from shapely.affinity import translate
+        A_=json.load(open(HG+'/achse_ekbal.json')); vx,vz=A_['neben']; E=[(c,min(w,6),translate(l,vx,-vz),n) for c,w,l,n in E if n!=WEG and c<8]+[(4,FAHR,LineString([(x-OX,OZ-z) for x,z in A_['mitte']]),WEG)]
+    hw=lambda c,w:((w/2+(.9 if c<8 else 0) if c>4 else FAHR/2+GEHW) if EK else w/2 if c>4 else w/2+.8); road=unary_union([l.buffer(hw(c,w)) for c,w,l,_ in E]); names=[(n,l) for c,w,l,n in E if n]
+    platz=road.buffer(.05 if EK else .9,join_style=2)
     # Haeuser aus der Karte, dann Luecken zwischen den Strassen fuellen
     fp=[]; tops=[]; n=0
     # echte Umrisse und Hoehen: Google Open Buildings v3 + 2.5D Temporal (CC BY 4.0)
@@ -228,20 +366,21 @@ def main():
         T=[(UM[i][0].intersection(pg).area,UM[i][1]) for i in UT.query(pg)]; T=[t for t in T if t[0]>.2*pg.area]
         return etagen(max(T)[1]) if T and max(T)[1]>2 else None
     for i,h in enumerate(D['b']):
+        if EK and (lambda q:sum(UM[j][0].intersection(q).area for j in UT.query(q))>.12*q.area)(Polygon(P(h['p'])).buffer(0)): continue
         pg=Polygon(P(h['p'])).buffer(0).difference(road.buffer(.35)).buffer(-.1).buffer(.1,join_style=2); pg=max(getattr(pg,'geoms',[pg]),key=lambda g:g.area) if not pg.is_empty else pg
         if pg.is_empty or pg.area<14 or not V.intersects(pg): continue
         fp.append(pg); fl=hoehe(pg) or (max(2,min(8,h['f'])) if pg.area>25 else 1); tops.append(haus(C,list(pg.exterior.coords)[:-1],fl,i,road,names)); n+=1
     g_=0
     for i,(u,h) in enumerate(UM):
         if not V.intersects(u) or h<2: continue
-        q=u.difference(road.buffer(.35)).difference(unary_union([fp[k] for k in range(len(fp)) if fp[k].distance(u)<.3]).buffer(.06,join_style=2)).buffer(-.5,join_style=2).buffer(.5,join_style=2).simplify(.25)
+        q=u.difference(road.buffer(.05 if EK else .35)).difference(unary_union([fp[k] for k in range(len(fp)) if fp[k].distance(u)<.3]).buffer(.06,join_style=2)).buffer(-.5,join_style=2).buffer(.5,join_style=2).simplify(.25)
         for z in getattr(q,'geoms',[q]):
             if z.geom_type!='Polygon' or z.area<16: continue
             z=Polygon(z.exterior)
             if z.minimum_clearance<.3 or any(z.intersection(fp[k]).area>1 for k in range(len(fp))): continue
             g_+=1; fp.append(z); tops.append(haus(C,list(z.exterior.coords)[:-1],etagen(h),6000+i,road,names))
     gap=V.difference(platz).difference(unary_union(fp).buffer(.12,join_style=2)).buffer(-1.6).buffer(1.6,join_style=2); m=0
-    for g in getattr(gap,'geoms',[gap]):
+    for g in getattr(gap,'geoms',[gap]) if not EK else ():
         if g.area<(75 if EK else 30): continue
         co=list(g.minimum_rotated_rectangle.exterior.coords); a,b_,d_=Vector(co[0]),Vector(co[1]),Vector(co[3]); u,v=b_-a,d_-a; ku,kv=max(1,round(u.length/11.5)),max(1,round(v.length/12.5))
         for i in range(ku):
@@ -305,10 +444,10 @@ def main():
         bes.append((x,y,rad)); C.put(mod,x,y,hz(x,y)*.6,a+da,col); return True
     print('Laenge Hauptgasse',HA.length); HERO=mats.h('#144a94'); S0=START
     bes+=[(*an(q/2,0)[:2],.6) for q in range(int(HA.length*2))]
-    x,y,a=an(S0,3.05 if EK else .55); bes.append((x,y,1.6)); C.put('TUKTUK',x,y,.0,a+math.pi+.06,HERO); hero=(x,y,a+math.pi+.06); FM=Matrix.Translation((x,y,0))@Matrix.Rotation(a+math.pi+.06,4,'Z')@Matrix.Translation((.07,0,.70)); C.inst.append(('P_karim_fahrer',FM,(1,1,1,1)))
-    x,y,a=an(S0-9.5,0); w1=wand(x,y,math.sin(a),-math.cos(a),0); w2=wand(x,y,-math.sin(a),math.cos(a),0); dw=min(math.dist(w1[:2],(x,y)) if w1 else 7.,6.5) if EK else math.dist(w1[:2],(x,y)); dv=math.dist(w2[:2],(x,y)) if w2 else 7.; print('Wandabstand',dw,dv)
+    x,y,a=an(S0,FAHR/2-.85 if EK else .55); bes.append((x,y,1.6)); C.put('TUKTUK',x,y,.0,a+math.pi+.06,HERO); hero=(x,y,a+math.pi+.06); FM=Matrix.Translation((x,y,0))@Matrix.Rotation(a+math.pi+.06,4,'Z')@Matrix.Translation((.07,0,.70)); C.inst.append(('P_karim_fahrer',FM,(1,1,1,1)))
+    x,y,a=an(S0-9.5,0); w1=wand(x,y,math.sin(a),-math.cos(a),0); w2=wand(x,y,-math.sin(a),math.cos(a),0); dw=min(math.dist(w1[:2],(x,y)) if w1 else 7.,FAHR/2+GEHW) if EK else math.dist(w1[:2],(x,y)); dv=math.dist(w2[:2],(x,y)) if w2 else 7.; print('Wandabstand',dw,dv)
     xs_,ys_,as_=an(S0-9.5,-dw+1.55); bes.append((xs_,ys_,1.5)); C.put('FALAFEL',xs_,ys_,.0,as_); C.put('P_mama' if ORT=='gasse' else 'P_verkaeufer',*an(S0-9.75,-dw+.72)[:2],.0,as_+math.pi/2+.1)
-    if EK: ekbal_strasse(C,HA,lines,an,free,hz,COL,COLA,mats.h)
+    if EK: ekbal_strasse(C,HA,lines,an,free,hz,COL,COLA,mats.h); gaerten(C,lines,V,FP,road,an,random.Random(5)); EE.kulisse(C,HA,lines,an,free,hz,FAHR,GEHW,mats.h,signs,FEST)
     for s,off,da in(() if EK else ((S0+15,-1.6,.05),(S0-22,1.75,math.pi-.04),(S0-31,-1.7,.08),(S0+27,1.7,math.pi),(S0-44,1.6,math.pi+.1),(S0+40,-1.5,0))): stell('TUKTUK2',s,off,da,r.choice(COL)) and da and C.inst.append(('P_fahrer2',C.inst[-1][1]@Matrix.Translation((.07,0,.70)),(1,1,1,1)))
     if not EK: stell('CAR_TAXI',S0-14.5,1.85,math.pi+.02,mats.h('#111112'),rad=2.)
     if not EK: stell('PH_covered_car',S0-24.5,-1.75,.03,rad=2.1); stell('PH_covered_car',S0+33,1.7,math.pi,rad=2.1)
@@ -317,7 +456,7 @@ def main():
         s=6
         while s<l.length-5: kf_=r.choice(('TUKTUK2','CAR_RUND','CAR_RUND2','CAR_RTAXI','CAR_LIMO','CAR_TAXI')); stell(kf_,s,r.choice((-1.7,1.7)),r.choice((0,math.pi)),r.choice(COL if kf_[0]=='T' else COLA),l,2.2); s+=r.uniform(14,26)
     # Ahwa: Tisch, Stuehle, Maenner
-    for s,off in((S0-5.2,5.3 if EK else 2.45),(S0-18.5,-5.2 if EK else -2.35)):
+    for s,off in((S0-5.2,5.5 if EK else 2.45),(S0-18.5,-5.5 if EK else -2.35)):
         x,y,a=an(s,off); C.put('TEETISCH',x,y,0,0); bes.append((x,y,1.2)); inw=a-math.pi/2 if off>0 else a+math.pi/2
         for j,(da,who) in enumerate(((1.25,'P_mann3'),(-1.3,'P_mann5'))): ax=inw+da; px,py=x+.85*math.cos(ax),y+.85*math.sin(ax); C.put('PH_plastic_monobloc_chair_01',px,py,0,ax+math.pi+math.pi/2); C.put(who,px+.02*math.cos(ax),py+.02*math.sin(ax),0,ax+math.pi)
     # Fussgaenger
@@ -359,8 +498,9 @@ def main():
     for h in D['b']:
         pg=Polygon(P(h['p'])).buffer(0)
         if pg.geom_type=='Polygon' and pg.area>20 and not V.intersects(pg): far.append((shapely.geometry.polygon.orient(pg.simplify(.4)),max(2,h['f'])))
+    if EK: far=[(shapely.geometry.polygon.orient(q.simplify(.4)),etagen(h_)+1) for q,h_ in UM if q.geom_type=='Polygon' and q.area>20 and h_>2 and not V.intersects(q)]
     BB=box(-228,-178,172,222); g2=BB.difference(V).difference(platz).difference(unary_union([p for p,_ in far]).buffer(.4)).buffer(-2).buffer(2)
-    for gx in range(-228,172,14):
+    for gx in range(-228,172,14) if not EK else ():
         for gy in range(-178,222,14):
             q=g2.intersection(box(gx,gy,gx+13.6,gy+13.6))
             for z in getattr(q,'geoms',[q]):
@@ -369,16 +509,18 @@ def main():
         co=list(pg.exterior.coords)[:-1]; nn=len(co); z=fl*3.05+1.2; f.add([(x,y,0) for x,y in co]+[(x,y,z) for x,y in co],[(i,(i+1)%nn,nn+(i+1)%nn,nn+i) for i in range(nn)]+[tuple(range(nn,2*nn))],'farwall'); fv+=[mats.h(r.choice(CO))]*(2*nn)
     k0=len(f.v); f.quad((-600,-600,-.08),(600,-600,-.08),(600,600,-.08),(-600,600,-.08),'gasse'); fv+=[(.5,.5,.5,1)]*4; me=f.mesh('umgebung',0); at=me.color_attributes.new('c','FLOAT_COLOR','POINT'); at.data.foreach_set('color',[x for c in fv[:len(me.vertices)] for x in c]); C.big.append((me,(1,1,1,1)))
     if EK: # Schilder echter Orte an das naechste Ladenschild derselben Strassenseite
-        import signs; SI_=[i for i,t in enumerate(C.inst) if t[0].startswith('SIGN_')]; pos_=lambda i:C.inst[i][1].translation; paar=[]
+        SI_=[i for i,t in enumerate(C.inst) if t[0].startswith('SIGN_') and int(t[0][5:]) not in FEST]; pos_=lambda i:C.inst[i][1].translation; paar=[]
         for j,e in enumerate(signs.EK_ECHT):
-            X_,Y_=e[0]-2385,-2535-e[1]; q0=HA.project(Point(X_,Y_))
+            X_,Y_=e[0]-2385,-2535-e[1]; q0=HA.project(Point(X_,Y_)); u0=HA.interpolate(q0); ost=signs.EK_OST.get(e[3],X_>u0.x)
             for i in SI_:
                 t_=pos_(i); q1=HA.project(Point(t_.x,t_.y)); h0=HA.interpolate(q1); h1=HA.interpolate(min(HA.length,q1+.5)); h2=HA.interpolate(max(0,q1-.5)); li=(h1.x-h2.x)*(t_.y-h0.y)-(h1.y-h2.y)*(t_.x-h0.x)>0; ab_=math.hypot(t_.x-h0.x,t_.y-h0.y)
-                if li==(e[2]=='L') and ab_<17: paar.append((abs(q1-q0)+max(0,ab_-8)*1.2,j,i,round(q1-q0)))
-        jj,ii=set(),set(); wo=[]
+                if li==ost and ab_<17: paar.append((abs(q1-q0)+max(0,ab_-8)*1.2,j,i,round(q1-q0)))
+        jj,ii={q_-signs.E1 for q_ in FEST},set(); wo=[]
         for d_,j,i,v_ in sorted(paar):
             if j in jj or i in ii or d_>24: continue
             jj.add(j); ii.add(i); C.inst[i]=(f'SIGN_{signs.E1+j:02}',*C.inst[i][1:]); wo.append((signs.EK_ECHT[j][3],v_))
+        for j,e in enumerate(signs.EK_ECHT):
+            if j not in jj: X_,Y_=e[0]-2385,-2535-e[1]; print('  frei:',e[3],'s',round(HA.project(Point(X_,Y_))),'ost',signs.EK_OST.get(e[3]),'naechste Schilder',sorted((round(abs(HA.project(Point(pos_(i).x,pos_(i).y))-HA.project(Point(X_,Y_)))) for i in SI_ if i not in ii))[:4])
         print('Echte Orte gesetzt',len(jj),'von',len(signs.EK_ECHT),wo,'ohne Platz',[e[3] for j,e in enumerate(signs.EK_ECHT) if j not in jj])
     print('Instanzen',len(C.inst),'Seile',cnt,round(time.time()-t0),'s')
     use={i[0] for i in C.inst}; ME={k_:b.mesh(k_,bv) for k_,(b,bv) in M.items() if k_ in use and k_!='AC'}
@@ -397,6 +539,11 @@ def main():
     for u in use:
         if u.startswith('P_'): ME[u]=leute.mensch(u,**leute.LEUTE[u[2:]])
     base=props.H; pl=props.load(); ME.update({a_:b_ for a_,b_ in pl.items() if a_ in use}) 
+    LG=HG+'/out/lager/kleinteile.blend' # importierte Kleinteile zwischenspeichern
+    if os.path.exists(LG):
+        with bpy.data.libraries.load(LG,link=False) as (vo,na): na.meshes=[q for q in vo.meshes if q in use and q not in ME]
+        ME.update({m_.name.split('.')[0]:m_ for m_ in na.meshes if m_})
+    neu=[q for q in use if q.startswith('PH_') and q not in ME]
     for q in use:
         if q.startswith('PH_') and q not in ME:
             nme=q[3:]; first=[None]
@@ -405,6 +552,10 @@ def main():
                 if first[0] is None: first[0]=pre
                 return pre==first[0] or nme in('small_lpg_tank','wooden_ladder','round_wooden_table_01','potted_plant_04')
             me=props.join(f'{HG}/models/{nme}/{nme}.gltf',0,keep=keep); c_=[(max(v.co[i] for v in me.vertices)+min(v.co[i] for v in me.vertices))/2 for i in(0,1)]; me.transform(Matrix.Translation((-c_[0],-c_[1],0))); ME[q]=me; print(q,props.size(me))
+    if neu:
+        for q in use:
+            if q.startswith('PH_'): ME[q].name=q
+        os.makedirs(HG+'/out/lager',exist_ok=True); bpy.data.libraries.write(LG,{ME[q] for q in use if q.startswith('PH_')},fake_user=True)
     print('Modelle fertig',round(time.time()-t0),'s'); assert use<=set(ME),use-set(ME)
     ci=bpy.data.collections.new('Bauteile'); sc.collection.children.link(ci); co=bpy.data.collections.new('Stadt'); sc.collection.children.link(co)
     for me,c in C.big: o=bpy.data.objects.new(me.name,me); o.color=c; co.objects.link(o)

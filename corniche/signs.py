@@ -15,7 +15,12 @@ EK_ECHT=[(2312,-2668,'R','بتاع الشوكولاتة','ar','#3b2016','#f2c879
 (2333,-2598,'L','الكنيسة الإنجيلية بالسراي','ar','#ece6d8','#2f3f5c'),(2352,-2574,'L','بنك الإسكندراني','ar','#ffffff','#d4581c'),(2357,-2588,'R','محمصة الرافعي','ar','#6b1f14','#ffd98a'),(2369,-2581,'R','AMMAR TOYS','en','#ffd21f','#c3172c'),(2371,-2575,'R','RED LINE CAFE','en','#a3121c','#ffffff'),(2347,-2542,'L','PIXEL SHOES','en','#111111','#ffffff'),(2366,-2553,'L','ليموزين مطار برج العرب','ar','#0c2f5e','#ffffff'),
 (2372,-2526,'L','ZOLA CAFE','en','#20352c','#efd9a7'),(2371,-2526,'L','THE PET SHOP','en','#2aa7a0','#ffffff'),(2378,-2529,'L','BALI SHOES','en','#efe7da','#1d1d1d'),(2376,-2520,'L','SPOONZ','en','#f26a21','#ffffff'),(2414,-2516,'R','مدرسة الإقبال القومية','ar','#1d4f8f','#ffffff'),(2400,-2498,'L','صيدليات المنى','ar','#ffffff','#0a7a45'),(2405,-2494,'L',"MACDAOUD'S",'en','#c8101e','#ffc915'),(2407,-2496,'L','DENTAL CLINIC','en','#f4fbff','#1777b8'),
 (2441,-2497,'R','البنك الوطني المصري','ar','#0b5a34','#f3a21b'),(2437,-2487,'R','MANDARIN','en','#111111','#ff7a14'),(2441,-2474,'R','WAFA TIJARI BANK','en','#fbb615','#4a1f10'),(2421,-2452,'L','الحسيناوي للملابس','ar','#1b1b1b','#e8d9b0'),(2436,-2439,'L','FAIRVIEW GUEST HOUSE','en','#e9e2d2','#30543c'),(2456,-2435,'R','VODACALL','en','#e2000f','#ffffff'),(2449,-2423,'L','MERMAIDA','en','#d9eef0','#17606b')]
+# Strassenseite nach Hausnummer, wo sie bekannt ist: gerade = Osten (True), ungerade = Westen (False)
+EK_OST={'سراي ماركت':True,'البنك الوطني المصري':True,"MACDAOUD'S":False,'الكنيسة الإنجيلية بالسراي':False,'MERMAIDA':False,'الحسيناوي للملابس':False}
 E1=len(S); S+=[e[3:] for e in EK_ECHT]
+# Laeden, die nur in Videos der Strasse zu sehen sind (Namen abgewandelt), dazu Tafeln
+E2=len(S); S+=[('CANDY','en','#ffffff','#d6246e'),('TAHONA','en','#6e6a65','#ffffff'),('ELSOGHAIRA','en','#ffffff','#d6246e'),('JOLLY & ROLLY','en','#d9d6cf','#2a2a2a'),('BAZOOMBA','en','#141414','#f2b61c'),('IVANCCI','en','#141414','#e9e4da'),('حلواني','ar','#4d3b2b','#d9b36a'),('للإعلان هنا','ar','#6b1a1c','#f1e6d2'),('مركز لوران التعليمي','ar','#1f6fb0','#ffe14a')]
+IDX=lambda n:next(i for i in range(len(S)-1,-1,-1) if S[i][0]==n)
 def run():
     r=random.Random(2)
     for i,(a,la,bg,fg) in enumerate(S):
@@ -27,6 +32,19 @@ def run():
         d.rectangle((10,10,1285,277),outline=fg,width=5)
         for _ in range(160): x=r.randrange(1296);y=r.randrange(288);l=r.randrange(5,50);c=im.getpixel((x,y));d.line((x,y,x,min(287,y+l)),fill=tuple(int(q*.95) for q in c),width=1)
         im.save(f'tex/sign_{i:02}.png')
+def echt():
+    """Nur fuer die private Vorschau: echte Ladennamen aus echte_namen.json (nicht im Repo) nach tex_echt/. Vor einer Veroeffentlichung beides loeschen."""
+    import json,os,re
+    if not os.path.exists('echte_namen.json'): return
+    N=json.load(open('echte_namen.json')); os.makedirs('tex_echt',exist_ok=True)
+    for i,e in enumerate(S):
+        if i<E1 or e[0] not in N: continue
+        t,_,bg,fg=N[e[0]]; T=[x for x in re.split(' {2,}',t) if x]; ar=[bool(re.search('[\u0600-\u06ff]',x)) for x in T]; F=lambda a,z:ImageFont.truetype('fonts/Lalezar.ttf' if a else 'fonts/LalezarLat.ttf',z); K=lambda a:{'direction':'rtl','language':'ar'} if a else {}
+        im=Image.new('RGB',(1296,288),bg); d=ImageDraw.Draw(im); z=200
+        while sum(d.textlength(x,font=F(a,z),**K(a)) for x,a in zip(T,ar))+70*(len(T)-1)>1180: z-=5
+        W=[d.textlength(x,font=F(a,z),**K(a)) for x,a in zip(T,ar)]; x0=648-(sum(W)+70*(len(T)-1))/2
+        for x,a,w in zip(T,ar,W): bb=d.textbbox((0,0),x,font=F(a,z),**K(a)); d.text((x0-bb[0],144-(bb[1]+bb[3])/2),x,font=F(a,z),fill=fg,**K(a)); x0+=w+70
+        im.save(f'tex_echt/sign_{i:02}.png')
 def taxi():
     im=Image.new('RGB',(512,140),'#f6e7a0'); d=ImageDraw.Draw(im); f=ImageFont.truetype('fonts/Lalezar.ttf',112); a='تاكسي'; bb=d.textbbox((0,0),a,font=f,direction='rtl',language='ar'); d.text((256-(bb[0]+bb[2])/2,70-(bb[1]+bb[3])/2),a,font=f,fill='#111',direction='rtl',language='ar'); im.save('tex/taxi.png')
-if __name__=='__main__': run(); taxi()
+if __name__=='__main__': run(); echt(); taxi()

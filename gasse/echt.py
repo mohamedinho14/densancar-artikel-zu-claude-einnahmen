@@ -21,8 +21,8 @@ def schmutz(s,c,g,st=.6,unten=.85):
 HEIL=0. # 0 = Gheit El-Enab, 1 = gepflegtere Gegend: weniger abgeplatzter Putz
 def putz(name,k=1.,bruch=1.,dirt=1.):
     s=N(name); g=s.geo(); c0=s.n('ShaderNodeObjectInfo').outputs['Color']; t='yellow_plaster'
-    d,hd,ro=scan(s,t,2.6); a=1.3*k/mittel(t); farbe=s.mix(.45,mal(s,s.mix(1,c0,s.bw(d),'MULTIPLY'),a),mal(s,s.mix(1,c0,d,'MULTIPLY'),a))
-    d2,h2,r2=scan(s,'damaged_plaster',2.9); alt=s.mix(.45,mal(s,d2,.36/mittel('damaged_plaster')),mal(s,s.mix(1,c0,d2,'MULTIPLY'),.9/mittel('damaged_plaster')))
+    d,hd,ro=scan(s,t,2.6); a=1.3*k/mittel(t); farbe=s.mix(.45-.37*HEIL,mal(s,s.mix(1,c0,s.bw(d),'MULTIPLY'),a),mal(s,s.mix(1,c0,d,'MULTIPLY'),a))
+    d2,h2,r2=scan(s,'damaged_plaster',2.9); alt=s.mix(.45+.3*HEIL,mal(s,d2,.36/mittel('damaged_plaster')),mal(s,s.mix(1,c0,d2,'MULTIPLY'),.9/mittel('damaged_plaster')))
     d3,h3,r3=scan(s,'rough_plaster_brick_02',2.2); roh=mal(s,d3,.27/mittel('rough_plaster_brick_02'))
     z=s.n('ShaderNodeSeparateXYZ',{0:g}).outputs[2]; tief=s.math('MULTIPLY',s.math('MAXIMUM',s.math('SUBTRACT',1,s.math('DIVIDE',z,2.6)),0),.13)
     n1=s.math('ADD',s.noise(g,.42,9,.66),s.math('MULTIPLY',s.math('SUBTRACT',hd,.5),.16)); m1=s.ramp(n1,.53+.09*HEIL,.57+.09*HEIL)

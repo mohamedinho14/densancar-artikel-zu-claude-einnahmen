@@ -79,9 +79,10 @@ if os.path.exists(Z+'/boden_DIRECT.npy'):
 H=json.load(open(Z+'/wege.json')); x0,y0,x1,y1=H['frei']; r=.25; W_,H_=int((x1-x0)/r),int((y1-y0)/r); im=Image.new('L',(W_,H_),0); d=ImageDraw.Draw(im); q=lambda p:[((x-x0)/r,(y-y0)/r) for x,y in p]
 for p in H['haus']: d.polygon(q(p),fill=1)
 for n,l in A.items():
-    k=.22 if n.startswith(('BAUM','MAST')) else 1.1 if n=='FALAFEL' else .5 if n=='TEETISCH' else 0
+    k=.22 if n.startswith(('BAUM','MAST')) else 1.1 if n=='FALAFEL' else .5 if n=='TEETISCH' else 1. if n in('EK_FEIGEN','EK_MUETZEN') else .15 if n in('EK_TAFEL','EK_HALT') else 0
     if k:
         for i in l: x,y=(i[3]-x0)/r,(i[7]-y0)/r; d.ellipse((x-k/r,y-k/r,x+k/r,y+k/r),fill=1)
+for p in H.get('mauern',[]): d.line(q(p),fill=1,width=2)
 fest=np.array(im)>0; dist=np.where(fest,-ND.distance_transform_edt(fest),ND.distance_transform_edt(~fest))*r; ge=Image.new('L',(W_,H_),0); d=ImageDraw.Draw(ge); w=np.load(Z+'/welt.npz'); s=w['L'].reshape(-1,3)[:,0]==7
 for t_ in w['P'].reshape(-1,3,3)[s]: d.polygon(q(t_[:,:2]),fill=1)
 B=Bin('karte'); META['karte']=dict(x0=x0,y0=y0,r=r,w=W_,h=H_,ab=B.add(u8((dist+1)/8.)),geh=B.add(np.array(ge).astype('u1'))); B.zu(); META['wege']=[[[round(v,2) for v in p] for p in w_] for w_ in H['wege']]; META['haus']=[[[round(v,1) for v in p] for p in w_] for w_ in H['haus']]

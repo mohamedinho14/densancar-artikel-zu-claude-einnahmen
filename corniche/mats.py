@@ -67,7 +67,7 @@ def build():
     glass('glass'); glass('glass_dirty',.08,.25)
     import signs
     for i in range(len(signs.S)):
-        s=N(f'sign_{i:02}'); im=bpy.data.images.load(f'{H}/tex/sign_{i:02}.png',check_existing=True); t=s.n('ShaderNodeTexImage',{'Vector':s.n('ShaderNodeUVMap').outputs[0]},image=im); s.pbr(t.outputs[0],.35,**{'Emission Color':t.outputs[0],'Emission Strength':.15})
+        s=N(f'sign_{i:02}'); q=f'{H}/tex_echt/sign_{i:02}.png'; im=bpy.data.images.load(q if os.path.exists(q) else f'{H}/tex/sign_{i:02}.png',check_existing=True); t=s.n('ShaderNodeTexImage',{'Vector':s.n('ShaderNodeUVMap').outputs[0]},image=im); s.pbr(t.outputs[0],.35,**{'Emission Color':t.outputs[0],'Emission Strength':.15})
     s=N('asphalt'); g=s.geo(); a=s.tex('asphalt_02','diff',3.); b=s.tex('asphalt_04','diff',4.04); m=s.ramp(s.noise(g,.17,7,.65),.44,.56); c=s.mix(m,s.mix(1,a,(1.0,.95,.88,1),'MULTIPLY'),s.mix(1,b,(.42,.4,.375,1),'MULTIPLY'))
     pa=s.n('ShaderNodeTexVoronoi',{'Vector':g,'Scale':.13},distance='CHEBYCHEV').outputs[1]; pv=s.n('ShaderNodeSeparateColor',{0:pa}).outputs[0]; c=s.mix(s.math('MULTIPLY',s.math('GREATER_THAN',pv,.76),.45),c,h('#232221')); c=s.mix(s.math('MULTIPLY',s.ramp(s.noise(g,.55,3),.66,.76),.55),c,h('#191817')); c=s.mix(s.math('MULTIPLY',s.ramp(s.noise(g,.22,9,.75),.52,.76),.4),c,h('#8a7a5e'))
     ro=s.math('ADD',.45,s.math('MULTIPLY',s.tex('asphalt_02','rough',3.),.45)); s.pbr(c,ro,s.nrm('asphalt_02',3.,1.,g))

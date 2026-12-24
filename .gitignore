@@ -19,3 +19,6 @@ unreal/Alexandria/DerivedDataCache/
 unreal/Alexandria/Content/Alexandria/
 unreal/Alexandria/Content/Daten/*
 !unreal/Alexandria/Content/Daten/spiel_*.json
+
+corniche/echte_namen.json
+corniche/tex_echt/
