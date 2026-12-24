@@ -152,10 +152,24 @@ def main():
     platz=road.buffer(.9,join_style=2)
     # Haeuser aus der Karte, dann Luecken zwischen den Strassen fuellen
     fp=[]; tops=[]; n=0
+    # echte Umrisse und Hoehen: Google Open Buildings v3 + 2.5D Temporal (CC BY 4.0)
+    UM=[(Polygon(P(u['p'])).buffer(0),u['h']) for u in json.load(open(f'{HG}/umrisse_{ORT}.json'))]; UT=shapely.STRtree([u for u,_ in UM]); etagen=lambda h:max(1,min(12,round(h/3.1)))
+    def hoehe(pg):
+        T=[(UM[i][0].intersection(pg).area,UM[i][1]) for i in UT.query(pg)]; T=[t for t in T if t[0]>.2*pg.area]
+        return etagen(max(T)[1]) if T and max(T)[1]>2 else None
     for i,h in enumerate(D['b']):
         pg=Polygon(P(h['p'])).buffer(0).difference(road.buffer(.35)).buffer(-.1).buffer(.1,join_style=2); pg=max(getattr(pg,'geoms',[pg]),key=lambda g:g.area) if not pg.is_empty else pg
         if pg.is_empty or pg.area<14 or not V.intersects(pg): continue
-        fp.append(pg); fl=max(2,min(8,h['f'])) if pg.area>25 else 1; tops.append(haus(C,list(pg.exterior.coords)[:-1],fl,i,road,names)); n+=1
+        fp.append(pg); fl=hoehe(pg) or (max(2,min(8,h['f'])) if pg.area>25 else 1); tops.append(haus(C,list(pg.exterior.coords)[:-1],fl,i,road,names)); n+=1
+    g_=0
+    for i,(u,h) in enumerate(UM):
+        if not V.intersects(u) or h<2: continue
+        q=u.difference(road.buffer(.35)).difference(unary_union([fp[k] for k in range(len(fp)) if fp[k].distance(u)<.3]).buffer(.06,join_style=2)).buffer(-.5,join_style=2).buffer(.5,join_style=2).simplify(.25)
+        for z in getattr(q,'geoms',[q]):
+            if z.geom_type!='Polygon' or z.area<16: continue
+            z=Polygon(z.exterior)
+            if z.minimum_clearance<.3 or any(z.intersection(fp[k]).area>1 for k in range(len(fp))): continue
+            g_+=1; fp.append(z); tops.append(haus(C,list(z.exterior.coords)[:-1],etagen(h),6000+i,road,names))
     gap=V.difference(platz).difference(unary_union(fp).buffer(.12,join_style=2)).buffer(-1.6).buffer(1.6,join_style=2); m=0
     for g in getattr(gap,'geoms',[gap]):
         if g.area<30: continue
@@ -168,7 +182,7 @@ def main():
                     z=Polygon(z.exterior).simplify(.6)
                     if z.geom_type!='Polygon' or z.area<28 or z.minimum_clearance<.5: continue
                     m+=1; fp.append(z); tops.append(haus(C,list(z.exterior.coords)[:-1],r.randint(3,6),3000+m,road,names))
-    print('Haeuser Karte',n,'ergaenzt',m,round(time.time()-t0),'s'); FP=unary_union(fp)
+    print('Haeuser Karte',n,'Open Buildings',g_,'Flaeche',round(sum(p.area for p in fp[:n+g_])),'erfunden',m,'Flaeche',round(sum(p.area for p in fp[n+g_:])),round(time.time()-t0),'s'); FP=unary_union(fp)
     # Boden mit Unebenheit, Pfuetzen darunter
     from mathutils import noise
     g=MB(); st=.45; x0,y0,x1,y1=V.bounds; nx,ny=int((x1-x0)/st),int((y1-y0)/st); prep=shapely.prepared.prep(V.difference(FP.buffer(-.6))); hz=lambda x,y:.055*noise.noise((x*.23,y*.23,1.))+.035*noise.noise((x*.9,y*.9,4.))+.012*noise.noise((x*3.1,y*3.1,9.))+.022
@@ -207,7 +221,7 @@ def main():
             while s<l.length: x,y,_=an(min(s,l.length-.5),off,l); p=Vector((x,y,z+r.uniform(-.2,.2))); prev and seil(prev,p,r.uniform(.25,.55),.011,'kabel',8); prev=p; s+=18
     C.big.append((k.mesh('kabel_wimpel',0),(1,1,1,1)))
     s=9
-    while s<HA.length: x,y,a=an(s,2.75); free.contains(Point(x,y)) and C.put('MAST',x,y,0,a-math.pi/2); s+=31
+    while s<HA.length: x,y,a=an(s,0); nx_,ny_=-math.sin(a),math.cos(a); W_=wand(x,y,nx_,ny_,0); o_=min((math.dist((x,y),W_[:2]) if W_ else 4.2)-.55,4.5); x,y=x+nx_*o_,y+ny_*o_; o_>1.6 and free.contains(Point(x,y)) and C.put('MAST',x,y,0,a-math.pi/2); s+=31
     # Fahrzeuge
     COL=[mats.h(c) for c in('#111213','#b3221b','#d99a12','#14532d','#111213','#5b1a5e')]; bes=[]
     def stell(mod,s,off,da,col=(1,1,1,1),l=HA,rad=1.5):

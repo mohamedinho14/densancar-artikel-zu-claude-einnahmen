@@ -27,6 +27,7 @@
 
 ## Quellen
 
+- Hausumrisse und Höhen: Google Open Buildings v3 und 2.5D Temporal (2023), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), umgerechnet und zugeschnitten
 - Kartendaten: © OpenStreetMap-Mitwirkende, Overture Maps Foundation (ODbL), Microsoft, Google
 - Texturen und Kleinteile (`models/`, `../corniche/tex/ph`): [Poly Haven](https://polyhaven.com), CC0
 - Menschen, Kleidung, Haare: [MakeHuman](http://www.makehumancommunity.org), Grundfigur und Pakete unter CC0
@@ -37,5 +38,12 @@
 `python bauen.py sultan` baut die Faransa-Straße mit demselben Programm, `python bild.py oben,spieler 900 506 10 sultan` macht Bilder davon.
 Neue Kartenausschnitte: `node tools/ausschnitt.mjs x0 z0 x1 z1 ziel.json`.
 
-Echt sind dort Straßenverlauf, Straßennamen und 33 Grundrisse aus der Karte. 130 Häuser sind ergänzt, weil sie in der Karte fehlen.
-Fassaden, Farben und Läden sind erfunden. 1:1 wird eine Straße erst mit Fotos oder Videos von dort.
+Echt sind an beiden Orten Straßenverlauf und Straßennamen sowie Umrisse und Höhen der meisten Häuser:
+
+| Ort | Echte Umrisse | Ergänzt, weil in den Daten eine Lücke ist |
+|---|---|---|
+| Gheit El-Enab | 210 | 74 |
+| Faransa-Straße | 181 | 92 |
+
+Die Höhen sind aus Satellitenbildern geschätzt. Fassaden, Farben und Läden sind erfunden, bis es freie Fotos davon gibt. Die Bilder `oben`, `spieler`, `umm_karim` und `tuktuk` zeigen noch den Stand vor den echten Umrissen.
+Neu holen: `python tools/umrisse.py`.
