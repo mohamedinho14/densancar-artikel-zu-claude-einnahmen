@@ -25,6 +25,7 @@ col=np.c_[u8(srgb(C)),L]; nn=np.c_[n8(N),(O//2).astype('i1')]
 for k in np.unique(key): s=np.repeat(key==k,3); META['welt'].append(netz(B,P[s],nn[s],col[s]))
 print('Welt',len(P)//3,'Dreiecke',len(META['welt']),'Felder'); B.zu()
 # --- Bauteile, Fahrzeuge
+def ndi_med(r): return np.median(np.stack([np.roll(r,k) for k in range(-3,4)]),0)*1.02
 def rad(P,N,R):
     """Raeder erkennen: Reifen- und Felgendreiecke nach Radmittelpunkt gruppieren; alles innerhalb des Reifens dreht mit"""
     c=P.mean(1); s=R==1
@@ -115,9 +116,22 @@ for f in sorted(glob.glob(Z+'/fig_*.npz')):
             tief=((P[s]-sp_)*sn).sum(1); m_=(e[:,0]<.07)&(P[s][:,hoch]>sp_[:,hoch]-.012)&(tief>-.016); P[s[m_]]-=(sn*(tief+.016)[:,None])[m_].astype('f'); print('  eingerueckt',m_.sum())
         if ob[2].min()<.3:   # Hose unter dem Oberteil ganz weglassen
             sh=P[la==ob[0]]; c0=np.array([0,sh[sh[:,hoch]<ob[2].min()+.1][:,2].mean()]); wi=lambda p:((np.arctan2(p[:,2]-c0[1],p[:,0]-c0[0])/(2*np.pi)+.5)*24).astype(int)%24; ws=wi(sh); sa=np.array([sh[(ws==b)&(np.hypot(sh[:,0],sh[:,2]-c0[1])<.3)][:,hoch].min(initial=9) for b in range(24)]); hem=sa[wi(P)]; un_=np.isin(la,[x[0] for x in st if x[0]!=ob[0]]); weg=(un_&(P[:,hoch]>hem+.075)).reshape(-1,3).all(1)
-            haut_=(M_==2)&(P[:,hoch]>ob[2].min()-.16)&(P[:,hoch]<ob[2].min()+.2)&(np.abs(P[:,0])<.2); weg|=haut_.reshape(-1,3).all(1); z_=un_&(P[:,hoch]>hem-.004)&~np.repeat(weg,3); P[z_,0]*=.93; P[z_,2]=c0[1]+(P[z_,2]-c0[1])*.93; u2=un_&(la!=max([x for x in st if x[0]!=ob[0]],key=lambda x:x[1])[0])&(P[:,hoch]>ob[2].min()-.05); weg|=u2.reshape(-1,3).all(1); beh=np.repeat(~weg,3); P=P[beh]; M_=M_[beh]; la=la[beh]; d={k:d[k] for k in d.files}; 
+            haut_=(M_==2)&(P[:,hoch]>ob[2].min()-.16)&(P[:,hoch]<ob[2].min()+.2)&(np.abs(P[:,0])<.2); weg|=haut_.reshape(-1,3).all(1); z_=un_&(P[:,hoch]>hem-.004)&~np.repeat(weg,3); P[z_,0]*=.93; P[z_,2]=c0[1]+(P[z_,2]-c0[1])*.93; u2=un_&(la!=max([x for x in st if x[0]!=ob[0]],key=lambda x:x[1])[0])&(P[:,hoch]>ob[2].min()-.05); weg|=u2.reshape(-1,3).all(1); beh=np.repeat(~weg,3); P=P[beh]; M_=M_[beh]; la=la[beh]; hq=un_[beh]; d={k:d[k] for k in d.files}; 
             for q_ in 'NUJWM': d[q_]=d[q_][~weg]
             print('  verdeckt',weg.sum())
+            # Bund: geschlossenes Band unter dem Saum, damit zwischen Hemd und Hose nichts durchscheint
+            Q=np.where(hq)[0]; wq=np.arctan2(P[Q,2]-c0[1],P[Q,0]-c0[0]); rq=np.hypot(P[Q,0]-c0[0],P[Q,2]-c0[1]); m_=48; th=(np.arange(m_)+.5)/m_*2*np.pi-np.pi; he=np.array([sa[int((t_/(2*np.pi)+.5)*24)%24] for t_ in th]); ra=np.full(m_,np.nan); vi=np.zeros(m_,int)
+            for i_,t_ in enumerate(th):
+                n_=(np.abs((wq-t_+np.pi)%(2*np.pi)-np.pi)<.16)&(P[Q,hoch]>he[i_]-.075)&(P[Q,hoch]<he[i_]-.006)&(rq<.26)
+                if n_.any(): z=np.where(n_)[0]; b_=z[rq[z].argmax()]; ra[i_]=rq[b_]; vi[i_]=Q[b_]
+            ok_=~np.isnan(ra)
+            if ok_.sum()>24:
+                ra=np.interp(np.arange(m_),np.where(ok_)[0],ra[ok_],period=m_); nb_=np.where(ok_)[0]; vi=vi[nb_[np.abs((np.arange(m_)[:,None]-nb_[None]+m_//2)%m_-m_//2).argmin(1)]]; ra=np.minimum(ra,ndi_med(ra)); hu=np.minimum.reduce([np.roll(he,k_) for k_ in(-2,-1,0,1,2)])
+                wh=np.arctan2(sh[:,2]-c0[1],sh[:,0]-c0[0]); rh=np.hypot(sh[:,0]-c0[0],sh[:,2]-c0[1]); rs=np.array([rh[(np.abs((wh-t_+np.pi)%(2*np.pi)-np.pi)<.2)&(sh[:,hoch]<h_+.09)&(rh<.3)].min(initial=9) for t_,h_ in zip(th,he)]); rs=np.where(rs>1,ra,rs)
+                ring=lambda r_,z_: np.c_[c0[0]+np.cos(th)*r_,z_,c0[1]+np.sin(th)*r_]; rm=np.minimum(ra*.97,rs*.95); pu=ring(ra*.985,hu-.055); pm_=ring(rm,he-.006); po=ring(np.minimum(rm,rs*.93),he+.05); nr_=np.c_[np.cos(th),0*th,np.sin(th)]; pp=np.r_[pu,pm_,po]; iq=np.r_[vi,vi,vi]; nn_=np.r_[nr_,nr_,nr_]; a_=np.arange(m_); b_=(a_+1)%m_; tr=np.r_[np.c_[a_,a_+m_,b_+m_],np.c_[a_,b_+m_,b_],np.c_[a_+m_,a_+2*m_,b_+2*m_],np.c_[a_+m_,b_+2*m_,b_+m_]].reshape(-1)
+                alt_={q_:d[q_].reshape(len(P),-1) for q_ in 'NUJWM'}; neu_={q_:alt_[q_][iq[tr]] for q_ in 'UJWM'}; neu_['N']=nn_[tr].astype(alt_['N'].dtype)
+                for q_ in 'NUJWM': f_=d[q_].shape[1:]; d[q_]=np.concatenate([alt_[q_],neu_[q_]]).reshape(-1,*f_)
+                P=np.r_[P,pp[tr].astype('f')]; M_=np.r_[M_,M_[iq[tr]]]; la=np.r_[la,la[iq[tr]]]; print('  Bund',int(ok_.sum()))
     kopf=np.zeros(len(P),'u1')
     if 'HL' in d:
         wu=np.r_[0,np.cumsum(d['HL'])[:-1]].astype(int); lg=np.linalg.norm(d['HP'][np.minimum(wu+d['HL'].astype(int)-1,len(d['HP'])-1)]-d['HP'][wu],axis=1); D=cKDTree(d['HP'][wu]); mass=1. if P[:,hoch].max()<5 else 10.; k_=np.array([len(x) for x in D.query_ball_point(P,.011*mass)]); kopf=(np.clip(k_/7.,0,1)*255).astype('u1'); kopf[M_!=2]=0; print('  Kopfhaut',(kopf>128).mean().round(3),'Strang',lg.mean())

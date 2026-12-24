@@ -46,8 +46,24 @@ mat=[m.name if m else '' for m in me.materials]; back=np.array([not(m in SCH and
 import bmesh
 bpy.ops.object.mode_set(mode='EDIT'); bm=bmesh.from_edit_mesh(me); bm.faces.ensure_lookup_table(); bm.select_mode={'FACE'}
 for f in bm.faces: f.select_set(bool(sel[f.index]))
-bmesh.update_edit_mesh(me); NN={'bau':4096,'schild':4096,'ding':2048}.get(GR,2048); bpy.ops.uv.smart_project(angle_limit=math.radians(62),island_margin=1.5/NN,area_weight=0.,correct_aspect=True,scale_to_bounds=False)
+bmesh.update_edit_mesh(me); NN={'bau':4096,'schild':4096,'ding':4096}.get(GR,2048); bpy.ops.uv.smart_project(angle_limit=math.radians(62),island_margin=1.5/NN,area_weight=0.,correct_aspect=True,scale_to_bounds=False)
 bpy.ops.uv.select_all(action='SELECT')
+def nur(): # nur gebackene Flaechen packen; alle anderen aus der Bildtafel schieben, sonst fressen sie den Platz
+    bm=bmesh.from_edit_mesh(me); ul=bm.loops.layers.uv['ATLAS']; bm.faces.ensure_lookup_table(); bm.select_mode={'FACE'}
+    for f in bm.faces:
+        f.select_set(bool(sel[f.index]))
+        if not sel[f.index]:
+            for l in f.loops: l[ul].uv=(-9,-9)
+    bmesh.update_edit_mesh(me)
+nur()
+if GR=='bau': # Rolltore: Lamellen als ein Stueck auffalten, einzeln waeren sie im Atlas duenner als ein Bildpunkt
+    bm=bmesh.from_edit_mesh(me); ul=bm.loops.layers.uv['ATLAS']
+    fl=lambda p: abs(sum(p[i][0]*p[i-1][1]-p[i-1][0]*p[i][1] for i in range(len(p))))/2
+    gu=[(fl([l[ul].uv for l in f.loops]),f.calc_area()) for f in bm.faces if sel[f.index] and f.calc_area()>.2]; k_=1.3*math.sqrt(sum(a for a,_ in gu)/sum(a for _,a in gu)); print('Massstab',k_)
+    rf=[f for f in bm.faces if mat[f.material_index]=='roller']; x0_=min(v.co.x for f in rf for v in f.verts)
+    for f in rf:
+        for l in f.loops: c_=l.vert.co; l[ul].uv=((c_.x-x0_)*k_,(c_.z+c_.y*.4)*k_)
+    bmesh.update_edit_mesh(me)
 if AUTO or GR=='schild': bpy.ops.uv.average_islands_scale()
 if GR=='schild': # Rueckseiten und Kanten der Schilder brauchen kaum Platz
     bm=bmesh.from_edit_mesh(me); ul=bm.loops.layers.uv['ATLAS']
@@ -55,7 +71,15 @@ if GR=='schild': # Rueckseiten und Kanten der Schilder brauchen kaum Platz
         if mat[f.material_index]=='sign_side':
             for l in f.loops: l[ul].uv*=.1
     bmesh.update_edit_mesh(me)
-bpy.ops.uv.pack_islands(rotate=True,margin=1.5/NN); bpy.ops.object.mode_set(mode='OBJECT'); print('UV',round(time.time()-t0),'s',flush=True)
+
+if GR=='ding': # kleine Dinge sieht man aus der Naehe: mehr Bildpunkte als fuer Palmen und Tore
+    bm=bmesh.from_edit_mesh(me); ul=bm.loops.layers.uv['ATLAS']; tl_=bm.faces.layers.int['teil']; fl_=collections.Counter()
+    for f in bm.faces: fl_[f[tl_]]+=f.calc_area()
+    for f in bm.faces:
+        w_=min(1,max(.16,(1.6/max(fl_[f[tl_]],.01))**.6))
+        for l in f.loops: l[ul].uv*=w_
+    bmesh.update_edit_mesh(me)
+nur(); bpy.ops.uv.pack_islands(rotate=True,margin=1.5/NN); bpy.ops.object.mode_set(mode='OBJECT'); print('UV',round(time.time()-t0),'s',flush=True)
 # Backen
 sc.render.engine='CYCLES'; sc.cycles.samples=5; sc.cycles.use_denoising=False; sc.render.use_compositing=False; sc.render.threads_mode='FIXED'; sc.render.threads=int(os.environ.get('KERNE','2')); sc.render.bake.margin=6
 im=bpy.data.images.new('b',NN,NN,float_buffer=True); im.colorspace_settings.name='Non-Color'; U=[bpy.data.materials[m] for m in set(mat) if m]

@@ -17,9 +17,15 @@ if NACHT: # Mond aus, dunkler Stadthimmel, Laternen und Laeden an
     for o in list(sc.objects):
         n=o.name.split('.')[0]; M=o.matrix_world
         if n=='MAST': p=M@Vector((1.65,0,7.9)); licht(p,p-Vector((0,0,1)),1500,WARM,.12,2.75)
+        elif n=='EK_LAMPE_C':
+            for sd in(-1,1): p=M@Vector((sd*2.3,0,7.9)); licht(p,p+(M.to_3x3()@Vector((sd*.5,0,-1))),2600,(1,.78,.5),.15,2.75)
+        elif n=='EK_LAMPE_P':
+            for sd in(-1,1): p=M@Vector((sd*.52,0,3.6)); licht(p,p-Vector((0,0,1)),260,(1,.74,.44),.08,2.9)
         elif n.startswith('SIGN_') and M.translation.z<9:
             z=[M@Vector(c) for c in o.bound_box]; m=sum(z,Vector())/8; a=(M.to_3x3()@Vector((0,1,0))).normalized(); w=max((x-y).length for x in z for y in z); p=m+a*.9+Vector((0,0,-.25)); licht(p,p+a*.8-Vector((0,0,1)),70*min(w,6)**.8,rn.choice([NEON,NEON,WARM,KALT]),.45,2.9)
         elif n in('SHOP_glass','SHOP_burger','SHOP_cafe') and rn.random()<.75: a=(M.to_3x3()@Vector((0,1,0))).normalized(); p=M@Vector((0,0,0))+a*.7+Vector((0,0,2.3)); licht(p,p+a*1.2-Vector((0,0,1)),75,rn.choice([NEON,NEON,WARM,KALT]),.5,2.9)
+    mj=os.path.join(HD,'../../gasse/out/meer.json')
+    if os.path.exists(mj): bx,by,ba=json.load(open(mj))['bude']; p=Vector((bx,by,2.25)); licht(p,p-Vector((0,0,1)),220,NEON,.4,2.9)
     print('Lampen',len(LAMPEN),flush=True); json.dump(LAMPEN,open(ZIEL+'/lampen.json','w'))
 # Gitter an die schraege Strasse geschert: x' = x + SCHER*y
 SCHER,GX0,GX1,GY0,GY1=json.loads(os.environ.get('GITTER','[0.692,-80,80,-108,400]')); BX0,BY0,BB,BH=GX0-2.,GY0+3.,GX1-GX0+4.,GY1-GY0-3.; json.dump(dict(scher=SCHER,x0=GX0,y0=GY0,boden=[BX0,BY0,BB,BH]),open(ZIEL+'/gitter.json','w'))

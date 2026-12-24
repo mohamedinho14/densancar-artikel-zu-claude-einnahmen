@@ -1,6 +1,10 @@
 # densancar-artikel-zu-claude-einnahmen
 
-## Corniche in 3D (aktuell)
+## Browser-Demo: Ekbal-Straße (aktuell)
+
+Spielbare Demo der Ekbal-Straße in Alexandria für den Browser, mit 16 Missionen, Tag und Nacht, Corniche und Geschäften, die man kaufen kann: siehe [`demo/`](demo/).
+
+## Corniche in 3D
 
 Realistisches 3D-Modell der Corniche am Saad-Zaghloul-Platz als Grundlage für Unreal: siehe [`corniche/`](corniche/README.md).
 

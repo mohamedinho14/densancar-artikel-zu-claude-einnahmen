@@ -33,3 +33,7 @@ three.js (MIT), n8ao (CC0), MakeHuman (CC0), Poly Haven (CC0), Kartendaten © Op
 - `web/nacht.js` und `MODUS=nacht demo/bauen/licht.py …`: eigenes vorgerechnetes Nachtlicht mit Laternen und Läden (Taste N)
 - `web/radio.js`, `web/voegel.js`: im Browser erzeugte Musik und Tauben
 - `licht.py` legt das Lichtgitter schräg entlang der Straße, `packen.py` übernimmt die Werte aus `gitter.json`
+
+## Geschäfte kaufen
+
+Grüne Ringe vor sieben Läden zeigen Geschäfte, die man mit `E` kaufen kann (`web/laeden.js`). Jedes gekaufte Geschäft zahlt einmal pro Minute Einnahmen. Der Besitz bleibt im Browser gespeichert.
