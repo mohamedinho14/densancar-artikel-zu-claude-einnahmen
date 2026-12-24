@@ -14,13 +14,13 @@ HAUS={
  482:dict(stil=2,col='#c6beb0',seiten={2:[('ETISALCO',4,'ek_weiss','SHOP_glass',0)],3:[('ETISALCO',3,'ek_weiss','SHOP_glass',0),('TUER',1)]}),
  481:dict(stil=1,col='#bdb5a6',laden=[('LE VOILA',2,'ek_weiss','SHOP_glass',0),('TUER',1),('QUEEN LORANE',2,'ek_schwarz','SHOP_glass',0),('CENTURY HOME',1,'ek_weiss','SHOP_glass',0)]),
  486:dict(stil=2,col='#b8b0a1',laden=[('MORAD SCENTS',1,'ek_weiss','SHOP_glass',0),('TUER',1),('عطور منيرة',1,'ek_weiss','SHOP_glass',0)]),
- 483:dict(stil=0,col='#a9a192',laden=[('PIZZA HAT',2,'ek_braun','SHOP_glass','شركة النور للمقاولات'),("DOMINIK'S PIZZA",1,'ek_blau','SHOP_glass',0)],seiten={3:[('TUER',1)]}),
+ 483:dict(stil=0,col='#a9a192',laden=[('PIZZA HAT',2,'ek_braun','SHOP_glass','شركة النور للمقاولات'),("DOMINIK'S PIZZA",1,'ek_weiss','SHOP_glass',0)],seiten={3:[('TUER',1)]}),
  **{k:dict(stil=8,col='#b3a68b',alle=1) for k in(484,485,487,488,490,499)},
  # Abschnitt Nr. 11 - 20 Richtung Abu Qir, Laeden nach Hausnummern
- 476:dict(stil=2,col='#8f887c',laden=[('TUER',1)],seiten={4:[('ليالي الشامي',1,'ek_braun','SHOP_burger',0)],6:[('UPTODATE MOBILE',1,'ek_blau','SHOP_roll','UCMATH ACADEMY'),('LICHT',1,'ek_grau','SHOP_roll','SHAMAL CLINICS')],8:[('BABEL FOTA',1,'ek_schwarz','SHOP_roll','LAMISA BEAUTY'),('SAFIRA OPTICS',2,'ek_weiss','SHOP_glass','DINO LAND KIDS')]}),
- 448:dict(stil=2,col='#b9ab97',laden=[('SEVENTEEN',1,'ek_weiss','SHOP_glass','HAREM BAZAR'),('CHIKI SHOES',1,'ek_blau','SHOP_glass',0),('TUER',1),('',1,'ek_grau','SHOP_roll',0),('KANAWATI MOBILE',1,'ek_weiss','SHOP_glass',0)]),
+ 476:dict(stil=2,col='#8f887c',laden=[('TUER',1)],seiten={4:[('ليالي الشامي',1,'ek_braun','SHOP_burger',0)],6:[('UPTODATE MOBILE',1,'ek_grau','SHOP_roll','UCMATH ACADEMY'),('LICHT',1,'ek_grau','SHOP_roll','SHAMAL CLINICS')],8:[('BABEL FOTA',1,'ek_schwarz','SHOP_roll','LAMISA BEAUTY'),('SAFIRA OPTICS',2,'ek_weiss','SHOP_glass','DINO LAND KIDS')]}),
+ 448:dict(stil=2,col='#b9ab97',laden=[('SEVENTEEN',1,'ek_weiss','SHOP_glass','HAREM BAZAR'),('CHIKI SHOES',1,'ek_grau','SHOP_glass',0),('TUER',1),('',1,'ek_grau','SHOP_roll',0),('KANAWATI MOBILE',1,'ek_weiss','SHOP_glass',0)]),
  101:dict(stil=1,col='#aca394',laden=[('',1,'ek_grau','SHOP_roll',0),('SIGA SHOES',1,'ek_weiss','SHOP_glass',0),('TUER',1),('كوافير نارديا',1,'ek_schwarz','SHOP_glass',0),('صيدلية الخليلي',1,'ek_gruen','SHOP_glass',0)]),
- 343:dict(stil=7,col='#8d8590',laden=[('بنك المحروسة',3,'ek_weiss','SHOP_glass',0)]),
+ 343:dict(stil=7,col='#8f8880',laden=[('بنك المحروسة',3,'ek_weiss','SHOP_glass',0)]),
  336:dict(stil=1,col='#b7b0a2',laden=[('CARETTA BEAUTY',1,'ek_weiss','SHOP_glass',0),('الغرباني',1,'ek_bronze','SHOP_glass','LIVE SPORT GYM')]),
  83:dict(stil=0,col='#c0b8a9',laden=[('ماركت الحميدي',2,'ek_weiss','SHOP_glass',0)]),
  73:dict(stil=5,col='#e4e0d6',laden=[('البنك الوطني المصري',3,'ek_weiss','SHOP_glass',0)]),
@@ -145,7 +145,7 @@ def teile(mk,FH):
         c=.05+w/2; k=.2; za,zb=5.45+H/3+.02,5.45+2*H/3-.02; nr=signs.IDX('FLAGGE ADLER')
         for sg in(1,-1): e=[(c+sg*k,y(c+sg*k)+sg*.012,za-.10*c),(c-sg*k,y(c-sg*k)+sg*.012,za-.10*c),(c-sg*k,y(c-sg*k)+sg*.012,zb-.10*c),(c+sg*k,y(c+sg*k)+sg*.012,zb-.10*c)]; b.quad(*e,f'sign_{nr:02}')
     from mats import simple,h
-    [simple(n_,h(c_),.85,noise=.08) for n_,c_ in(('fl_rot','#ce1126'),('fl_weiss','#f2f0ea'),('fl_schwarz','#141414'),('tor_schwarz','#17181a'),('tafel_blass','#c9cdc9'),('tonne','#26282a'),('mos_grau','#4d5258'),('mos_hell','#b9bcbc'),('mos_schwarz','#1c1e20'),('platte_a0','#b5aa8f'),('platte_a1','#aca188'),('platte_a2','#bdb299'),('platte_b0','#a69a92'),('platte_b1','#9c918a'),('platte_b2','#aea39b'))]
+    [simple(n_,h(c_),.85,noise=.08) for n_,c_ in(('fl_rot','#ce1126'),('fl_weiss','#f2f0ea'),('fl_schwarz','#141414'),('tor_schwarz','#17181a'),('tafel_blass','#c9cdc9'),('tonne','#26282a'),('mos_grau','#5d5c59'),('mos_hell','#b8b6b0'),('mos_schwarz','#1f1e1d'),('platte_a0','#b5aa8f'),('platte_a1','#aca188'),('platte_a2','#bdb299'),('platte_b0','#a69a92'),('platte_b1','#9c918a'),('platte_b2','#aea39b'))]
     mk('WAND_FLAGGE',flagge)
     def feigen(b):
         r=random.Random(4); b.box(-1.,-.5,.62,1.,.5,.7,'wood_brown'); [b.tube([(x,y,0),(x,y,.65)],.03,'wood_brown',6) for x in(-.9,.9) for y in(-.42,.42)]
@@ -217,6 +217,7 @@ def fassade(P_,loch,b,r,seed,stil,k,nb,f,fl,x0,xc,z0,z1,m,BW,WM,DM,WF,WH):
 def mauerart(l,p,sd,weg):
     from shapely.geometry import Point
     s=B0-l.project(Point(p[len(p)//2]))
+    if sd<0 and -45<s<84: return 'frei' # Westseite: Laeden stehen offen am Gehweg, keine Gartenzaeune (Panoramabilder)
     if sd>0 and s<VICT[1]+2: return 'frei' # Mauer des Victoria College wird eigens gebaut
     if s>500: return 'pfeiler' if sd<0 else 'stein'
     return ('stein' if s>322 else 'schule') if sd>0 and 214<s<342 else 'kirche' if sd<0 and 376<s<406 else 0
