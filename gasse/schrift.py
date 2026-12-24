@@ -14,7 +14,7 @@ def run():
     im=Image.new('RGB',(1680,400),'#101010'); d=ImageDraw.Draw(im); d.rectangle((14,14,1665,385),outline='#e3b21c',width=9); txt(d,(60,28,1620,205),'ما تبصليش بعين رضية','Lalezar.ttf','#ffd23a',stroke=5,sf='#a3160f'); txt(d,(60,212,1620,375),'بص للي اندفع فيا','Lalezar.ttf','#ffffff',stroke=5,sf='#0c4ea2'); im.save(HG+'/tex/heck.png')
     im=Image.new('RGB',(1880,180),'#0b3f8f'); d=ImageDraw.Draw(im); txt(d,(60,12,1820,168),'★ ما شاء الله ★'.replace('★','').strip(),'Lalezar.ttf','#ffe27a',stroke=3,sf='#7a0f0f'); im.save(HG+'/tex/front.png')
 NAMEN=['شارع الكروم','شارع سيدى كريم','حارة يوسف','حارة الجزارين','شارع الكوم','شارع الفواكه','شارع النخيل','حارة المخللاتى','شارع الطابيه','شارع القرنفل','شارع عبد الحليم شاهين','شارع المعارف','حارة محفوظ','حارة همام','شارع الغدير','شارع راغب باشا','شارع الرياض','حارة ماضي','شارع الوتيرى']
-for _o in('sultan',):
+for _o in('sultan','ekbal'):
     for _e in json.load(open(f'{HG}/karte_{_o}.json'))['e']:
         if _e['n'] and _e['n'][0].startswith(('شارع','حارة','زقاق')) and _e['n'][0] not in NAMEN: NAMEN.append(_e['n'][0])
 WAND=['ممنوع إلقاء القمامة','صلِّ على النبي','للإيجار','مبروك يا عروسة']

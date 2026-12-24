@@ -18,14 +18,15 @@ def schmutz(s,c,g,st=.6,unten=.85):
     f=s.noise(s.map(g,(9,9,.2)),1.,5,.6); c=s.mix(s.math('MULTIPLY',s.ramp(f,.58,.74),.35*st),c,h('#2f2921'))
     lo=s.math('MAXIMUM',s.math('SUBTRACT',1,s.math('DIVIDE',z,1.5)),0); lo=s.math('MULTIPLY',lo,s.math('ADD',.35,s.noise(g,3.1,7,.7))); c=s.mix(s.math('MINIMUM',lo,unten),c,h('#8a7a64'))
     ao=s.n('ShaderNodeAmbientOcclusion',{'Distance':.3},samples=3).outputs[1]; return s.mix(s.math('MULTIPLY',ab(s,ao,.8,.25),.55*st),c,h('#2e261e'))
+HEIL=0. # 0 = Gheit El-Enab, 1 = gepflegtere Gegend: weniger abgeplatzter Putz
 def putz(name,k=1.,bruch=1.,dirt=1.):
     s=N(name); g=s.geo(); c0=s.n('ShaderNodeObjectInfo').outputs['Color']; t='yellow_plaster'
     d,hd,ro=scan(s,t,2.6); a=1.3*k/mittel(t); farbe=s.mix(.45,mal(s,s.mix(1,c0,s.bw(d),'MULTIPLY'),a),mal(s,s.mix(1,c0,d,'MULTIPLY'),a))
     d2,h2,r2=scan(s,'damaged_plaster',2.9); alt=s.mix(.45,mal(s,d2,.36/mittel('damaged_plaster')),mal(s,s.mix(1,c0,d2,'MULTIPLY'),.9/mittel('damaged_plaster')))
     d3,h3,r3=scan(s,'rough_plaster_brick_02',2.2); roh=mal(s,d3,.27/mittel('rough_plaster_brick_02'))
     z=s.n('ShaderNodeSeparateXYZ',{0:g}).outputs[2]; tief=s.math('MULTIPLY',s.math('MAXIMUM',s.math('SUBTRACT',1,s.math('DIVIDE',z,2.6)),0),.13)
-    n1=s.math('ADD',s.noise(g,.42,9,.66),s.math('MULTIPLY',s.math('SUBTRACT',hd,.5),.16)); m1=s.ramp(n1,.53,.57)
-    n2=s.math('ADD',s.math('ADD',s.noise(s.map(g,(1,1,1.3)),.6,9,.62),tief),s.math('MULTIPLY',s.math('SUBTRACT',h3,.5),.12)); lo=.655-.03*bruch; m2=s.ramp(n2,lo,lo+.012) if bruch else 0
+    n1=s.math('ADD',s.noise(g,.42,9,.66),s.math('MULTIPLY',s.math('SUBTRACT',hd,.5),.16)); m1=s.ramp(n1,.53+.09*HEIL,.57+.09*HEIL)
+    n2=s.math('ADD',s.math('ADD',s.noise(s.map(g,(1,1,1.3)),.6,9,.62),tief),s.math('MULTIPLY',s.math('SUBTRACT',h3,.5),.12)); lo=.655-.03*bruch+.075*HEIL; m2=s.ramp(n2,lo,lo+.012) if bruch else 0
     c=s.mix(m1,farbe,alt); hh=s.math('ADD',s.math('MULTIPLY',s.bw(s.mix(m1,hd,h2)),.45),s.math('ADD',s.math('MULTIPLY',s.noise(g,.9,3),.9),s.math('MULTIPLY',s.noise(g,7,6,.6),.22))); r=s.bw(s.mix(m1,ro,r2))
     if bruch: c=s.mix(m2,c,roh); hh=s.math('SUBTRACT',hh,s.math('MULTIPLY',m2,s.math('SUBTRACT',1.05,s.math('MULTIPLY',h3,.5)))); r=s.bw(s.mix(m2,r,r3))
     c=schmutz(s,c,g,dirt); s.pbr(c,s.math('ADD',.35,s.math('MULTIPLY',r,.6)),s.n('ShaderNodeBump',{'Height':hh,'Strength':1.,'Distance':.022,'Normal':kante(s,.018)}).outputs[0])
