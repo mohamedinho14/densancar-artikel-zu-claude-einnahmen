@@ -109,29 +109,35 @@ def robe(V,laenge=1.,weit=.15,hals=True):
     for q in idx:
         if q in sk_: r[q]=weit*(1.2+.8*(top-y[q])/max(1,top-min(y[a] for a in sk_)))
     v=v+n*r[:,None]; v=glatt(v,F,.5,6); return v,F
-def kopftuch(V,NT=72):
+def kopftuch(V,NT=72,lang=18):
     """Tuch: Ringe um den Kopf bis unters Kinn, danach faellt der Stoff ueber Hals und Schultern"""
     J=lambda n:V[SK['joints'][n]].mean(0); eye=(J('eye.L____head')+J('eye.R____head'))/2; ids=np.array(sorted({q for i in region(['body']) for q in BF[i][0]})); ids=ids[(np.abs(V[ids][:,0])<2.6)&(V[ids][:,1]>eye[1]-6)]; B=V[ids]; top=B[:,1].max(); kopf=B[B[:,1]>eye[1]-.3]; cz=(kopf[:,2].max()+kopf[:,2].min())/2; kinn=eye[1]-1.12; th=np.arange(NT)/NT*2*np.pi; D=np.c_[np.sin(th),np.cos(th)]; H=np.c_[B[:,0],B[:,2]-cz]
-    R=[];n1=40; ys=[top+.1-(top+.1-(kinn-.35))*(k/n1)**1.35 for k in range(1,n1+1)]; r0=None
+    vo=D[:,1]; vorne=np.clip((vo-.35)/.5,0,1); vorne=vorne*vorne*(3-2*vorne); hinten=np.clip((-vo-.05)/.6,0,1); hinten=hinten*hinten*(3-2*hinten)
+    R=[];n1=44; ys=[top+.1-(top+.1-(kinn-.42))*(k/n1)**1.35 for k in range(1,n1+1)]; r0=None; rate=.10+.42*vorne
     for k,y in enumerate(ys):
-        m=np.abs(B[:,1]-min(y,top-.04))<.17; r=(H[m]@D.T).max(0)+.1
+        m=np.abs(B[:,1]-min(y,top-.04))<.17; m&=np.hypot(B[:,0],B[:,2]-cz)<1.5; r=(H[m]@D.T).max(0)+.1 if m.any() else r0
+        r=r+.30*hinten*math.exp(-((y-eye[1]+.05)/.55)**2) # Haarknoten unter dem Tuch
         if y>top-.25: r=r*math.sqrt(max(.03,1-((y-top+.25)/.36)**2))
-        if r0 is not None and y<eye[1]: r=np.maximum(r,r0-.75*(ys[k-1]-y))
-        r=(np.roll(r,1)+2*r+np.roll(r,-1))/4; R.append(np.c_[D[:,0]*r,np.full(NT,y),D[:,1]*r+cz]); r0=r
-    y=np.full(NT,ys[-1]); r=r0
-    for k in range(9):
-        r=r+.12; p=D*r[:,None]; d=np.hypot(p[:,None,0]-H[None,:,0],p[:,None,1]-H[None,:,1]); hh=np.where((d<.32)&(B[None,:,1]<ys[-1]+.1),B[None,:,1],-99).max(1)+.27+.05*np.sin(th*9+k*.35)*min(1,k/6); y=np.minimum(np.maximum(hh,y-.3),y-.01); y=(np.roll(y,1)+2*y+np.roll(y,-1))/4
+        if r0 is not None and y<eye[1]+.2: r=np.maximum(r,r0-rate*(ys[k-1]-y))
+        for _ in range(2): r=(np.roll(r,1)+2*r+np.roll(r,-1))/4
+        R.append(np.c_[D[:,0]*r,np.full(NT,y),D[:,1]*r+cz]); r0=r
+    y=np.full(NT,ys[-1]); r=r0; zu=.062+.055*vorne+.03*hinten
+    zu=.088+.050*vorne+.022*hinten
+    for k in range(lang):
+        r=r+zu; p=D*r[:,None]; d=np.hypot(p[:,None,0]-H[None,:,0],p[:,None,1]-H[None,:,1]); hh=np.where((d<.32)&(B[None,:,1]<ys[-1]+.1),B[None,:,1],-99).max(1)+.22; y=np.minimum(np.maximum(hh+.10,y-.075),y-.004); y=(np.roll(y,1)+2*y+np.roll(y,-1))/4
         if k>2:
             q=y
-            for _ in range(8*(k-2)): q=(np.roll(q,1)+2*q+np.roll(q,-1))/4
+            for _ in range(6*(k-2)): q=(np.roll(q,1)+2*q+np.roll(q,-1))/4
             y=np.maximum(q,np.where(hh>-50,hh-.05,-99))
         R.append(np.c_[p[:,0],y,p[:,1]+cz])
-    v=np.concatenate([[[0,top+.12,cz]]]+R); F=[([0,1+a,1+(a+1)%NT],[0,0,0]) for a in range(NT)]
+    v=np.concatenate([[[0,top+.12,cz]]]+R); F=[([0,1+a,1+(a+1)%NT],[0,0,0]) for a in range(NT)]; el=lambda c:np.sqrt((c[...,0]/.60)**2+((c[...,1]-eye[1]+.13)/.93)**2); weg=set(); da=set()
     for k in range(len(R)-1):
         for a in range(NT):
             f=[1+k*NT+a,1+(k+1)*NT+a,1+(k+1)*NT+(a+1)%NT,1+k*NT+(a+1)%NT]; c=v[f].mean(0)
-            if c[2]>cz+.3 and (c[0]/.62)**2+((c[1]-eye[1]+.13)/.93)**2<1: continue
-            F.append((f,[0]*4))
+            if c[2]>cz+.3 and el(c)<1: weg|=set(f); continue
+            F.append((f,[0]*4)); da|=set(f)
+    rd=np.array(sorted(weg&da)) # Rand der Gesichtsoeffnung genau auf die Ellipse ziehen
+    if len(rd): e=el(v[rd]); my=eye[1]-.13; v[rd,0]/=e; v[rd,1]=my+(v[rd,1]-my)/e
     w=np.array([W0[ids[np.argsort(((B-q)**2).sum(1))[:6]]].mean(0) for q in v]); return v,w/np.maximum(w.sum(1,keepdims=True),1e-6),F
 def netz(name,sets,mats_):
     import bpy
@@ -146,26 +152,39 @@ def falten(r,art,E,koerper):
     from mathutils import Vector
     n=len(r.vertices); P=np.empty(n*3); r.vertices.foreach_get('co',P); P=P.reshape(-1,3); N=np.empty(n*3); r.vertices.foreach_get('normal',N); N=N.reshape(-1,3); q=P-np.array(E); x,y,z=q.T; rn=haare.rausch; ss=haare.ss; grat=lambda a:(.5+.5*np.sin(a))**1.7
     if art=='tuch_':
-        rho=np.sqrt((y/.060)**2+((z+.013)/.092)**2); kopf=ss(z,-.150,-.105); eng=np.where(x>-.10,np.clip(1.9-rho,0,1),0)*kopf
-        for i in np.nonzero(kopf>.01)[0]: # am Gesicht liegt das Tuch an, hinten bleibt Platz fuer die Haare
+        rho=np.sqrt((y/.060)**2+((z+.013)/.093)**2); kopf=ss(z,-.165,-.115); eng=ss(-rho,-1.55,-1.02)*ss(x,-.075,-.03)*kopf # nur am Gesicht liegt das Tuch an
+        for i in np.nonzero(eng>.01)[0]:
             c,nn,_,d=koerper.find_nearest(Vector(P[i]),.08)
-            if c is None: continue
-            ziel=np.array(c)+np.array(nn)*(.0045+.013*(1-eng[i])); P[i]+=(ziel-P[i])*kopf[i]*(.45+.5*eng[i])
-        # Haarknoten hinten am Kopf, darueber Falten vom Scheitel zum Nacken; vorne Bahnen, die unter dem linken Ohr zusammenlaufen
-        hint=ss(-x,.07,.16); bu=np.exp(-((y/.058)**2+((z+.030)/.055)**2))*hint; P+=np.c_[-np.ones(n),np.zeros(n),np.zeros(n)]*(bu*.030)[:,None]
-        w1=rho*11+rn(P,26,1)*1.1+y*18; w3=np.arctan2(z+.20,y-.02)*8.5+rn(P,13,6)*1.5; h1=.0036*grat(w1)*ss(rho,1.02,1.35)*(1-hint)+.0042*grat(w3)*hint*ss(-z,-.085,-.02)+.0012*rn(P,75,3)
-        vorn=ss(x,-.13,-.04); a1=np.arctan2(z+.105,y-.075); r1=np.hypot(z+.105,y-.075); w2=a1*15+rn(P,12,2)*1.7+r1*9; w4=np.arctan2(y,-x-.02)*10+rn(P,12,7)*1.6; h=kopf*h1+(1-kopf)*((.0115*grat(w2)*vorn+.0120*grat(w4)*(1-vorn))*(.45+.55*rn(P,11,4))*ss(r1,.012,.07)+.0022*rn(P,55,5))
+            if c is not None: P[i]+=(np.array(c)+np.array(nn)*.0045-P[i])*eng[i]
+        xm=x+.085; th=np.arctan2(y,xm); hint=ss(-xm,.0,.06); runter=ss(-z,-.06,.10)
+        w1=rho*9+rn(P,24,1)*.9+y*14; w3=th*8.5+rn(P*np.array([1,1,.5]),12,6)*1.5; a1=np.arctan2(z+.10,y-.085); r1=np.hypot(z+.10,y-.085); w2=np.hypot(y*.85,(z+.085)*1.15)*105+rn(P,11,2)*1.9+y*24
+        h=.0022*grat(w1)*ss(rho,1.05,1.3)*(1-hint)*(1-runter)+.0020*grat(w3)*runter*np.maximum(hint,ss(np.abs(y),.05,.085))+.0016*grat(w2)*(1-kopf)*(1-hint)*(.4+.6*np.clip(rn(P,9,4)*.5+.5,0,1))*ss(-np.abs(y),-.11,-.05)+.0013*rn(P,46,5)
     else:
         t=ss(-z,.45,1.15); w=np.arctan2(y,x+.02)*13+rn(P*np.array([1,1,.35]),7,6)*2.4; h=.016*grat(w)*t+(1-.6*t)*.010*(1-np.abs(rn(P*np.array([1,1,.7]),13,7)))**2+.0025*rn(P,38,8)
     P+=N*h[:,None]; r.vertices.foreach_set('co',P.ravel()); r.update()
+def fall(a,koerper,E,bilder=46):
+    """Kopftuch als Stoff ueber Kopf und Schultern fallen lassen; am Gesicht und am Oberkopf festgesteckt"""
+    import bpy,bmesh
+    sc=bpy.context.scene; alt=(sc.frame_start,sc.frame_end,sc.frame_current); sc.frame_start,sc.frame_end=1,bilder; sc.frame_set(1)
+    bm=bmesh.new(); bm.from_mesh(a); bmesh.ops.subdivide_edges(bm,edges=bm.edges[:],cuts=1,use_grid_fill=True); bm.to_mesh(a); rand={v.index for e in bm.edges if e.is_boundary for v in e.verts if v.co.z>E[2]-.19}; bm.free()
+    k=bpy.data.objects.new('koll',koerper); sc.collection.objects.link(k); c=k.modifiers.new('c','COLLISION'); k.collision.thickness_outer=.012; k.collision.thickness_inner=.03; k.collision.cloth_friction=18
+    o=bpy.data.objects.new('stoff',a); sc.collection.objects.link(o); g=o.vertex_groups.new(name='fest')
+    for v in a.vertices:
+        w=float(haare.ss(v.co.z-E[2],-.125,-.03)); w=1. if v.index in rand else w
+        if w>0: g.add([v.index],w,'REPLACE')
+    m=o.modifiers.new('t','CLOTH'); q=m.settings; q.quality=6; q.mass=.22; q.tension_stiffness=q.compression_stiffness=18; q.shear_stiffness=6; q.bending_stiffness=.06; q.air_damping=1.4; q.tension_damping=q.compression_damping=6; q.vertex_group_mass='fest'; q.pin_stiffness=1.
+    m.collision_settings.distance_min=.004; m.collision_settings.collision_quality=3; m.collision_settings.use_self_collision=True; m.collision_settings.self_distance_min=.003; m.point_cache.frame_start=1; m.point_cache.frame_end=bilder
+    for i in range(1,bilder+1): sc.frame_set(i)
+    n=bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); n.name=a.name+'f'; bpy.data.objects.remove(o); bpy.data.objects.remove(k); sc.frame_start,sc.frame_end=alt[:2]; sc.frame_set(alt[2]); return n
 def mit_robe(name,S,E=(0,0,1.6)):
     """Stoffteile (Galabeya, Kopftuch) dick machen, neu vernetzen und glaetten; danach mit dem Rest verbinden"""
     import bpy,bmesh
     O=[x for x in S if not x[3].name.startswith(('robe_','tuch_'))]; sc=bpy.context.scene; me,z=netz(name,O,None); from mathutils.bvhtree import BVHTree; kb,_=netz('k_',S[:1],None); BV=BVHTree.FromPolygons([v.co[:] for v in kb.vertices],[p.vertices[:] for p in kb.polygons]); bm=bmesh.new(); bm.from_mesh(me)
+    rb,_=netz('kr_',[x for x in S if x[3].name.startswith(('robe_','haut'))],None)
     for pre,dick,vox,it,rate in(('robe_',.012,.0075,10,.6),('tuch_',.005,.0036,12,.8)):
         R=[x for x in S if x[3].name.startswith(pre)]
         if not R: continue
-        a,_=netz(name+pre,R,None); o=bpy.data.objects.new('tmp',a); sc.collection.objects.link(o); q=o.modifiers.new('s','SOLIDIFY'); q.thickness=dick; q.offset=0; q=o.modifiers.new('r','REMESH'); q.mode='VOXEL'; q.voxel_size=vox; q.use_smooth_shade=True; q=o.modifiers.new('g','SMOOTH'); q.factor=.5; q.iterations=it; q=o.modifiers.new('d','DECIMATE'); q.ratio=rate
+        a,_=netz(name+pre,R,None); a=fall(a,rb,E) if pre=='tuch_' else a; o=bpy.data.objects.new('tmp',a); sc.collection.objects.link(o); q=o.modifiers.new('s','SOLIDIFY'); q.thickness=dick; q.offset=0; q=o.modifiers.new('r','REMESH'); q.mode='VOXEL'; q.voxel_size=vox; q.use_smooth_shade=True; q=o.modifiers.new('g','SMOOTH'); q.factor=.5; q.iterations=it; q=o.modifiers.new('d','DECIMATE'); q.ratio=rate
         r=bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(o); falten(r,pre,E,BV); k=len(me.materials); me.materials.append(R[0][3]); vs=[bm.verts.new(v.co) for v in r.vertices]
         for p in r.polygons:
             try: f=bm.faces.new([vs[i] for i in p.vertices]); f.material_index=k; f.smooth=True
