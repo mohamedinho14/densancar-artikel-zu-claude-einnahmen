@@ -72,3 +72,13 @@ Neu gebaut nach Fotos der in Ägypten üblichen Bauart, ohne Marke und Logo: gew
 - Formvorlage: „Bajaj RE 4S CNG – Three-wheeler – New Delhi 2014-05-06 0889“, Biswarup Ganguly, Wikimedia Commons, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Das Foto selbst ist nicht im Spiel.
 - `python bild.py sonne1,sonne2 1500 1000 26` stellt das Tuktuk für das Bild an die sonnige Ecke.
 - Noch nicht nach Unreal übertragen.
+
+## Autos aus Blechen (`autos.py`, `autorund.py`)
+
+Jedes Blech ist ein eigenes, gewölbtes Teil mit umgelegter Kante, dadurch entstehen echte Spalten. Dazu Dichtungen, Leuchten mit Reflektor, Innenraum, Beulen, Rost, Grundierung, Staub mit freigewischter Scheibe.
+
+- `autos.py`: kantige Limousine, in Alexandria das klassische schwarz-gelbe Taxi. Formvorlage: Fotos von Trop86 (CC0) und Le Anh Tuan (gemeinfrei) auf Wikimedia Commons.
+- `autorund.py`: runde Limousine der 90er. Formvorlage: gemeinfreie Fotos von OSX und Bull-Doser auf Wikimedia Commons.
+- Keine Marken, keine Logos, Grill eigener Entwurf, Kennzeichen erfunden.
+- `python sonnenplatz.py sultan CAR_` sucht Autos in der Sonne und trägt die Kameras `platz1` bis `platz4` ein, danach `python bild.py platz3 1500 940 26 sultan`.
+- Noch nicht nach Unreal übertragen.
