@@ -31,3 +31,11 @@
 - Texturen und Kleinteile (`models/`, `../corniche/tex/ph`): [Poly Haven](https://polyhaven.com), CC0
 - Menschen, Kleidung, Haare: [MakeHuman](http://www.makehumancommunity.org), Grundfigur und Pakete unter CC0
 - Schriften Lalezar und Cairo: SIL Open Font License (`../corniche/fonts/`)
+
+## Weitere Orte
+
+`python bauen.py sultan` baut die Faransa-Straße mit demselben Programm, `python bild.py oben,spieler 900 506 10 sultan` macht Bilder davon.
+Neue Kartenausschnitte: `node tools/ausschnitt.mjs x0 z0 x1 z1 ziel.json`.
+
+Echt sind dort Straßenverlauf, Straßennamen und 33 Grundrisse aus der Karte. 130 Häuser sind ergänzt, weil sie in der Karte fehlen.
+Fassaden, Farben und Läden sind erfunden. 1:1 wird eine Straße erst mit Fotos oder Videos von dort.

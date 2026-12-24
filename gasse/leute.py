@@ -196,6 +196,7 @@ LEUTE={
  'karim_fahrer':dict(haltung='fahrer',kleid=('namuhekam_male_polo_shirt','cortu_cargo_pants','shoes04'),haar='short04',weight=-.25,muscle=.1,tint={'namuhekam_male_polo_shirt':(.5,.1,.08,1),'short04':DU}),
  'fahrer2':dict(haltung='fahrer',kleid=('toigo_basic_tucked_t-shirt','toigo_wool_pants','shoes04'),haar='short04',weight=.2,tint={'toigo_basic_tucked_t-shirt':(.25,.3,.4,1),'short04':DU}),
  'mama':dict(haltung='kocht',sex='female',weight=.5,muscle=-.6,alter=.3,haut='middleage_lightskinned_female_diffuse',galabeya='#5c4270',tuch='#c9a3a8',kleid=('shoes03',)),
+ 'verkaeufer':dict(haltung='kocht',kleid=('toigo_basic_tucked_t-shirt','cortu_cargo_pants','shoes04'),haar='short01',weight=.45,afr=.45,tint={'toigo_basic_tucked_t-shirt':(.55,.52,.45,1),'short01':DU}),
  'mann1':dict(haltung='geht',kleid=('male_casualsuit03','shoes03'),haar='short04',weight=.2,tint={'short04':DU}),
  'mann2':dict(haltung='steht',haut='old_lightskinned_male_diffuse',age='old',galabeya='#b9b2a0|',kleid=('shoes03',),haar='short01',weight=.5,tint={'short01':(1.6,1.6,1.6,1)}),
  'mann3':dict(haltung='sitzt',haut='old_lightskinned_male_diffuse',age='old',galabeya='#7d8a94',kleid=('shoes03',),haar='short01',weight=.35,tint={'short01':(1.3,1.3,1.3,1)}),

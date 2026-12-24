@@ -9,7 +9,10 @@ import mats,modules,gmats,schrift,tuktuk,cars2,leute,props
 from modules import reveal,room,casement,shutter
 from mb import MB
 from city import City,tri,sweep
-OX,OZ=-4222,5262; D=json.load(open(HG+'/karte.json')); P=lambda r:[(r[i]-OX,OZ-r[i+1]) for i in range(0,len(r),2)]
+# Ort: Ursprung, Karte, Hauptstrasse (Kartenmeter), Lage des Tuktuks darauf, Anteil verputzter Haeuser
+ORTE={'gasse':((-4222,5262),'karte.json',[-4274,5148,-4263,5165,-4243.8,5212.7,-4227,5250.7,-4210.5,5291.5,-4193.5,5333],74.,.6),
+ 'sultan':((-4705,4511),'karte_sultan.json',None,96.,.92)}
+ORT=sys.argv[1] if len(sys.argv)>1 and sys.argv[1] in ORTE else 'gasse'; (OX,OZ),KARTE,WEG,START,PUTZ=ORTE[ORT]; D=json.load(open(HG+'/'+KARTE)); P=lambda r:[(r[i]-OX,OZ-r[i+1]) for i in range(0,len(r),2)]
 WF,WH=1.1,1.35; TF,TH=1.05,2.25; GF=4.35; FH=3.0; BW=3.3; HD=(1.35,2.75)
 def bauteile():
     M=modules.build(); R=random.Random(8)
@@ -86,7 +89,7 @@ def bauteile():
 SI=[0]
 def schild(): SI[0]+=1; return [i for i in range(15) if i not in(3,6,11,12)][SI[0]*4%11]
 def haus(c,poly,fl,seed,road,names,detail=True):
-    r=random.Random(seed); pg=shapely.geometry.polygon.orient(Polygon(poly).simplify(.35)); poly=list(pg.exterior.coords)[:-1]; n=len(poly); top=GF+fl*FH; b=MB(); col=mats.h(r.choice(('#d8c39a','#c98f6a','#b9c4b4','#d9cdb8','#9fb4c4','#d4a24e','#c7b7a2','#cfae9a','#b7a486'))); zg=r.choice(('ziegel','ziegel','ziegel2')); verputzt=r.random()<.6; bis=fl if r.random()<.55 else r.randint(1,max(1,fl-1)); sc=r.choice(('green','brown','blue')); tc=r.choice(('gruen','blau','braun')); hb=r.choice(('ziegel','putz','eisen','eisen','blech')); sg=r.randrange(15)
+    r=random.Random(seed); pg=shapely.geometry.polygon.orient(Polygon(poly).simplify(.35)); poly=list(pg.exterior.coords)[:-1]; n=len(poly); top=GF+fl*FH; b=MB(); col=mats.h(r.choice(('#d8c39a','#c98f6a','#b9c4b4','#d9cdb8','#9fb4c4','#d4a24e','#c7b7a2','#cfae9a','#b7a486'))); zg=r.choice(('ziegel','ziegel','ziegel2')); verputzt=r.random()<PUTZ; bis=fl if r.random()<.55 else r.randint(1,max(1,fl-1)); sc=r.choice(('green','brown','blue')); tc=r.choice(('gruen','blau','braun')); hb=r.choice(('ziegel','putz','eisen','eisen','blech')); sg=r.randrange(15)
     for i in range(n):
         p,q=Vector(poly[i]),Vector(poly[(i+1)%n]); d=q-p; W=d.length
         if W<.4: continue
@@ -139,6 +142,10 @@ def haus(c,poly,fl,seed,road,names,detail=True):
             x,y=r.uniform(x0,x1),r.uniform(y0,y1)
             if inn.contains(Point(x,y)): c.put(r.choice(('DISH','DISH','TANK')),x,y,top,r.uniform(-.3,.3)+math.pi*.8,col)
     me=b.mesh(f'haus_{seed}',0); c.big.append((me,col)); return pg,top
+def weg(E,name,V):
+    """Hauptstrasse aus allen Stuecken mit diesem Namen, von Norden nach Sueden"""
+    from shapely.ops import linemerge
+    m=linemerge([l for _,_,l,n in E if n==name]).intersection(V); m=max(getattr(m,'geoms',[m]),key=lambda g:g.length); return m if m.coords[0][1]>m.coords[-1][1] else LineString(m.coords[::-1])
 def main():
     t0=time.time(); bpy.ops.wm.read_factory_settings(use_empty=True); mats.build(); gmats.build(); sc=bpy.context.scene; C=City(); r=C.r; V=box(-85,-105,85,125)
     E=[(e['c'],e['w'],LineString(P(e['p'])),e['n'][0]) for e in D['e'] if len(e['p'])>3]; hw=lambda c,w:(w/2 if c>4 else w/2+.8); road=unary_union([l.buffer(hw(c,w)) for c,w,l,_ in E]); names=[(n,l) for c,w,l,n in E if n]
@@ -171,7 +178,7 @@ def main():
         return ix[i,j]
     fs=[(vi(i,j),vi(i+1,j),vi(i+1,j+1),vi(i,j+1)) for i,j in ok]; g.add(vs,fs,'gasse',True); C.big.append((g.mesh('gassenboden',0),(1,1,1,1))); w=MB(); w.quad((x0,y0,-.022),(x1,y0,-.022),(x1,y1,-.022),(x0,y1,-.022),'pfuetze'); C.big.append((w.mesh('pfuetzen',0),(1,1,1,1)))
     # Hauptgasse
-    HA=LineString(P([-4274,5148,-4263,5165,-4243.8,5212.7,-4227,5250.7,-4210.5,5291.5,-4193.5,5333])); rest=[l for c,w,l,_ in E]; free=V.difference(FP.buffer(.35))
+    HA=LineString(P(WEG)) if WEG else weg(E,'شارع فرنسا',V); rest=[l for c,w,l,_ in E]; free=V.difference(FP.buffer(.35))
     M=bauteile(); M['TUKTUK']=(tuktuk.tuktuk(),0); M['TUKTUK2']=(tuktuk.tuktuk(0),0); M['CAR_TAXI']=(cars2.car('taxi'),0); M['CAR_HATCH']=(cars2.car('hatch'),0)
     def an(s,off,l=HA): p=l.interpolate(s); q=l.interpolate(s+.4); d=Vector((q.x-p.x,q.y-p.y)).normalized(); nn=Vector((-d.y,d.x)); return p.x+nn.x*off,p.y+nn.y*off,math.atan2(d.y,d.x)
     # Kabel, Wimpel, Lichterketten quer ueber die Gassen
@@ -207,11 +214,11 @@ def main():
         x,y,a=an(s,off,l)
         if not free.contains(Point(x,y)) or any(math.dist((x,y),q[:2])<rad+q[2] for q in bes if not(l is HA and q[2]==.6)): return False
         bes.append((x,y,rad)); C.put(mod,x,y,hz(x,y)*.6,a+da,col); return True
-    print('Laenge Hauptgasse',HA.length); HERO=mats.h('#144a94'); S0=74.
+    print('Laenge Hauptgasse',HA.length); HERO=mats.h('#144a94'); S0=START
     bes+=[(*an(q/2,0)[:2],.6) for q in range(int(HA.length*2))]
     x,y,a=an(S0,.55); bes.append((x,y,1.6)); C.put('TUKTUK',x,y,.0,a+math.pi+.06,HERO); hero=(x,y,a+math.pi+.06); FM=Matrix.Translation((x,y,0))@Matrix.Rotation(a+math.pi+.06,4,'Z')@Matrix.Translation((.13,0,.74)); C.inst.append(('P_karim_fahrer',FM,(1,1,1,1)))
     x,y,a=an(S0-9.5,0); w1=wand(x,y,math.sin(a),-math.cos(a),0); w2=wand(x,y,-math.sin(a),math.cos(a),0); dw=math.dist(w1[:2],(x,y)); dv=math.dist(w2[:2],(x,y)); print('Wandabstand',dw,dv)
-    xs_,ys_,as_=an(S0-9.5,-dw+1.55); bes.append((xs_,ys_,1.5)); C.put('FALAFEL',xs_,ys_,.0,as_); C.put('P_mama',*an(S0-9.75,-dw+.72)[:2],.0,as_+math.pi/2+.1)
+    xs_,ys_,as_=an(S0-9.5,-dw+1.55); bes.append((xs_,ys_,1.5)); C.put('FALAFEL',xs_,ys_,.0,as_); C.put('P_mama' if ORT=='gasse' else 'P_verkaeufer',*an(S0-9.75,-dw+.72)[:2],.0,as_+math.pi/2+.1)
     for s,off,da in((S0+15,-1.6,.05),(S0-22,1.75,math.pi-.04),(S0-31,-1.7,.08),(S0+27,1.7,math.pi),(S0-44,1.6,math.pi+.1),(S0+40,-1.5,0)): stell('TUKTUK2',s,off,da,r.choice(COL)) and da and C.inst.append(('P_fahrer2',C.inst[-1][1]@Matrix.Translation((.13,0,.74)),(1,1,1,1)))
     stell('CAR_TAXI',S0-14.5,1.85,math.pi+.02,mats.h('#111112'),rad=2.)
     for l in lines[1:]:
@@ -308,6 +315,6 @@ def main():
             x,y,_=an(s,0,l)
             if free.contains(Point(x,y)) and box(-78,-98,78,118).contains(Point(x,y)): HL.append([round(x*100),round(-y*100),round(hz(x,y)*100)])
             s+=12
-    json.dump({'start':[round(hero[0]*100),round(-hero[1]*100),0,round(-math.degrees(hero[2]),1)],'mama':[round(xs_*100),round(-ys_*100),0],'halte':HL},open(HG+'/out/orte.json','w')); print('Haltepunkte',len(HL))
-    json.dump(cam,open(HG+'/out/kameras.json','w')); bpy.ops.wm.save_as_mainfile(filepath=HG+'/out/gasse.blend',compress=True); print('fertig',round(time.time()-t0),'s')
+    json.dump({'start':[round(hero[0]*100),round(-hero[1]*100),0,round(-math.degrees(hero[2]),1)],'mama':[round(xs_*100),round(-ys_*100),0],'halte':HL},open(HG+('/out/orte.json' if ORT=='gasse' else f'/out/orte_{ORT}.json'),'w')); print('Haltepunkte',len(HL))
+    json.dump(cam,open(HG+('/out/kameras.json' if ORT=='gasse' else f'/out/kameras_{ORT}.json'),'w')); bpy.ops.wm.save_as_mainfile(filepath=f'{HG}/out/{ORT}.blend',compress=True); print('fertig',round(time.time()-t0),'s')
 if __name__=='__main__': main()
