@@ -98,8 +98,8 @@ void asphalt(inout vec3 a,inout vec3 q){ vec2 w=vWP.xy,s=vec2(dot(w,uSt),dot(w,v
  // Staub und Sand am Rand
  { float n=k*.7+g*.6,m=(1.-smoothstep(.05,1.25,d+(n-.6)*1.3)); a=mix(a,vec3(.29,.24,.175)*(.55+.75*k),m*.6); q.b=mix(q.b,.95,m); a=mix(a,vec3(.3,.262,.205),.16*smoothstep(.4,.7,g)); a*=1.-.5*(1.-smoothstep(0.,.1,d)); }
 }
-void gehweg(inout vec3 a,inout vec3 q){ vec2 w=vWP.xy; float g=fbm(w*.42+3.),k=fbm(w*2.3),f=length(vWP-cameraPosition),y=dot(a,vec3(.3,.59,.11)); a=mix(a,vec3(y)*vec3(1.04,.98,.9),.42)*(.44+.5*g+.16*k);
- vec2 c=floor(w/.4); float r=h21(c); a*=.88+.24*r; if(r>.965) a*=.45; float o=smoothstep(.58,.7,fbm(w*.95+13.)); a*=1.-.5*o; q.b=mix(q.b,.5,o*.5); vec2 c2=floor(w*3.1),v=fract(w*3.1)-.5-.6*(vec2(h21(c2),h21(c2+9.))-.5); a*=1.-.55*(1.-smoothstep(.05,.1,length(v)))*step(.72,h21(c2+2.))*clamp(1.4-f/14.,0.,1.); a=mix(a,vec3(.34,.285,.21)*(.7+.6*k),.42*smoothstep(.42,.68,k*.6+g*.5)); }
+void gehweg(inout vec3 a,inout vec3 q){ vec2 w=vWP.xy; float g=fbm(w*.42+3.),k=fbm(w*2.3),f=length(vWP-cameraPosition),y=dot(a,vec3(.3,.59,.11)); a=mix(a,vec3(y)*vec3(1.04,.98,.9),.42)*(.62+.4*g+.14*k);
+ vec2 c=floor(w/1.25),fu=abs(fract(w/1.25)-.5); float r=h21(c); a*=.95+.1*r; a*=1.-.3*smoothstep(.486,.497,max(fu.x,fu.y))*clamp(1.5-f/18.,0.,1.); float o=smoothstep(.58,.7,fbm(w*.95+13.)); a*=1.-.5*o; q.b=mix(q.b,.5,o*.5); vec2 c2=floor(w*3.1),v=fract(w*3.1)-.5-.6*(vec2(h21(c2),h21(c2+9.))-.5); a*=1.-.55*(1.-smoothstep(.05,.1,length(v)))*step(.72,h21(c2+2.))*clamp(1.4-f/14.,0.,1.); a=mix(a,vec3(.34,.285,.21)*(.7+.6*k),.42*smoothstep(.42,.68,k*.6+g*.5)); }
 // Hauswand in Meeresluft: Farbton je Haus, Regenstreifen, ueberstrichene Felder, abgeplatzter Putz, nasser Sockel, Risse
 void fassade(inout vec3 a,inout vec3 q,vec2 w,float off,float st){ float z=w.y,f=length(vWP-cameraPosition),h=h21(vec2(off*91.7,3.3)),h2=h21(vec2(off*57.1,8.9)),g=fbm(w*.19+off*13.),k=fbm(w*1.6+off*7.),fe=fbm(w*6.3); float y=dot(a,vec3(.3,.59,.11));
  a=mix(vec3(y),a,.78+.3*h2)*mix(vec3(.93,.97,1.),vec3(1.02,.98,.93),h)*(.72+.26*h2)*(.74+.46*g);

@@ -143,7 +143,7 @@ def ek_fassade(c,b,F,P_,loch,r,seed,stil,k,nb,f,fl,x0,xc,z0,z1,m,sc,haupt):
 SI=[0]; FEST=set()
 def ek_farben():
     from mats import simple,h,glass; leben_.farben(simple,h)
-    simple('alu_bronze',h('#4a3526'),.4,.5); simple('mark_hell',h('#d9cfb8'),.9); simple('mark_gruen',h('#3f6b4e'),.9); simple('mark_blau',h('#3d5f80'),.9); simple('mark_rost',h('#a2542f'),.9)
+    simple('alu_bronze',h('#4a3526'),.4,.5); simple('mark_hell',h('#d9cfb8'),.9); simple('spur',h('#b9b6aa'),.85,noise=.6,sc=9); simple('mark_gruen',h('#3f6b4e'),.9); simple('mark_blau',h('#3d5f80'),.9); simple('mark_rost',h('#a2542f'),.9)
     simple('glas_bronze',h('#2c2a29'),.08,.0,noise=.05)
     for n,c in(('rot','#b3201c'),('blau','#1d4f9a'),('gelb','#e0a81c'),('gruen','#1c7a48')): simple('rek_'+n,h(c),.45,noise=.12)
 def schild():
@@ -219,7 +219,7 @@ def haus(c,poly,fl,seed,road,names,detail=True):
                     elif sp and stil==4: Q(x0,x0+BW,z0,z1,m)
                     elif k==dk and (nb>1 or r.random()<.5): w,h=HD; loch(x0,x0+BW,z0,z1,(xc-w/2,xc+w/2,0,h),m); P_('HAUSTUER_'+tc,xc,0)
                     elif t<(.93 if haupt else .5 if EK else .62): w,h=modules.SH; loch(x0,x0+BW,z0,z1,(xc-w/2,xc+w/2,0,h),m); P_('SHOP_roll' if t<(.14 if EK else .32) else 'SHOP_glass' if t<(.62 if EK else .46) else 'SHOP_cafe',xc,0); haupt and r.random()<.42 and P_(f'EK_REK_{r.randrange(4)}',x0+.1,GF+r.uniform(-.1,1.2),0,math.pi/2); P_('SIGN_%02d'%schild(),xc,3.58) if t>.12 else None; P_('AWN_%d'%r.randrange(2),xc,3.5) if t>.5 else None
-                    else: loch(x0,x0+BW,z0,z1,(xc-WF/2,xc+WF/2,1.45,1.45+WH),m); P_('HW_gitter',xc,1.45); P_(f'WAND_{r.randrange(4)}',xc,.8) if r.random()<(.1 if EK else .45) else None
+                    else: loch(x0,x0+BW,z0,z1,(xc-WF/2,xc+WF/2,1.45,1.45+WH),m); P_('HW_gitter',xc,1.45); P_(f'WAND_{r.randrange(4)}',xc,.8) if r.random()<(0 if EK else .45) else None
                 elif EK and f==0 and k in plan and plan[k][3]: Q(x0,x0+BW,z0,z1,plan[k][1])
                 elif EK and stil>2: EE.fassade(P_,loch,b,r,seed,stil,k,nb,f,fl,x0,xc,z0,z1,m,BW,modules.WM,modules.DM,WF,WH)
                 elif EK: ek_fassade(c,b,F,P_,loch,r,seed,stil,k,nb,f,fl,x0,xc,z0,z1,m,sc,haupt)
@@ -268,7 +268,8 @@ def ekmat():
             d.polygon(p,fill=(int(52*g),int(92*g),int(30*g),255)); d.line([p[0],p[8]],fill=(int(95*g),int(125*g),int(60*g),255),width=3)
         im.save(f)
     s=N('laub'); t=s.n('ShaderNodeTexImage',{'Vector':s.n('ShaderNodeUVMap').outputs[0]},image=bpy.data.images.load(f,check_existing=True)); p=s.pbr(s.mix(.3,t.outputs[0],h('#46562f')),.45); s.t.links.new(t.outputs[1],p.inputs['Alpha']); mats.simple('kalk',h('#cfcabb'),.8,noise=.4,sc=6); mats.simple('rinde',h('#5d4f3f'),.9,noise=.6,sc=20)
-    s=N('gehweg'); g=s.geo(); c=s.tex('square_concrete_pavers','diff',1.7); c=s.mix(1,c,(1.02,.95,.85,1),'MULTIPLY'); st=s.ramp(s.noise(g,.8,9,.75),.42,.72); c=s.mix(s.math('MULTIPLY',st,.45),c,h('#8f8371')); fl=s.ramp(s.noise(g,1.1,6,.65),.6,.7); c=s.mix(s.math('MULTIPLY',fl,.5),c,h('#3a332a')); s.pbr(c,s.math('ADD',.6,s.math('MULTIPLY',st,.3)),s.nrm('square_concrete_pavers',1.7,1.2,g))
+    # Gehweg: glatter grauer Zementestrich mit groben Fugen, wie in den Videobildern der Strasse
+    s=N('gehweg'); g=s.geo(); c=s.tex('dirty_concrete','diff',2.4); c=s.mix(1,c,(1.12,1.09,1.02,1),'MULTIPLY'); c=s.mix(.35,c,h('#a19c91')); st=s.ramp(s.noise(g,.8,9,.75),.42,.72); c=s.mix(s.math('MULTIPLY',st,.35),c,h('#8f8571')); fl=s.ramp(s.noise(g,1.1,6,.65),.62,.72); c=s.mix(s.math('MULTIPLY',fl,.4),c,h('#48423a')); s.pbr(c,s.math('ADD',.7,s.math('MULTIPLY',st,.2)))
 def strasse(C,E,V,FP,noise,bett=None):
     """Asphalt, Bordstein (schwarz-weiss gestrichen) und Gehweg; gibt die Bodenhoehe zurueck"""
     fahr=unary_union([l.buffer(w/2 if c<=4 else w/2-.5 if c<8 else w/2+.4) for c,w,l,_ in E]).buffer(-1.2).buffer(1.2).buffer(2.2).buffer(-2.2).intersection(V); geh=V.difference(fahr); geh=geh.difference(bett) if bett else geh; BP=shapely.prepared.prep(bett.buffer(.12)) if bett else None; PR=shapely.prepared.prep(fahr); h=lambda x,y:.02*noise.noise((x*.2,y*.2,1.))+.008*noise.noise((x*1.1,y*1.1,4.)); hz=lambda x,y:h(x,y) if PR.contains(Point(x,y)) else .15
@@ -291,6 +292,16 @@ def strasse(C,E,V,FP,noise,bett=None):
                 d.normalize(); o=Vector((d.y,-d.x)); m_=a+(c-a)/2+o*.1
                 if PR.contains(Point(m_)): o=-o
                 q=[a,c,c+o*.17,a+o*.17]; k=.158; b.add([(v.x,v.y,-.05) for v in q[:2]]+[(q[0].x+o.x*.02,q[0].y+o.y*.02,k),(q[1].x+o.x*.02,q[1].y+o.y*.02,k)]+[(v.x,v.y,k) for v in q[2:]],[(0,1,3,2),(2,3,4,5)] if o.dot(Vector((d.y,-d.x)))<0 else [(1,0,2,3),(3,2,5,4)],'kerb_a' if i//2%2 else 'kerb_b')
+    if EK: # zwei gestrichelte weisse Spurlinien, abgefahren (Videobilder)
+        r=random.Random(5); l=E[-1][2]; s0=7.
+        while s0<l.length-6:
+            for o_ in(-1.5,1.5):
+                if r.random()<.14: continue
+                P2=[l.interpolate(s0+t+(1.2 if o_>0 else 0)) for t in(0,.6,1.2,1.8,2.4)]; Q2=[]
+                for i_,p_ in enumerate(P2): a_,b_=P2[max(0,i_-1)],P2[min(4,i_+1)]; d_=Vector((b_.x-a_.x,b_.y-a_.y)).normalized(); n_=Vector((-d_.y,d_.x)); Q2.append([(p_.x+n_.x*e,p_.y+n_.y*e) for e in(o_-.06,o_+.06)])
+                if not all(PR.contains(Point(q)) and VI.contains(Point(q)) for z in Q2 for q in z): continue
+                for i_ in range(4): (a1,a2),(b1,b2)=Q2[i_],Q2[i_+1]; b.quad(*[(x_,y_,h(x_,y_)+.014) for x_,y_ in(a1,b1,b2,a2)],'spur')
+            s0+=6.
     C.big.append((b.mesh('gehweg',0),(1,1,1,1))); return hz
 def baum(seed):
     """Strassenbaum (Ficus): Stamm mit weissem Kalkanstrich unten, geschnittene runde Krone aus Blattbueschel-Karten"""
@@ -382,7 +393,7 @@ def main():
     # Haeuser aus der Karte, dann Luecken zwischen den Strassen fuellen
     fp=[]; tops=[]; n=0
     # echte Umrisse und Hoehen: Google Open Buildings v3 + 2.5D Temporal (CC BY 4.0)
-    UM=[(Polygon(P(u['p'])).buffer(0),u['h']) for u in json.load(open(f'{HG}/umrisse_{ORT}.json'))]; UT=shapely.STRtree([u for u,_ in UM]); etagen=lambda h:max(1,min(20 if EK else 12,round(h*(1.22 if EK and h>17 else 1)/3.1))) # Hoehen aus Satellitendaten fallen bei Hochhaeusern zu niedrig aus; die Videos zeigen 9 bis 15 Geschosse
+    UM=[(Polygon(P(u['p'])).buffer(0),EE.HOEHE.get(k_,u['h']) if EK else u['h']) for k_,u in enumerate(json.load(open(f'{HG}/umrisse_{ORT}.json')))]; UT=shapely.STRtree([u for u,_ in UM]); etagen=lambda h:max(1,min(20 if EK else 12,round(h*(1.22 if EK and h>17 else 1)/3.1))) # Hoehen aus Satellitendaten fallen bei Hochhaeusern zu niedrig aus; die Videos zeigen 9 bis 15 Geschosse
     def hoehe(pg):
         T=[(UM[i][0].intersection(pg).area,UM[i][1]) for i in UT.query(pg)]; T=[t for t in T if t[0]>.2*pg.area]
         return etagen(max(T)[1]) if T and max(T)[1]>2 else None
@@ -558,7 +569,7 @@ def main():
             for i in SI_:
                 t_=pos_(i); q1=HA.project(Point(t_.x,t_.y)); h0=HA.interpolate(q1); h1=HA.interpolate(min(HA.length,q1+.5)); h2=HA.interpolate(max(0,q1-.5)); li=(h1.x-h2.x)*(t_.y-h0.y)-(h1.y-h2.y)*(t_.x-h0.x)>0; ab_=math.hypot(t_.x-h0.x,t_.y-h0.y)
                 if li==ost and ab_<17: paar.append((abs(q1-q0)+max(0,ab_-8)*1.2,j,i,round(q1-q0)))
-        jj,ii={q_-signs.E1 for q_ in FEST}|{signs.IDX(n_)-signs.E1 for n_ in('SPOONZ','الكنيسة الإنجيلية بالسراي')},set(); wo=[] # SPOONZ: echter Name unbekannt; die Kirche ist kein Laden
+        jj,ii={q_-signs.E1 for q_ in FEST}|{signs.IDX('الكنيسة الإنجيلية بالسراي')-signs.E1},set(); wo=[] # die Kirche ist kein Laden
         for d_,j,i,v_ in sorted(paar):
             if j in jj or i in ii or d_>24: continue
             jj.add(j); ii.add(i); C.inst[i]=(f'SIGN_{signs.E1+j:02}',*C.inst[i][1:]); wo.append((signs.EK_ECHT[j][3],v_))
@@ -575,7 +586,13 @@ def main():
             l=me.uv_layers['UVMap'].data
             for p in me.polygons:
                 if me.materials[p.material_index].name=='laub': [setattr(l[i],'uv',q) for i,q in zip(p.loop_indices,((0,0),(1,0),(1,1),(0,1)))]
-        if k_.startswith(('NAME_','WAND_')): 
+        if k_=='WAND_FLAGGE': # Adler auf beiden Seiten lesbar
+            l=me.uv_layers['UVMap'].data
+            for p in me.polygons:
+                if me.materials[p.material_index].name.startswith('sign_'):
+                    q=[me.vertices[me.loops[i].vertex_index].co for i in p.loop_indices]; x0,x1=min(c.x for c in q),max(c.x for c in q); z0,z1=min(c.z for c in q),max(c.z for c in q); hin=p.center.y>.13*math.sin(1.1*4.2)
+                    for i,c_ in zip(p.loop_indices,q): u=(c_.x-x0)/(x1-x0); l[i].uv=(1-u if hin else u,(c_.z-z0)/(z1-z0))
+        elif k_.startswith(('NAME_','WAND_')): 
             w_,h_,z_=(.4,.3,.005) if k_[0]=='N' else(1.,.5,0); l=me.uv_layers['UVMap'].data
             for p in me.polygons:
                 if me.materials[p.material_index].name.startswith(('name_','wand_')):

@@ -5,46 +5,50 @@ laden: vom Landesinneren zum Meer: (Schild, Achsen, Frontfarbe, Ladenart, zwei G
 import math,random
 from mathutils import Matrix,Vector
 B0=461. # Meter der Achse am Anfang der gebauten Strecke; Achse = B0 - s
+HOEHE={73:4.2} # Nr. 26: eingeschossig, Satellitenhoehe zu ungenau
 HAUS={
- 370:dict(stil=0,col='#b9ae9e',laden=[('CANDY',2,'ek_weiss','SHOP_glass',1),('TAHONA',2,'ek_grau','SHOP_glass','ELSOGHAIRA')]),
+ 370:dict(stil=0,col='#b9ae9e',laden=[('CANDY',2,'ek_weiss','SHOP_glass',1),('TAHONA',2,'ek_grau','SHOP_glass','ELSOGHAIRA')],seiten={3:[('صيدلية الخرازي',1,'ek_weiss','SHOP_glass',0),('ABU AUFA',1,'ek_schwarz','SHOP_glass',0)]}),
  # Ecke Abu Qir, Nr. 1 - 10
  482:dict(stil=2,col='#c6beb0',seiten={2:[('ETISALCO',4,'ek_weiss','SHOP_glass',0)],3:[('ETISALCO',3,'ek_weiss','SHOP_glass',0),('TUER',1)]}),
  481:dict(stil=1,col='#bdb5a6',laden=[('ليالي الشامي',2,'ek_braun','SHOP_burger',0),('TUER',1),('PIZZA HAT',3,'ek_rot','SHOP_burger',0)]),
  485:dict(stil=0,col='#cdc5b6',laden=[('LE VOILA',2,'ek_weiss','SHOP_glass',0),('TUER',1)]),
  487:dict(stil=2,col='#c1b8a8',laden=[('QUEEN LORANE',3,'ek_schwarz','SHOP_glass',0),('TUER',1)]),
  # Abschnitt Nr. 11 - 20 Richtung Abu Qir, Laeden nach Hausnummern
- 476:dict(stil=0,col='#b5ad9e',laden=[('LAMISA BEAUTY',2,'ek_weiss','SHOP_glass',0),('TUER',1)]),
- 448:dict(stil=2,col='#c3bbac',laden=[('KANAWATI MOBILE',2,'ek_weiss','SHOP_glass',0),('TUER',1),('صيدلية الخليلي',2,'ek_weiss','SHOP_glass',0)]),
+ 476:dict(stil=0,col='#b5ad9e',laden=[('LAMISA BEAUTY',2,'ek_weiss','SHOP_glass',0),('TUER',1)],seiten={8:[('SHAMAL CLINICS',2,'ek_weiss','SHOP_glass',0),('TUER',1)]}),
+ 448:dict(stil=2,col='#c3bbac',laden=[('KANAWATI MOBILE',1,'ek_weiss','SHOP_glass',0),('CHIKI SHOES',1,'ek_weiss','SHOP_glass',0),('TUER',1),('صيدلية الخليلي',2,'ek_weiss','SHOP_glass',0)]),
  101:dict(stil=1,col='#aca394',laden=[('كوافير نارديا',1,'ek_schwarz','SHOP_glass',0),('TUER',1)]),
  343:dict(stil=2,col='#cbc4b6',laden=[('بنك المحروسة',3,'ek_weiss','SHOP_glass',0)]),
- 336:dict(stil=1,col='#b7b0a2',laden=[('CHOCO ZONE',1,'ek_braun','SHOP_cafe','LIVE SPORT GYM'),('الغرباني',1,'ek_bronze','SHOP_glass','CARETTA BEAUTY')]),
+ 336:dict(stil=1,col='#b7b0a2',laden=[('CARETTA BEAUTY',1,'ek_weiss','SHOP_glass',0),('الغرباني',1,'ek_bronze','SHOP_glass','LIVE SPORT GYM')]),
  83:dict(stil=0,col='#c0b8a9',laden=[('ماركت الحميدي',2,'ek_weiss','SHOP_glass',0)]),
- 450:dict(stil=5,col='#cfc7b8',seiten={2:[('البنك الوطني المصري',3,'ek_weiss','SHOP_glass',0),('TUER',1)]}),
- 238:dict(stil=1,col='#b3aa9b',laden=[('MERMAIDA',1,'ek_weiss','SHOP_glass',0),('VODACALL',2,'ek_rot','SHOP_glass','FAIRVIEW GUEST HOUSE')],seiten={3:[('TUER',1)]}),
+ 484:dict(stil=0,col='#c4bcad',laden=[('CENTURY HOME',2,'ek_weiss','SHOP_glass',0)]),
+ 73:dict(stil=5,col='#e4e0d6',laden=[('البنك الوطني المصري',3,'ek_weiss','SHOP_glass',0)]),
+ 0:dict(stil=1,col='#bab2a3',laden=[('BABEL FOTA',1,'ek_weiss','SHOP_glass',0)]),
+ 325:dict(stil=0,col='#bfb7a8',laden=[('ماركت النوبي',1,'ek_weiss','SHOP_glass',0),('TUER',1)]),
+ 238:dict(stil=1,col='#b3aa9b',laden=[('MERMAIDA',1,'ek_weiss','SHOP_glass',0),('VODACALL',2,'ek_rot','SHOP_glass','FAIRVIEW GUEST HOUSE')],seiten={3:[('SNUBBY GIFTS',1,'ek_weiss','SHOP_glass',0),('TUER',1)]}),
  320:dict(stil=0,col='#aba395',laden=[('WAFA TIJARI BANK',2,'ek_weiss','SHOP_glass','MOTIVA GYM'),('MANDARIN',1,'ek_schwarz','SHOP_glass',0)],seiten={2:[('الحسيناوي للملابس',1,'ek_schwarz','SHOP_glass',0),('TUER',1)]}),
  126:dict(stil=0,col='#94806b',laden=[("MACDAOUD'S",2,'ek_rot','SHOP_burger','DENTAL CLINIC'),('DIVINA BOUTIQUE',1,'ek_schwarz','SHOP_glass','BARBARA BEAUTY CENTER')],seiten={2:[('صيدليات المنى',1,'ek_weiss','SHOP_glass',0)]}),
- 178:dict(stil=1,col='#a39c91',laden=[('ZOLA CAFE',2,'ek_bronze','SHOP_cafe',0),('THE PET SHOP',1,'ek_weiss','SHOP_glass',0),('TUER',1),('BALI SHOES',1,'ek_schwarz','SHOP_glass',0),('حلواني',3,'ek_bronze','SHOP_glass',0)],seiten={8:[('I3 STORES',2,'ek_weiss','SHOP_glass',0),('TUER',1)]}),
- 346:dict(stil=6,col='#cfc9bb',laden=[('PIXEL SHOES',1,'ek_weiss','SHOP_glass',0),('ليموزين مطار برج العرب',1,'ek_weiss','SHOP_glass',0),('TUER',1),('JOLLY & ROLLY',2,'ek_weiss','SHOP_glass',0),('بنك الإسكندراني',1,'ek_weiss','SHOP_glass',0),('BAZOOMBA',2,'ek_schwarz','SHOP_burger',0)]),
- 261:dict(stil=8,col='#d9bd7a',alle=1),39:dict(stil=8,col='#d6b972',alle=1),73:dict(stil=8,col='#d9bd7a',alle=1),
+ 178:dict(stil=1,col='#a39c91',laden=[('ZOLA CAFE',2,'ek_bronze','SHOP_cafe','MAO CHEE'),('THE PET SHOP',1,'ek_weiss','SHOP_glass',0),('TUER',1),('BALI SHOES',1,'ek_schwarz','SHOP_glass',0),('SPUNZA',1,'ek_weiss','SHOP_burger',0),('حلواني',2,'ek_bronze','SHOP_glass','كافيه عزوزة')],seiten={8:[('I3 STORES',2,'ek_weiss','SHOP_glass',0),('TUER',1)]}),
+ 346:dict(stil=6,col='#cfc9bb',laden=[('PIXEL SHOES',1,'ek_weiss','SHOP_glass',0),('ليموزين مطار برج العرب',1,'ek_weiss','SHOP_glass',0),('TUER',1),('JOLLY & ROLLY',1,'ek_weiss','SHOP_glass',0),('DEJA VIE',1,'ek_weiss','SHOP_glass',0),('بنك الإسكندراني',1,'ek_weiss','SHOP_glass',0),('BAZOOMBA',2,'ek_schwarz','SHOP_burger',0)]),
+ 261:dict(stil=8,col='#d9bd7a',alle=1),39:dict(stil=8,col='#d6b972',alle=1),
  472:dict(stil=4,col='#d3ccbf'),
  151:dict(stil=3,col='#c9c0ad',alle=1,laden=[('',4,'ek_blau','SHOP_roll',0),('RED LINE CAFE',2,'ek_blau','SHOP_roll',0)]),
  452:dict(stil=5,col='#d8cfbb',alle=1,laden=[('IVANCCI',2,'ek_schwarz','SHOP_glass',0),('IVANCCI',2,'ek_schwarz','SHOP_glass',0)]),
  140:dict(stil=7,col='#cdc3b0',ecke=3.,laden=[('محمصة الرافعي',2,'ek_braun','SHOP_glass',0),('AMMAR TOYS',2,'ek_weiss','SHOP_glass',0),('TUER',1)]),
- 94:dict(stil=2,col='#c6bfb1',laden=[('SPORTIMO',1,'ek_schwarz','SHOP_glass',0),('CAPRICCIO',1,'ek_weiss','SHOP_glass',0)]),
- 411:dict(stil=1,col='#bcb4a6',laden=[('سراي ماركت',2,'ek_weiss','SHOP_glass',0),('TUER',1),('أتيليه الإبداع',1,'ek_schwarz','SHOP_glass',0)],seiten={5:[('MASTERWOOD FURNITURE',2,'ek_schwarz','SHOP_glass',0),('بتاع الشوكولاتة',1,'ek_braun','SHOP_glass',0),('NOCHA CAFE',2,'ek_braun','SHOP_cafe',0)]}),
+ 94:dict(stil=2,col='#c6bfb1',laden=[('SPORTIMO',1,'ek_schwarz','SHOP_glass',0),('CAPRICCIO',1,'ek_weiss','SHOP_glass',0)],seiten={2:[('SHAMUA',1,'ek_weiss','SHOP_glass',0)]}),
+ 411:dict(stil=1,col='#bcb4a6',laden=[('سراي ماركت',2,'ek_weiss','SHOP_glass',0),('TUER',1),('أتيليه الإبداع',1,'ek_schwarz','SHOP_glass',0)],seiten={0:[('DELUCA LOUNGE',1,'ek_braun','SHOP_cafe',0)],5:[('MASTERWOOD FURNITURE',2,'ek_schwarz','SHOP_glass',0),('بتاع الشوكولاتة',1,'ek_braun','SHOP_glass',0),('NOCHA CAFE',2,'ek_braun','SHOP_cafe',0)]}),
  # Abschnitt Tram - Meer, Laeden vom Landesinneren zum Meer
  213:dict(stil=9,col='#d9d4ca',laden=[('مخبوزات قصر رابين',1,'ek_bronze','SHOP_glass',0),('الخواجة ينّاكي',1,'ek_blau','SHOP_glass',0),('CUENCA COFFEE',1,'ek_braun','SHOP_cafe',0),('LA POMME',2,'ek_gruen','SHOP_glass',1),('BABA DONER',2,'ek_rot','SHOP_burger',0),('STELLA CAFE',2,'ek_schwarz','SHOP_cafe',0),('SAIL & SEA',1,'ek_blau','SHOP_glass',0),('FLAKKY',1,'ek_braun','SHOP_burger',0),('ALLURA',1,'ek_weiss','SHOP_glass',0),('SOCCETTA',1,'ek_weiss','SHOP_glass',0)],seiten={4:[('TUER',1)]}),
- 190:dict(stil=0,col='#c9bfaf',laden=[('SEL ET SUCRE',2,'ek_weiss','SHOP_glass',1),('CARABOU COFFEE',1,'ek_braun','SHOP_cafe',0),('GLOBUS ENERGY',1,'ek_grau','SHOP_glass',0)]),
+ 190:dict(stil=0,col='#c9bfaf',laden=[('SEL ET SUCRE',1,'ek_weiss','SHOP_glass',1),('FAMILIA CAFE',1,'ek_braun','SHOP_cafe',0),('CARABOU COFFEE',1,'ek_braun','SHOP_cafe',0),('GLOBUS ENERGY',1,'ek_grau','SHOP_glass',0)]),
  209:dict(stil=1,col='#b9b0a0',laden=[('ROTTI REPUBLIC',1,'ek_schwarz','SHOP_burger','PREMIERE GYM'),('مصاعد مجموعة طارق',1,'ek_grau','SHOP_roll',0),('MISTER BREAD',2,'ek_braun','SHOP_cafe',0)]),
  120:dict(stil=7,col='#d8cfbc',ecke=2.5,alle=1,laden=[('GUZELLA',2,'ek_weiss','SHOP_glass',0),('TUER',1),('EASY ENGLISH ACADEMY',2,'ek_grau','SHOP_glass',0)]),
- 459:dict(stil=0,col='#c4bdb0',laden=[('JILL',2,'ek_schwarz','SHOP_glass',0),('TUER',1)],seiten={5:[('HANSA BANK',2,'ek_weiss','SHOP_glass',0),('THE BAKERY CORNER',1,'ek_braun','SHOP_cafe',0)]}),
+ 459:dict(stil=0,col='#c4bdb0',laden=[('JILL',2,'ek_schwarz','SHOP_glass',0),('TUER',1)],seiten={5:[('HANSA BANK',2,'ek_weiss','SHOP_glass',0),('TUER',1)]}),
  3:dict(stil=5,col='#cdc4b2',laden=[('SEDRA TRADE',1,'ek_grau','SHOP_roll',0),('صيدليات د. أسامة الطيب',2,'ek_weiss','SHOP_glass',0)],seiten={2:[('TUER',1)]}),
 }
 def farben():
     from mats import simple,h
     for n,c,ro in(('weiss','#dcdad4',.5),('grau','#6e6a65',.45),('schwarz','#141414',.35),('bronze','#4d3b2b',.4),('blau','#86a9c6',.6),('rot','#b01218',.4),('gruen','#5d8f2e',.45),('braun','#5c4433',.8),('beton','#a8a294',.9)): simple('ek_'+n,h(c),ro,noise=.14)
-    import bpy # Bordsteine sind dort kaum noch gestrichen: verblasstes Grau statt Schwarz-Weiss
-    for n,c in(('kerb_a','#aaa396'),('kerb_b','#716c63')): o=bpy.data.materials.get(n); (bpy.data.materials.remove(o) if o else None); simple(n,h(c),.8,noise=.5,sc=3)
+    import bpy # Bordsteine sind dort kaum noch gestrichen: verblasstes Gelb und Grau (Videobilder)
+    for n,c in(('kerb_a','#a59457'),('kerb_b','#66635c')): o=bpy.data.materials.get(n); (bpy.data.materials.remove(o) if o else None); simple(n,h(c),.8,noise=.5,sc=3)
     for i,c in enumerate(('#7d8a96','#3b3f49','#a89f92','#8c3a3a','#5b7f86','#c9b7ac','#b0707a','#2c4a6b')): simple(f'tuch{i}',h(c),.95,noise=.3)
     import echt; from mats import N # Schulmauer unten: helle Spaltsteine statt roter Ziegel
     o=bpy.data.materials.get('ziegel2'); (bpy.data.materials.remove(o) if o else None); s=N('ziegel2'); g=s.geo(); d,hd,ro=echt.scan(s,'red_brick_03',2.1); c=s.mix(s.ramp(s.bw(d),.05,.45),h('#7d7365'),h('#cdbfa6')); c=s.mix(s.math('MULTIPLY',s.ramp(s.noise(g,.7,8,.65),.45,.7),.35),c,h('#8f8370')); c=echt.schmutz(s,c,g,.9)
@@ -113,6 +117,16 @@ def teile(mk,FH):
         for i in range(44): x=-3.45+i*.16; b.box(x-.02,-.03,.1,x+.02,.03,2.3+1.1*(1-abs(x)/3.5),'iron')
         for z in(.15,1.2,2.2): b.box(-3.5,-.05,z,3.5,.05,z+.08,'iron')
     mk('EK_TOR',tor)
+    def flagge(b): # aegyptische Flagge am Mast, leicht im Wind
+        import signs
+        b.lathe([(.045,0),(.04,3.5),(.03,7.),(0,7.03)],'alu',10); b.lathe([(0,7.),(.06,7.06),(0,7.12)],'mark_hell',8); n=12; w=2.1; H=1.4; y=lambda x:.13*math.sin(x*4.2)*min(1,x*1.6)
+        for m,z0,z1 in(('fl_rot',2,3),('fl_weiss',1,2),('fl_schwarz',0,1)):
+            for i in range(n): x0,x1=.05+w*i/n,.05+w*(i+1)/n; za,zb=5.45+H*z0/3,5.45+H*z1/3; fall=lambda x:-.10*x; q=[(x0,y(x0),za+fall(x0)),(x1,y(x1),za+fall(x1)),(x1,y(x1),zb+fall(x1)),(x0,y(x0),zb+fall(x0))]; b.quad(*q,m); b.quad(*q[::-1],m)
+        c=.05+w/2; k=.2; za,zb=5.45+H/3+.02,5.45+2*H/3-.02; nr=signs.IDX('FLAGGE ADLER')
+        for sg in(1,-1): e=[(c+sg*k,y(c+sg*k)+sg*.012,za-.10*c),(c-sg*k,y(c-sg*k)+sg*.012,za-.10*c),(c-sg*k,y(c-sg*k)+sg*.012,zb-.10*c),(c+sg*k,y(c+sg*k)+sg*.012,zb-.10*c)]; b.quad(*e,f'sign_{nr:02}')
+    from mats import simple,h
+    [simple(n_,h(c_),.85,noise=.08) for n_,c_ in(('fl_rot','#ce1126'),('fl_weiss','#f2f0ea'),('fl_schwarz','#141414'))]
+    mk('WAND_FLAGGE',flagge)
     def feigen(b):
         r=random.Random(4); b.box(-1.,-.5,.62,1.,.5,.7,'wood_brown'); [b.tube([(x,y,0),(x,y,.65)],.03,'wood_brown',6) for x in(-.9,.9) for y in(-.42,.42)]
         for i in range(10): b.box(-1.+i*.2,.5,.5,-.8+i*.2,.52,.92,('karton_rot','green_iron')[i%2]); b.box(-1.+i*.2,-.52,.5,-.8+i*.2,-.5,.92,('karton_rot','green_iron')[i%2])
@@ -208,8 +222,7 @@ def kulisse(C,HA,lines,an,free,hz,FAHR,GEHW,h,signs,FEST):
     def setz(m,s,off,da=0,z=.15,col=W,k=1.): x,y,a=an(B0-s,off); C.inst.append((m,Matrix.Translation((x,y,z))@Matrix.Rotation(a+da,4,'Z')@Matrix.Scale(k,4),col))
     def schild(name,s,off,da,z,kx,kz,vor): # vor = Abstand der Schildplatte nach vorn
         FEST.add(signs.IDX(name)); x,y,a=an(B0-s,off); C.inst.append((f'SIGN_{signs.IDX(name):02}',Matrix.Translation((x,y,z))@Matrix.Rotation(a+da,4,'Z')@Matrix.Translation((0,vor,0))@Matrix.Diagonal((kx,1,kz,1)),W))
-    setz('EK_TOR',263,R+2.2,math.pi); schild('مدرسة الإقبال القومية',263,R+2.2,math.pi,5.35,1.12,1.0,.8)
-    for s,n in((228,'مركز لوران التعليمي'),(292,'للإعلان هنا')): setz('EK_TAFEL',s,FAHR/2+.7,-math.pi/2); schild(n,s,FAHR/2+.7,-math.pi/2,2.75,.9,1.8,.04); schild(n,s,FAHR/2+.7,math.pi/2,2.75,.9,1.8,.04)
+    setz('WAND_FLAGGE',259.4,R+2.3,math.pi); setz('EK_TOR',263,R+2.2,math.pi); schild('مدرسة الإقبال القومية',263,R+2.2,math.pi,5.35,1.12,1.0,.8)
     setz('EK_HALT',322,FAHR/2+.35,-math.pi/2); setz('EK_HALT',246,FAHR/2+.35,-math.pi/2)
     setz('EK_FEIGEN',283,FAHR/2+.72); setz('P_mann2',283.3,FAHR/2+1.5,-math.pi/2)
     setz('EK_MUETZEN',352,FAHR/2-1.1,.05,.0); setz('P_mann1',354.4,FAHR/2-1.2,math.pi,.0)
