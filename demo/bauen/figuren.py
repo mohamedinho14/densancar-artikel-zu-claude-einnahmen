@@ -75,7 +75,7 @@ for name in namen:
     ST=haare.STIL.get(L.LEUTE[name].get('stil'),{}); held=name=='karim'; alt=dict(ST); f=.42 if held else .16; br=1.55 if held else 2.6
     for k in('kopf','bart'):
         if ST.get(k): ST[k]=int(ST[k]*f)
-    ST['braue']=1300 if held else 700
+    ST['braue']=620 if held else 260; ST['brd']=.0017
     if 'dick' not in ST: ST['dick']=.0042*br
     me,V,q,w,vers,E=figur(name); ST.clear(); ST.update(alt); D=sum(len(p.vertices)-2 for p in me.polygons); hc=L.HAARE.get(name)
     if D>26000 and name!='karim':

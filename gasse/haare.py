@@ -34,7 +34,7 @@ def straehnen(Vr,Vp,F,E,art,rng,nr,np_):
         def ri(R,N): d=np.tile(f,(len(R),1)); d[:,0]+=np.sign(R[:,0])*.25*(np.abs(R[:,0])>.3); u=1-ss(R[:,1],.2,.7); return d*(1-u)[:,None]+np.array([0,-1.,-.45])*u[:,None]+np.c_[rausch(R,7,1),rausch(R,7,2),rausch(R,7,5)]*.45
         kaemm(art['kopf'],mk,la,ri,art.get('dick',.0042),8,cu,art.get('kf',9.),art.get('klump',14),art.get('auf',.5))
     if art.get('bart'): kaemm(art['bart'],bart,lambda R:np.full(len(R),art.get('bartl',.022)),lambda R,N:np.c_[R[:,0]*.2,np.full(len(R),-1.),np.full(len(R),.1)],.0030,4,art.get('bartk',0.),6,0,.55)
-    if art.get('braue',1): kaemm(art.get('braue',2600),braue,lambda R:art.get('brl',.085)+.02*np.abs(R[:,0]),lambda R,N:np.c_[np.sign(R[:,0])*1.,.55-1.3*np.clip((np.abs(R[:,0])-.15)/.4,0,1),np.zeros(len(R))],.0042,6,0,0,0,.62)
+    if art.get('braue',1): kaemm(art.get('braue',2600),braue,lambda R:art.get('brl',.085)+.02*np.abs(R[:,0]),lambda R,N:np.c_[np.sign(R[:,0])*1.,.55-1.3*np.clip((np.abs(R[:,0])-.15)/.4,0,1),np.zeros(len(R))],art.get('brd',.0042),6,0,0,0,.62)
     return out
 def kurven(name,teile,mat,vers):
     import bpy
