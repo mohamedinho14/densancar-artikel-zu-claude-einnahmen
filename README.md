@@ -4,6 +4,16 @@
 
 Realistisches 3D-Modell der Corniche am Saad-Zaghloul-Platz als Grundlage für Unreal: siehe [`corniche/`](corniche/README.md).
 
+## Geschichte: König von Alexandria (aktuell)
+
+70 Hauptmissionen in 7 Kapiteln mit drei Enden, vom geliehenen Tuktuk bis Qasr El-Montazah: siehe [`story/GESCHICHTE.md`](story/GESCHICHTE.md).
+
+- `story/missions.json`: Missionen mit Zielen, Lohn und echten Kartenkoordinaten, als Daten für die spätere Unreal-Version. **Noch nicht spielbar.**
+- `story/texte_ar.json`, `texte_en.json`, `texte_de.json`: alle Missionstexte in drei Sprachen
+- `story/haltepunkte.json`: nächster Punkt auf der Straße für jeden Ort
+- Ändern in `welt.py` und `missionen.py`, danach im Ordner `story` `python bauen.py` und `python strassen_pruefen.py` starten
+- Die 80 Nebenaufgaben sind bisher nur als Arten und Stückzahl geplant.
+
 ## Iskenderia
 
 Prototyp eines 3D-Open-World-Spiels im echten Stadtplan von Alexandria (Ägypten). Läuft im Browser mit Three.js, ohne Build-Schritt.

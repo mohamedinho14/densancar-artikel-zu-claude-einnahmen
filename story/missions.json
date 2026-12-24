@@ -1,0 +1,2616 @@
+{
+ "title": {
+  "ar": "ملك إسكندرية",
+  "en": "King of Alexandria",
+  "de": "König von Alexandria"
+ },
+ "start_vehicle": "tuktuk",
+ "currency": "EGP",
+ "missions": [
+  {
+   "id": "tuktuk",
+   "chapter": 1,
+   "giver": "mama",
+   "start": "gheit",
+   "x": -4246,
+   "z": 5242,
+   "requires": null,
+   "reward": 150,
+   "balance_after": 150,
+   "steps": [
+    {
+     "type": "talk",
+     "value": "mama",
+     "place": "gheit",
+     "x": -4246,
+     "z": 5242
+    },
+    {
+     "type": "ride",
+     "value": 3,
+     "place": "karmuz",
+     "x": -4401,
+     "z": 5337
+    },
+    {
+     "type": "ride",
+     "value": 2,
+     "place": "sultan",
+     "x": -4736,
+     "z": 4493
+    }
+   ],
+   "speaker": "mama"
+  },
+  {
+   "id": "schulden",
+   "chapter": 1,
+   "giver": "shawky",
+   "start": "karmuz",
+   "x": -4401,
+   "z": 5337,
+   "requires": "tuktuk",
+   "reward": 250,
+   "balance_after": 400,
+   "steps": [
+    {
+     "type": "go",
+     "place": "karmuz",
+     "x": -4401,
+     "z": 5337
+    },
+    {
+     "type": "talk",
+     "value": "shawky",
+     "place": "karmuz",
+     "x": -4401,
+     "z": 5337
+    },
+    {
+     "type": "collect",
+     "value": 3,
+     "place": "ghanam",
+     "x": -4952,
+     "z": 4377
+    }
+   ],
+   "speaker": "shawky"
+  },
+  {
+   "id": "bolya",
+   "chapter": 1,
+   "giver": "bolya",
+   "start": "gomaa",
+   "x": -6001,
+   "z": 4485,
+   "requires": "schulden",
+   "reward": 200,
+   "balance_after": 600,
+   "steps": [
+    {
+     "type": "talk",
+     "value": "bolya",
+     "place": "gomaa",
+     "x": -6001,
+     "z": 4485
+    },
+    {
+     "type": "collect",
+     "value": 4,
+     "place": "gomaa",
+     "x": -6001,
+     "z": 4485
+    },
+    {
+     "type": "bring",
+     "value": "tuktuk",
+     "place": "gheit",
+     "x": -4246,
+     "z": 5242
+    }
+   ],
+   "speaker": "bolya"
+  },
+  {
+   "id": "paket",
+   "chapter": 1,
+   "giver": "shawky",
+   "start": "karmuz",
+   "x": -4401,
+   "z": 5337,
+   "requires": "bolya",
+   "reward": 500,
+   "balance_after": 1100,
+   "steps": [
+    {
+     "type": "talk",
+     "value": "shawky",
+     "place": "karmuz",
+     "x": -4401,
+     "z": 5337
+    },
+    {
+     "type": "deliver",
+     "value": 1,
+     "place": "attarin",
+     "x": -4779,
+     "z": 3872
+    },
+    {
+     "type": "escape",
+     "value": 1
+    }
+   ],
+   "speaker": "karim"
+  },
+  {
+   "id": "gassenrennen",
+   "chapter": 1,
+   "giver": "zizo",
+   "start": "shoqafa",
+   "x": -5424,
+   "z": 5400,
+   "requires": "paket",
+   "reward": 800,
+   "balance_after": 1900,
+   "steps": [
+    {
+     "type": "go",
+     "place": "shoqafa",
+     "x": -5424,
+     "z": 5400
+    },
+    {
+     "type": "race",
+     "value": 5,
+     "place": "pompey",
+     "x": -5103,
+     "z": 4989
+    }
+   ],
+   "speaker": "zizo"
+  },
+  {
+   "id": "schule",
+   "chapter": 1,
+   "giver": "hana",
+   "start": "shatby",
+   "x": -3173,
+   "z": 3049,
+   "requires": "gassenrennen",
+   "reward": 900,
+   "balance_after": 2800,
+   "steps": [
+    {
+     "type": "protect",
+     "value": "hana",
+     "place": "shatby",
+     "x": -3173,
+     "z": 3049
+    },
+    {
+     "type": "deliver",
+     "value": 4,
+     "place": "moharram",
+     "x": -3144,
+     "z": 3907
+    },
+    {
+     "type": "talk",
+     "value": "hana",
+     "place": "shatby",
+     "x": -3173,
+     "z": 3049
+    }
+   ],
+   "speaker": "hana"
+  },
+  {
+   "id": "schuldner",
+   "chapter": 1,
+   "giver": "shawky",
+   "start": "ghanam",
+   "x": -4952,
+   "z": 4377,
+   "requires": "schule",
+   "reward": 1200,
+   "balance_after": 4000,
+   "steps": [
+    {
+     "type": "collect",
+     "value": 4,
+     "place": "labban",
+     "x": -5484,
+     "z": 4077
+    },
+    {
+     "type": "fight",
+     "value": 3,
+     "place": "labban",
+     "x": -5484,
+     "z": 4077
+    }
+   ],
+   "speaker": "shawky"
+  },
+  {
+   "id": "razzia",
+   "chapter": 1,
+   "giver": "bolya",
+   "start": "karmuz",
+   "x": -4401,
+   "z": 5337,
+   "requires": "schuldner",
+   "reward": 1500,
+   "balance_after": 5500,
+   "steps": [
+    {
+     "type": "go",
+     "place": "karmuz",
+     "x": -4401,
+     "z": 5337
+    },
+    {
+     "type": "collect",
+     "value": 3,
+     "place": "karmuz",
+     "x": -4401,
+     "z": 5337
+    },
+    {
+     "type": "escape",
+     "value": 2
+    },
+    {
+     "type": "go",
+     "place": "shoqafa",
+     "x": -5424,
+     "z": 5400
+    }
+   ],
+   "speaker": "bolya"
+  },
+  {
+   "id": "katakomben",
+   "chapter": 1,
+   "giver": "shawky",
+   "start": "shoqafa",
+   "x": -5424,
+   "z": 5400,
+   "requires": "razzia",
+   "reward": 2200,
+   "balance_after": 7700,
+   "steps": [
+    {
+     "type": "sneak",
+     "place": "shoqafa",
+     "x": -5424,
+     "z": 5400
+    },
+    {
+     "type": "collect",
+     "value": 2,
+     "place": "shoqafa",
+     "x": -5424,
+     "z": 5400
+    },
+    {
+     "type": "fight",
+     "value": 4,
+     "place": "shoqafa",
+     "x": -5424,
+     "z": 5400
+    }
+   ],
+   "speaker": "karim"
+  },
+  {
+   "id": "eigenes",
+   "chapter": 1,
+   "giver": "karim",
+   "start": "gomaa",
+   "x": -6001,
+   "z": 4485,
+   "requires": "katakomben",
+   "reward": 600,
+   "balance_after": 3300,
+   "steps": [
+    {
+     "type": "talk",
+     "value": "bolya",
+     "place": "gomaa",
+     "x": -6001,
+     "z": 4485
+    },
+    {
+     "type": "buy",
+     "value": 5000,
+     "place": "gomaa",
+     "x": -6001,
+     "z": 4485
+    },
+    {
+     "type": "ride",
+     "value": 5,
+     "place": "misr",
+     "x": -4146,
+     "z": 3843
+    }
+   ],
+   "speaker": "mama"
+  },
+  {
+   "id": "elzarqa",
+   "chapter": 2,
+   "giver": "shawky",
+   "start": "karmuz",
+   "x": -4401,
+   "z": 5337,
+   "requires": "eigenes",
+   "reward": 4000,
+   "balance_after": 7300,
+   "steps": [
+    {
+     "type": "talk",
+     "value": "shawky",
+     "place": "karmuz",
+     "x": -4401,
+     "z": 5337
+    },
+    {
+     "type": "deliver",
+     "value": 5,
+     "place": "moharram",
+     "x": -3144,
+     "z": 3907
+    },
+    {
+     "type": "escape",
+     "value": 1
+    }
+   ],
+   "speaker": "shawky"
+  },
+  {
+   "id": "route",
+   "chapter": 2,
+   "giver": "zizo",
+   "start": "misr",
+   "x": -4146,
+   "z": 3843,
+   "requires": "elzarqa",
+   "reward": 6000,
+   "balance_after": 13300,
+   "steps": [
+    {
+     "type": "deliver",
+     "value": 3,
+     "place": "attarin",
+     "x": -4779,
+     "z": 3872
+    },
+    {
+     "type": "deliver",
+     "value": 3,
+     "place": "dikka",
+     "x": -4027,
+     "z": 3480
+    },
+    {
+     "type": "deliver",
+     "value": 3,
+     "place": "mansheya",
+     "x": -5497,
+     "z": 3217
+    }
+   ],
+   "speaker": "zizo"
+  },
+  {
+   "id": "taxi",
+   "chapter": 2,
+   "giver": "bolya",
+   "start": "misr",
+   "x": -4146,
+   "z": 3843,
+   "requires": "route",
+   "reward": 5000,
+   "balance_after": 18300,
+   "steps": [
+    {
+     "type": "steal",
+     "value": "taxi",
+     "place": "misr",
+     "x": -4146,
+     "z": 3843
+    },
+    {
+     "type": "bring",
+     "value": "taxi",
+     "place": "gomaa",
+     "x": -6001,
+     "z": 4485
+    },
+    {
+     "type": "ride",
+     "value": 4,
+     "place": "raml",
+     "x": -4654,
+     "z": 2892
+    }
+   ],
+   "speaker": "bolya"
+  },
+  {
+   "id": "salma",
+   "chapter": 2,
+   "giver": "zizo",
+   "start": "moharram",
+   "x": -3144,
+   "z": 3907,
+   "requires": "taxi",
+   "reward": 7000,
+   "balance_after": 25300,
+   "steps": [
+    {
+     "type": "follow",
+     "value": "salma",
+     "place": "court",
+     "x": -3707,
+     "z": 4219
+    },
+    {
+     "type": "photo",
+     "value": 3,
+     "place": "court",
+     "x": -3707,
+     "z": 4219
+    },
+    {
+     "type": "escape",
+     "value": 2
+    }
+   ],
+   "speaker": "salma"
+  },
+  {
+   "id": "bestechung",
+   "chapter": 2,
+   "giver": "tarek",
+   "start": "dikka",
+   "x": -4027,
+   "z": 3480,
+   "requires": "salma",
+   "reward": 2500,
+   "balance_after": 24800,
+   "steps": [
+    {
+     "type": "go",
+     "place": "dikka",
+     "x": -4027,
+     "z": 3480
+    },
+    {
+     "type": "buy",
+     "value": 3000,
+     "place": "dikka",
+     "x": -4027,
+     "z": 3480
+    },
+    {
+     "type": "protect",
+     "value": "tarek",
+     "place": "smouha",
+     "x": -166,
+     "z": 1226
+    }
+   ],
+   "speaker": "tarek"
+  },
+  {
+   "id": "markt",
+   "chapter": 2,
+   "giver": "shawky",
+   "start": "gomaa",
+   "x": -6001,
+   "z": 4485,
+   "requires": "bestechung",
+   "reward": 9000,
+   "balance_after": 33800,
+   "steps": [
+    {
+     "type": "go",
+     "place": "gomaa",
+     "x": -6001,
+     "z": 4485
+    },
+    {
+     "type": "fight",
+     "value": 6,
+     "place": "gomaa",
+     "x": -6001,
+     "z": 4485
+    },
+    {
+     "type": "chase",
+     "value": "zizo"
+    }
+   ],
+   "speaker": "zizo"
+  },
+  {
+   "id": "krank",
+   "chapter": 2,
+   "giver": "mama",
+   "start": "gheit",
+   "x": -4246,
+   "z": 5242,
+   "requires": "markt",
+   "reward": 0,
+   "balance_after": 33800,
+   "steps": [
+    {
+     "type": "talk",
+     "value": "mama",
+     "place": "gheit",
+     "x": -4246,
+     "z": 5242
+    },
+    {
+     "type": "ride",
+     "value": 1,
+     "place": "shatby",
+     "x": -3173,
+     "z": 3049
+    },
+    {
+     "type": "talk",
+     "value": "hana",
+     "place": "shatby",
+     "x": -3173,
+     "z": 3049
+    }
+   ],
+   "speaker": "mama"
+  },
+  {
+   "id": "lagerhaus",
+   "chapter": 2,
+   "giver": "shawky",
+   "start": "qabbari",
+   "x": -6785,
+   "z": 5810,
+   "requires": "krank",
+   "reward": 14000,
+   "balance_after": 47800,
+   "steps": [
+    {
+     "type": "sneak",
+     "place": "qabbari",
+     "x": -6785,
+     "z": 5810
+    },
+    {
+     "type": "sabotage",
+     "value": 4,
+     "place": "qabbari",
+     "x": -6785,
+     "z": 5810
+    },
+    {
+     "type": "escape",
+     "value": 3
+    }
+   ],
+   "speaker": "karim"
+  },
+  {
+   "id": "mikrobus",
+   "chapter": 2,
+   "giver": "bolya",
+   "start": "misr",
+   "x": -4146,
+   "z": 3843,
+   "requires": "lagerhaus",
+   "reward": 16000,
+   "balance_after": 63800,
+   "steps": [
+    {
+     "type": "steal",
+     "value": "micro",
+     "place": "misr",
+     "x": -4146,
+     "z": 3843
+    },
+    {
+     "type": "deliver",
+     "value": 6,
+     "place": "ibrahimiya",
+     "x": -2409,
+     "z": 1690
+    },
+    {
+     "type": "race",
+     "value": 3,
+     "place": "sidigaber",
+     "x": -1215,
+     "z": 405
+    }
+   ],
+   "speaker": "bolya"
+  },
+  {
+   "id": "anteil",
+   "chapter": 2,
+   "giver": "karim",
+   "start": "karmuz",
+   "x": -4401,
+   "z": 5337,
+   "requires": "mikrobus",
+   "reward": 20000,
+   "balance_after": 83800,
+   "steps": [
+    {
+     "type": "talk",
+     "value": "shawky",
+     "place": "karmuz",
+     "x": -4401,
+     "z": 5337
+    },
+    {
+     "type": "fight",
+     "value": 5,
+     "place": "karmuz",
+     "x": -4401,
+     "z": 5337
+    },
+    {
+     "type": "escape",
+     "value": 2
+    },
+    {
+     "type": "go",
+     "place": "anfushi",
+     "x": -6422,
+     "z": 1913
+    }
+   ],
+   "speaker": "shawky"
+  },
+  {
+   "id": "radwan",
+   "chapter": 3,
+   "giver": "radwan",
+   "start": "anfushi",
+   "x": -6422,
+   "z": 1913,
+   "requires": "anteil",
+   "reward": 12000,
+   "balance_after": 95800,
+   "steps": [
+    {
+     "type": "talk",
+     "value": "radwan",
+     "place": "anfushi",
+     "x": -6422,
+     "z": 1913
+    },
+    {
+     "type": "collect",
+     "value": 5,
+     "place": "fish",
+     "x": -6617,
+     "z": 1934
+    },
+    {
+     "type": "sail",
+     "place": "qaitbay",
+     "x": -6151,
+     "z": 1526
+    }
+   ],
+   "speaker": "radwan"
+  },
+  {
+   "id": "nachtfang",
+   "chapter": 3,
+   "giver": "radwan",
+   "start": "fish",
+   "x": -6617,
+   "z": 1934,
+   "requires": "radwan",
+   "reward": 25000,
+   "balance_after": 120800,
+   "steps": [
+    {
+     "type": "sail",
+     "place": "rastin",
+     "x": -7933,
+     "z": 3070
+    },
+    {
+     "type": "collect",
+     "value": 4,
+     "place": "rastin",
+     "x": -7933,
+     "z": 3070
+    },
+    {
+     "type": "escape",
+     "value": 2
+    },
+    {
+     "type": "sail",
+     "place": "fish",
+     "x": -6617,
+     "z": 1934
+    }
+   ],
+   "speaker": "radwan"
+  },
+  {
+   "id": "leuchtfeuer",
+   "chapter": 3,
+   "giver": "radwan",
+   "start": "qaitbay",
+   "x": -6151,
+   "z": 1526,
+   "requires": "nachtfang",
+   "reward": 28000,
+   "balance_after": 148800,
+   "steps": [
+    {
+     "type": "sneak",
+     "place": "qaitbay",
+     "x": -6151,
+     "z": 1526
+    },
+    {
+     "type": "sabotage",
+     "value": 2,
+     "place": "qaitbay",
+     "x": -6151,
+     "z": 1526
+    },
+    {
+     "type": "sail",
+     "place": "marina",
+     "x": -6350,
+     "z": 1764
+    }
+   ],
+   "speaker": "karim"
+  },
+  {
+   "id": "kran",
+   "chapter": 3,
+   "giver": "zizo",
+   "start": "port",
+   "x": -7042,
+   "z": 5222,
+   "requires": "leuchtfeuer",
+   "reward": 40000,
+   "balance_after": 188800,
+   "steps": [
+    {
+     "type": "sneak",
+     "place": "port",
+     "x": -7042,
+     "z": 5222
+    },
+    {
+     "type": "steal",
+     "value": "truck",
+     "place": "port",
+     "x": -7042,
+     "z": 5222
+    },
+    {
+     "type": "escape",
+     "value": 3
+    },
+    {
+     "type": "bring",
+     "value": "truck",
+     "place": "mafrouza",
+     "x": -7119,
+     "z": 5725
+    }
+   ],
+   "speaker": "zizo"
+  },
+  {
+   "id": "zoll",
+   "chapter": 3,
+   "giver": "tarek",
+   "start": "mansheya",
+   "x": -5497,
+   "z": 3217,
+   "requires": "kran",
+   "reward": 35000,
+   "balance_after": 223800,
+   "steps": [
+    {
+     "type": "follow",
+     "value": "tarek",
+     "place": "port",
+     "x": -7042,
+     "z": 5222
+    },
+    {
+     "type": "photo",
+     "value": 3,
+     "place": "port",
+     "x": -7042,
+     "z": 5222
+    },
+    {
+     "type": "talk",
+     "value": "tarek",
+     "place": "mansheya",
+     "x": -5497,
+     "z": 3217
+    }
+   ],
+   "speaker": "tarek"
+  },
+  {
+   "id": "sturm",
+   "chapter": 3,
+   "giver": "radwan",
+   "start": "anfushi",
+   "x": -6422,
+   "z": 1913,
+   "requires": "zoll",
+   "reward": 30000,
+   "balance_after": 253800,
+   "steps": [
+    {
+     "type": "sail",
+     "place": "rastin",
+     "x": -7933,
+     "z": 3070
+    },
+    {
+     "type": "protect",
+     "value": "radwan",
+     "place": "anfushi",
+     "x": -6422,
+     "z": 1913
+    },
+    {
+     "type": "go",
+     "place": "mursi",
+     "x": -6440,
+     "z": 2434
+    }
+   ],
+   "speaker": "radwan"
+  },
+  {
+   "id": "hafenbande",
+   "chapter": 3,
+   "giver": "radwan",
+   "start": "port",
+   "x": -7042,
+   "z": 5222,
+   "requires": "sturm",
+   "reward": 55000,
+   "balance_after": 308800,
+   "steps": [
+    {
+     "type": "go",
+     "place": "port",
+     "x": -7042,
+     "z": 5222
+    },
+    {
+     "type": "fight",
+     "value": 8,
+     "place": "port",
+     "x": -7042,
+     "z": 5222
+    },
+    {
+     "type": "defend",
+     "value": 90,
+     "place": "port",
+     "x": -7042,
+     "z": 5222
+    }
+   ],
+   "speaker": "karim"
+  },
+  {
+   "id": "shawkysende",
+   "chapter": 3,
+   "giver": "shawky",
+   "start": "karmuz",
+   "x": -4401,
+   "z": 5337,
+   "requires": "hafenbande",
+   "reward": 80000,
+   "balance_after": 388800,
+   "steps": [
+    {
+     "type": "fight",
+     "value": 7,
+     "place": "karmuz",
+     "x": -4401,
+     "z": 5337
+    },
+    {
+     "type": "chase",
+     "value": "shawky"
+    },
+    {
+     "type": "talk",
+     "value": "shawky",
+     "place": "pompey",
+     "x": -5103,
+     "z": 4989
+    }
+   ],
+   "speaker": "shawky"
+  },
+  {
+   "id": "boot",
+   "chapter": 3,
+   "giver": "radwan",
+   "start": "fish",
+   "x": -6617,
+   "z": 1934,
+   "requires": "shawkysende",
+   "reward": 90000,
+   "balance_after": 328800,
+   "steps": [
+    {
+     "type": "buy",
+     "value": 150000,
+     "place": "fish",
+     "x": -6617,
+     "z": 1934
+    },
+    {
+     "type": "sail",
+     "place": "maamoura",
+     "x": 7709,
+     "z": -6743
+    },
+    {
+     "type": "deliver",
+     "value": 6,
+     "place": "maamoura",
+     "x": 7709,
+     "z": -6743
+    }
+   ],
+   "speaker": "mama"
+  },
+  {
+   "id": "umzug",
+   "chapter": 3,
+   "giver": "mama",
+   "start": "gheit",
+   "x": -4246,
+   "z": 5242,
+   "requires": "boot",
+   "reward": 20000,
+   "balance_after": 348800,
+   "steps": [
+    {
+     "type": "collect",
+     "value": 5,
+     "place": "gheit",
+     "x": -4246,
+     "z": 5242
+    },
+    {
+     "type": "protect",
+     "value": "mama",
+     "place": "ibrahimiya",
+     "x": -2409,
+     "z": 1690
+    },
+    {
+     "type": "talk",
+     "value": "hana",
+     "place": "ibrahimiya",
+     "x": -2409,
+     "z": 1690
+    }
+   ],
+   "speaker": "mama"
+  },
+  {
+   "id": "nour",
+   "chapter": 4,
+   "giver": "nour",
+   "start": "raml",
+   "x": -4654,
+   "z": 2892,
+   "requires": "umzug",
+   "reward": 60000,
+   "balance_after": 408800,
+   "steps": [
+    {
+     "type": "talk",
+     "value": "nour",
+     "place": "raml",
+     "x": -4654,
+     "z": 2892
+    },
+    {
+     "type": "collect",
+     "value": 4,
+     "place": "raml",
+     "x": -4654,
+     "z": 2892
+    },
+    {
+     "type": "escape",
+     "value": 1
+    }
+   ],
+   "speaker": "nour"
+  },
+  {
+   "id": "anzug",
+   "chapter": 4,
+   "giver": "nour",
+   "start": "zanqa",
+   "x": -5775,
+   "z": 3174,
+   "requires": "nour",
+   "reward": 50000,
+   "balance_after": 438800,
+   "steps": [
+    {
+     "type": "go",
+     "place": "zanqa",
+     "x": -5775,
+     "z": 3174
+    },
+    {
+     "type": "buy",
+     "value": 20000,
+     "place": "mansheya",
+     "x": -5497,
+     "z": 3217
+    },
+    {
+     "type": "protect",
+     "value": "nour",
+     "place": "zaghloul",
+     "x": -4817,
+     "z": 2916
+    }
+   ],
+   "speaker": "karim"
+  },
+  {
+   "id": "stavros",
+   "chapter": 4,
+   "giver": "stavros",
+   "start": "raml",
+   "x": -4654,
+   "z": 2892,
+   "requires": "anzug",
+   "reward": 70000,
+   "balance_after": 508800,
+   "steps": [
+    {
+     "type": "talk",
+     "value": "stavros",
+     "place": "raml",
+     "x": -4654,
+     "z": 2892
+    },
+    {
+     "type": "follow",
+     "value": "zizo",
+     "place": "library",
+     "x": -3889,
+     "z": 2068
+    },
+    {
+     "type": "photo",
+     "value": 2,
+     "place": "library",
+     "x": -3889,
+     "z": 2068
+    }
+   ],
+   "speaker": "stavros"
+  },
+  {
+   "id": "cafe",
+   "chapter": 4,
+   "giver": "nour",
+   "start": "raml",
+   "x": -4654,
+   "z": 2892,
+   "requires": "stavros",
+   "reward": 110000,
+   "balance_after": 418800,
+   "steps": [
+    {
+     "type": "buy",
+     "value": 200000,
+     "place": "raml",
+     "x": -4654,
+     "z": 2892
+    },
+    {
+     "type": "defend",
+     "value": 60,
+     "place": "raml",
+     "x": -4654,
+     "z": 2892
+    },
+    {
+     "type": "fight",
+     "value": 4,
+     "place": "raml",
+     "x": -4654,
+     "z": 2892
+    }
+   ],
+   "speaker": "nour"
+  },
+  {
+   "id": "stanleynacht",
+   "chapter": 4,
+   "giver": "zizo",
+   "start": "stanley",
+   "x": -105,
+   "z": -790,
+   "requires": "cafe",
+   "reward": 130000,
+   "balance_after": 548800,
+   "steps": [
+    {
+     "type": "steal",
+     "value": "sport",
+     "place": "stanley",
+     "x": -105,
+     "z": -790
+    },
+    {
+     "type": "race",
+     "value": 5,
+     "place": "stefano",
+     "x": 1602,
+     "z": -2005
+    },
+    {
+     "type": "escape",
+     "value": 2
+    }
+   ],
+   "speaker": "zizo"
+  },
+  {
+   "id": "hochzeit",
+   "chapter": 4,
+   "giver": "tarek",
+   "start": "smouha",
+   "x": -166,
+   "z": 1226,
+   "requires": "stanleynacht",
+   "reward": 150000,
+   "balance_after": 698800,
+   "steps": [
+    {
+     "type": "go",
+     "place": "smouha",
+     "x": -166,
+     "z": 1226
+    },
+    {
+     "type": "protect",
+     "value": "tarek",
+     "place": "kafr",
+     "x": 400,
+     "z": 244
+    },
+    {
+     "type": "fight",
+     "value": 6,
+     "place": "kafr",
+     "x": 400,
+     "z": 244
+    }
+   ],
+   "speaker": "tarek"
+  },
+  {
+   "id": "pascha1",
+   "chapter": 4,
+   "giver": "pasha",
+   "start": "maamoura",
+   "x": 7709,
+   "z": -6743,
+   "requires": "hochzeit",
+   "reward": 0,
+   "balance_after": 698800,
+   "steps": [
+    {
+     "type": "go",
+     "place": "gate",
+     "x": 5852,
+     "z": -5946
+    },
+    {
+     "type": "talk",
+     "value": "pasha",
+     "place": "maamoura",
+     "x": 7709,
+     "z": -6743
+    },
+    {
+     "type": "go",
+     "place": "montazah",
+     "x": 6255,
+     "z": -6763
+    }
+   ],
+   "speaker": "pasha"
+  },
+  {
+   "id": "lieferung",
+   "chapter": 4,
+   "giver": "stavros",
+   "start": "marina",
+   "x": -6350,
+   "z": 1764,
+   "requires": "pascha1",
+   "reward": 220000,
+   "balance_after": 918800,
+   "steps": [
+    {
+     "type": "steal",
+     "value": "yacht",
+     "place": "marina",
+     "x": -6350,
+     "z": 1764
+    },
+    {
+     "type": "sail",
+     "place": "rastin",
+     "x": -7933,
+     "z": 3070
+    },
+    {
+     "type": "deliver",
+     "value": 8,
+     "place": "rastin",
+     "x": -7933,
+     "z": 3070
+    },
+    {
+     "type": "escape",
+     "value": 3
+    }
+   ],
+   "speaker": "stavros"
+  },
+  {
+   "id": "abschluss",
+   "chapter": 4,
+   "giver": "hana",
+   "start": "library",
+   "x": -3889,
+   "z": 2068,
+   "requires": "lieferung",
+   "reward": 0,
+   "balance_after": 918800,
+   "steps": [
+    {
+     "type": "go",
+     "place": "library",
+     "x": -3889,
+     "z": 2068
+    },
+    {
+     "type": "chase",
+     "value": "zizo"
+    },
+    {
+     "type": "talk",
+     "value": "hana",
+     "place": "library",
+     "x": -3889,
+     "z": 2068
+    }
+   ],
+   "speaker": "hana"
+  },
+  {
+   "id": "million",
+   "chapter": 4,
+   "giver": "nour",
+   "start": "zaghloul",
+   "x": -4817,
+   "z": 2916,
+   "requires": "abschluss",
+   "reward": 250000,
+   "balance_after": 1168800,
+   "steps": [
+    {
+     "type": "collect",
+     "value": 6,
+     "place": "mansheya",
+     "x": -5497,
+     "z": 3217
+    },
+    {
+     "type": "collect",
+     "value": 4,
+     "place": "raml",
+     "x": -4654,
+     "z": 2892
+    },
+    {
+     "type": "go",
+     "place": "zaghloul",
+     "x": -4817,
+     "z": 2916
+    }
+   ],
+   "speaker": "karim"
+  },
+  {
+   "id": "verrat",
+   "chapter": 5,
+   "giver": "stavros",
+   "start": "raml",
+   "x": -4654,
+   "z": 2892,
+   "requires": "million",
+   "reward": 100000,
+   "balance_after": 1268800,
+   "steps": [
+    {
+     "type": "defend",
+     "value": 90,
+     "place": "raml",
+     "x": -4654,
+     "z": 2892
+    },
+    {
+     "type": "escape",
+     "value": 4
+    },
+    {
+     "type": "go",
+     "place": "gheit",
+     "x": -4246,
+     "z": 5242
+    }
+   ],
+   "speaker": "zizo"
+  },
+  {
+   "id": "versteck",
+   "chapter": 5,
+   "giver": "bolya",
+   "start": "gheit",
+   "x": -4246,
+   "z": 5242,
+   "requires": "verrat",
+   "reward": 80000,
+   "balance_after": 1348800,
+   "steps": [
+    {
+     "type": "go",
+     "place": "gheit",
+     "x": -4246,
+     "z": 5242
+    },
+    {
+     "type": "collect",
+     "value": 3,
+     "place": "shoqafa",
+     "x": -5424,
+     "z": 5400
+    },
+    {
+     "type": "fight",
+     "value": 6,
+     "place": "gheit",
+     "x": -4246,
+     "z": 5242
+    }
+   ],
+   "speaker": "bolya"
+  },
+  {
+   "id": "bolyastod",
+   "chapter": 5,
+   "giver": "bolya",
+   "start": "karmuz",
+   "x": -4401,
+   "z": 5337,
+   "requires": "versteck",
+   "reward": 0,
+   "balance_after": 1348800,
+   "steps": [
+    {
+     "type": "protect",
+     "value": "bolya",
+     "place": "shatby",
+     "x": -3173,
+     "z": 3049
+    },
+    {
+     "type": "defend",
+     "value": 60,
+     "place": "shatby",
+     "x": -3173,
+     "z": 3049
+    },
+    {
+     "type": "fight",
+     "value": 8,
+     "place": "shatby",
+     "x": -3173,
+     "z": 3049
+    }
+   ],
+   "speaker": "bolya"
+  },
+  {
+   "id": "beerdigung",
+   "chapter": 5,
+   "giver": "mama",
+   "start": "sultan",
+   "x": -4736,
+   "z": 4493,
+   "requires": "bolyastod",
+   "reward": 0,
+   "balance_after": 1348800,
+   "steps": [
+    {
+     "type": "protect",
+     "value": "mama",
+     "place": "sultan",
+     "x": -4736,
+     "z": 4493
+    },
+    {
+     "type": "talk",
+     "value": "radwan",
+     "place": "sultan",
+     "x": -4736,
+     "z": 4493
+    },
+    {
+     "type": "go",
+     "place": "shoqafa",
+     "x": -5424,
+     "z": 5400
+    }
+   ],
+   "speaker": "mama"
+  },
+  {
+   "id": "tuktukarmee",
+   "chapter": 5,
+   "giver": "karim",
+   "start": "ghanam",
+   "x": -4952,
+   "z": 4377,
+   "requires": "beerdigung",
+   "reward": 300000,
+   "balance_after": 1648800,
+   "steps": [
+    {
+     "type": "go",
+     "place": "ghanam",
+     "x": -4952,
+     "z": 4377
+    },
+    {
+     "type": "race",
+     "value": 7,
+     "place": "labban",
+     "x": -5484,
+     "z": 4077
+    },
+    {
+     "type": "sabotage",
+     "value": 5,
+     "place": "labban",
+     "x": -5484,
+     "z": 4077
+    }
+   ],
+   "speaker": "karim"
+  },
+  {
+   "id": "bahnhof",
+   "chapter": 5,
+   "giver": "nour",
+   "start": "misr",
+   "x": -4146,
+   "z": 3843,
+   "requires": "tuktukarmee",
+   "reward": 250000,
+   "balance_after": 1898800,
+   "steps": [
+    {
+     "type": "go",
+     "place": "misr",
+     "x": -4146,
+     "z": 3843
+    },
+    {
+     "type": "fight",
+     "value": 6,
+     "place": "misr",
+     "x": -4146,
+     "z": 3843
+    },
+    {
+     "type": "protect",
+     "value": "nour",
+     "place": "moharram",
+     "x": -3144,
+     "z": 3907
+    }
+   ],
+   "speaker": "nour"
+  },
+  {
+   "id": "hafenfeuer",
+   "chapter": 5,
+   "giver": "radwan",
+   "start": "port",
+   "x": -7042,
+   "z": 5222,
+   "requires": "bahnhof",
+   "reward": 450000,
+   "balance_after": 2348800,
+   "steps": [
+    {
+     "type": "sneak",
+     "place": "port",
+     "x": -7042,
+     "z": 5222
+    },
+    {
+     "type": "sabotage",
+     "value": 6,
+     "place": "port",
+     "x": -7042,
+     "z": 5222
+    },
+    {
+     "type": "sail",
+     "place": "anfushi",
+     "x": -6422,
+     "z": 1913
+    },
+    {
+     "type": "escape",
+     "value": 4
+    }
+   ],
+   "speaker": "radwan"
+  },
+  {
+   "id": "gefaengnis",
+   "chapter": 5,
+   "giver": "tarek",
+   "start": "prison",
+   "x": -2607,
+   "z": 3355,
+   "requires": "hafenfeuer",
+   "reward": 0,
+   "balance_after": 2348800,
+   "steps": [
+    {
+     "type": "go",
+     "place": "prison",
+     "x": -2607,
+     "z": 3355
+    },
+    {
+     "type": "talk",
+     "value": "shawky",
+     "place": "prison",
+     "x": -2607,
+     "z": 3355
+    },
+    {
+     "type": "follow",
+     "value": "tarek",
+     "place": "prison",
+     "x": -2607,
+     "z": 3355
+    }
+   ],
+   "speaker": "shawky"
+  },
+  {
+   "id": "zizosende",
+   "chapter": 5,
+   "giver": "karim",
+   "start": "asafra",
+   "x": 5389,
+   "z": -4896,
+   "requires": "gefaengnis",
+   "reward": 500000,
+   "balance_after": 2848800,
+   "steps": [
+    {
+     "type": "chase",
+     "value": "zizo"
+    },
+    {
+     "type": "fight",
+     "value": 9,
+     "place": "asafra",
+     "x": 5389,
+     "z": -4896
+    },
+    {
+     "type": "talk",
+     "value": "zizo",
+     "place": "miami",
+     "x": 4218,
+     "z": -4249
+    },
+    {
+     "type": "choose"
+    }
+   ],
+   "speaker": "zizo"
+  },
+  {
+   "id": "neuanfang",
+   "chapter": 5,
+   "giver": "nour",
+   "start": "library",
+   "x": -3889,
+   "z": 2068,
+   "requires": "zizosende",
+   "reward": 350000,
+   "balance_after": 3198800,
+   "steps": [
+    {
+     "type": "talk",
+     "value": "nour",
+     "place": "library",
+     "x": -3889,
+     "z": 2068
+    },
+    {
+     "type": "collect",
+     "value": 5,
+     "place": "ibrahimiya",
+     "x": -2409,
+     "z": 1690
+    },
+    {
+     "type": "go",
+     "place": "stanley",
+     "x": -105,
+     "z": -790
+    }
+   ],
+   "speaker": "nour"
+  },
+  {
+   "id": "westen",
+   "chapter": 6,
+   "giver": "radwan",
+   "start": "wardian",
+   "x": -7246,
+   "z": 6868,
+   "requires": "neuanfang",
+   "reward": 1500000,
+   "balance_after": 4698800,
+   "steps": [
+    {
+     "type": "fight",
+     "value": 8,
+     "place": "wardian",
+     "x": -7246,
+     "z": 6868
+    },
+    {
+     "type": "fight",
+     "value": 6,
+     "place": "max",
+     "x": -7726,
+     "z": 6641
+    },
+    {
+     "type": "defend",
+     "value": 90,
+     "place": "max",
+     "x": -7726,
+     "z": 6641
+    }
+   ],
+   "speaker": "radwan"
+  },
+  {
+   "id": "bau",
+   "chapter": 6,
+   "giver": "nour",
+   "start": "gleem",
+   "x": 695,
+   "z": -1394,
+   "requires": "westen",
+   "reward": 2800000,
+   "balance_after": 6298800,
+   "steps": [
+    {
+     "type": "buy",
+     "value": 1200000,
+     "place": "gleem",
+     "x": 695,
+     "z": -1394
+    },
+    {
+     "type": "sabotage",
+     "value": 3,
+     "place": "gleem",
+     "x": 695,
+     "z": -1394
+    },
+    {
+     "type": "protect",
+     "value": "nour",
+     "place": "stefano",
+     "x": 1602,
+     "z": -2005
+    }
+   ],
+   "speaker": "nour"
+  },
+  {
+   "id": "flughafen",
+   "chapter": 6,
+   "giver": "stavros",
+   "start": "airfield",
+   "x": 442,
+   "z": 3221,
+   "requires": "bau",
+   "reward": 4000000,
+   "balance_after": 10298800,
+   "steps": [
+    {
+     "type": "sneak",
+     "place": "airfield",
+     "x": 442,
+     "z": 3221
+    },
+    {
+     "type": "collect",
+     "value": 6,
+     "place": "airfield",
+     "x": 442,
+     "z": 3221
+    },
+    {
+     "type": "escape",
+     "value": 4
+    },
+    {
+     "type": "deliver",
+     "value": 6,
+     "place": "abis",
+     "x": 842,
+     "z": 5399
+    }
+   ],
+   "speaker": "stavros"
+  },
+  {
+   "id": "presse",
+   "chapter": 6,
+   "giver": "nour",
+   "start": "mansheya",
+   "x": -5497,
+   "z": 3217,
+   "requires": "flughafen",
+   "reward": 1800000,
+   "balance_after": 12098800,
+   "steps": [
+    {
+     "type": "go",
+     "place": "mansheya",
+     "x": -5497,
+     "z": 3217
+    },
+    {
+     "type": "steal",
+     "value": "truck",
+     "place": "mansheya",
+     "x": -5497,
+     "z": 3217
+    },
+    {
+     "type": "sabotage",
+     "value": 2,
+     "place": "max",
+     "x": -7726,
+     "z": 6641
+    }
+   ],
+   "speaker": "salma"
+  },
+  {
+   "id": "klinik",
+   "chapter": 6,
+   "giver": "mama",
+   "start": "gheit",
+   "x": -4246,
+   "z": 5242,
+   "requires": "presse",
+   "reward": 500000,
+   "balance_after": 9598800,
+   "steps": [
+    {
+     "type": "buy",
+     "value": 3000000,
+     "place": "gheit",
+     "x": -4246,
+     "z": 5242
+    },
+    {
+     "type": "protect",
+     "value": "mama",
+     "place": "gheit",
+     "x": -4246,
+     "z": 5242
+    },
+    {
+     "type": "defend",
+     "value": 60,
+     "place": "gheit",
+     "x": -4246,
+     "z": 5242
+    }
+   ],
+   "speaker": "mama"
+  },
+  {
+   "id": "hanasfall",
+   "chapter": 6,
+   "giver": "hana",
+   "start": "court",
+   "x": -3707,
+   "z": 4219,
+   "requires": "klinik",
+   "reward": 0,
+   "balance_after": 9598800,
+   "steps": [
+    {
+     "type": "follow",
+     "value": "hana",
+     "place": "court",
+     "x": -3707,
+     "z": 4219
+    },
+    {
+     "type": "photo",
+     "value": 3,
+     "place": "court",
+     "x": -3707,
+     "z": 4219
+    },
+    {
+     "type": "sneak",
+     "place": "court",
+     "x": -3707,
+     "z": 4219
+    }
+   ],
+   "speaker": "hana"
+  },
+  {
+   "id": "tareksende",
+   "chapter": 6,
+   "giver": "tarek",
+   "start": "smouha",
+   "x": -166,
+   "z": 1226,
+   "requires": "hanasfall",
+   "reward": 5000000,
+   "balance_after": 14598800,
+   "steps": [
+    {
+     "type": "talk",
+     "value": "tarek",
+     "place": "smouha",
+     "x": -166,
+     "z": 1226
+    },
+    {
+     "type": "chase",
+     "value": "tarek"
+    },
+    {
+     "type": "photo",
+     "value": 4,
+     "place": "sidigaber",
+     "x": -1215,
+     "z": 405
+    }
+   ],
+   "speaker": "tarek"
+  },
+  {
+   "id": "osten",
+   "chapter": 6,
+   "giver": "karim",
+   "start": "stanley",
+   "x": -105,
+   "z": -790,
+   "requires": "tareksende",
+   "reward": 9000000,
+   "balance_after": 23598800,
+   "steps": [
+    {
+     "type": "race",
+     "value": 4,
+     "place": "miami",
+     "x": 4218,
+     "z": -4249
+    },
+    {
+     "type": "fight",
+     "value": 10,
+     "place": "beshr",
+     "x": 4100,
+     "z": -4071
+    },
+    {
+     "type": "fight",
+     "value": 8,
+     "place": "asafra",
+     "x": 5389,
+     "z": -4896
+    }
+   ],
+   "speaker": "karim"
+  },
+  {
+   "id": "attentat",
+   "chapter": 6,
+   "giver": "stavros",
+   "start": "stefano",
+   "x": 1602,
+   "z": -2005,
+   "requires": "osten",
+   "reward": 7000000,
+   "balance_after": 30598800,
+   "steps": [
+    {
+     "type": "defend",
+     "value": 120,
+     "place": "stefano",
+     "x": 1602,
+     "z": -2005
+    },
+    {
+     "type": "escape",
+     "value": 3
+    },
+    {
+     "type": "protect",
+     "value": "mama",
+     "place": "kafr",
+     "x": 400,
+     "z": 244
+    }
+   ],
+   "speaker": "stavros"
+  },
+  {
+   "id": "hundert",
+   "chapter": 6,
+   "giver": "nour",
+   "start": "stefano",
+   "x": 1602,
+   "z": -2005,
+   "requires": "attentat",
+   "reward": 75000000,
+   "balance_after": 105598800,
+   "steps": [
+    {
+     "type": "collect",
+     "value": 8,
+     "place": "gleem",
+     "x": 695,
+     "z": -1394
+    },
+    {
+     "type": "deliver",
+     "value": 10,
+     "place": "marina",
+     "x": -6350,
+     "z": 1764
+    },
+    {
+     "type": "sail",
+     "place": "maamoura",
+     "x": 7709,
+     "z": -6743
+    },
+    {
+     "type": "go",
+     "place": "gate",
+     "x": 5852,
+     "z": -5946
+    }
+   ],
+   "speaker": "nour"
+  },
+  {
+   "id": "angebot",
+   "chapter": 7,
+   "giver": "nour",
+   "start": "gate",
+   "x": 5852,
+   "z": -5946,
+   "requires": "hundert",
+   "reward": 5000000,
+   "balance_after": 110598800,
+   "steps": [
+    {
+     "type": "go",
+     "place": "gate",
+     "x": 5852,
+     "z": -5946
+    },
+    {
+     "type": "talk",
+     "value": "nour",
+     "place": "montazah",
+     "x": 6255,
+     "z": -6763
+    },
+    {
+     "type": "photo",
+     "value": 4,
+     "place": "montazah",
+     "x": 6255,
+     "z": -6763
+    }
+   ],
+   "speaker": "karim"
+  },
+  {
+   "id": "geldtransport",
+   "chapter": 7,
+   "giver": "stavros",
+   "start": "khorshid",
+   "x": 5422,
+   "z": 2458,
+   "requires": "angebot",
+   "reward": 40000000,
+   "balance_after": 150598800,
+   "steps": [
+    {
+     "type": "steal",
+     "value": "truck",
+     "place": "khorshid",
+     "x": 5422,
+     "z": 2458
+    },
+    {
+     "type": "escape",
+     "value": 5
+    },
+    {
+     "type": "bring",
+     "value": "truck",
+     "place": "abis",
+     "x": 842,
+     "z": 5399
+    }
+   ],
+   "speaker": "stavros"
+  },
+  {
+   "id": "zeuge",
+   "chapter": 7,
+   "giver": "hana",
+   "start": "dikka",
+   "x": -4027,
+   "z": 3480,
+   "requires": "geldtransport",
+   "reward": 0,
+   "balance_after": 150598800,
+   "steps": [
+    {
+     "type": "talk",
+     "value": "hana",
+     "place": "dikka",
+     "x": -4027,
+     "z": 3480
+    },
+    {
+     "type": "protect",
+     "value": "shawky",
+     "place": "court",
+     "x": -3707,
+     "z": 4219
+    },
+    {
+     "type": "fight",
+     "value": 8,
+     "place": "court",
+     "x": -3707,
+     "z": 4219
+    }
+   ],
+   "speaker": "hana"
+  },
+  {
+   "id": "radwansende",
+   "chapter": 7,
+   "giver": "radwan",
+   "start": "anfushi",
+   "x": -6422,
+   "z": 1913,
+   "requires": "zeuge",
+   "reward": 20000000,
+   "balance_after": 170598800,
+   "steps": [
+    {
+     "type": "sail",
+     "place": "qaitbay",
+     "x": -6151,
+     "z": 1526
+    },
+    {
+     "type": "fight",
+     "value": 8,
+     "place": "qaitbay",
+     "x": -6151,
+     "z": 1526
+    },
+    {
+     "type": "protect",
+     "value": "radwan",
+     "place": "anfushi",
+     "x": -6422,
+     "z": 1913
+    }
+   ],
+   "speaker": "radwan"
+  },
+  {
+   "id": "belagerung",
+   "chapter": 7,
+   "giver": "karim",
+   "start": "mandara",
+   "x": 5964,
+   "z": -5882,
+   "requires": "radwansende",
+   "reward": 35000000,
+   "balance_after": 205598800,
+   "steps": [
+    {
+     "type": "fight",
+     "value": 12,
+     "place": "mandara",
+     "x": 5964,
+     "z": -5882
+    },
+    {
+     "type": "defend",
+     "value": 120,
+     "place": "mandara",
+     "x": 5964,
+     "z": -5882
+    },
+    {
+     "type": "sabotage",
+     "value": 4,
+     "place": "maamoura",
+     "x": 7709,
+     "z": -6743
+    }
+   ],
+   "speaker": "karim"
+  },
+  {
+   "id": "villa",
+   "chapter": 7,
+   "giver": "karim",
+   "start": "maamoura",
+   "x": 7709,
+   "z": -6743,
+   "requires": "belagerung",
+   "reward": 50000000,
+   "balance_after": 255598800,
+   "steps": [
+    {
+     "type": "sneak",
+     "place": "maamoura",
+     "x": 7709,
+     "z": -6743
+    },
+    {
+     "type": "fight",
+     "value": 14,
+     "place": "maamoura",
+     "x": 7709,
+     "z": -6743
+    },
+    {
+     "type": "chase",
+     "value": "pasha"
+    }
+   ],
+   "speaker": "pasha"
+  },
+  {
+   "id": "abrechnung",
+   "chapter": 7,
+   "giver": "pasha",
+   "start": "montazah",
+   "x": 6255,
+   "z": -6763,
+   "requires": "villa",
+   "reward": 60000000,
+   "balance_after": 315598800,
+   "steps": [
+    {
+     "type": "chase",
+     "value": "pasha"
+    },
+    {
+     "type": "fight",
+     "value": 10,
+     "place": "montazah",
+     "x": 6255,
+     "z": -6763
+    },
+    {
+     "type": "talk",
+     "value": "pasha",
+     "place": "montazah",
+     "x": 6255,
+     "z": -6763
+    },
+    {
+     "type": "choose"
+    }
+   ],
+   "speaker": "pasha"
+  },
+  {
+   "id": "kauf",
+   "chapter": 7,
+   "giver": "nour",
+   "start": "montazah",
+   "x": 6255,
+   "z": -6763,
+   "requires": "abrechnung",
+   "reward": 0,
+   "balance_after": 65598800,
+   "steps": [
+    {
+     "type": "talk",
+     "value": "nour",
+     "place": "gate",
+     "x": 5852,
+     "z": -5946
+    },
+    {
+     "type": "buy",
+     "value": 250000000,
+     "place": "montazah",
+     "x": 6255,
+     "z": -6763
+    },
+    {
+     "type": "go",
+     "place": "montazah",
+     "x": 6255,
+     "z": -6763
+    }
+   ],
+   "speaker": "mama"
+  },
+  {
+   "id": "heimweg",
+   "chapter": 7,
+   "giver": "karim",
+   "start": "montazah",
+   "x": 6255,
+   "z": -6763,
+   "requires": "kauf",
+   "reward": 0,
+   "balance_after": 65598800,
+   "steps": [
+    {
+     "type": "bring",
+     "value": "tuktuk",
+     "place": "stanley",
+     "x": -105,
+     "z": -790
+    },
+    {
+     "type": "go",
+     "place": "zaghloul",
+     "x": -4817,
+     "z": 2916
+    },
+    {
+     "type": "go",
+     "place": "gheit",
+     "x": -4246,
+     "z": 5242
+    }
+   ],
+   "speaker": "karim"
+  },
+  {
+   "id": "ende",
+   "chapter": 7,
+   "giver": "hana",
+   "start": "gheit",
+   "x": -4246,
+   "z": 5242,
+   "requires": "heimweg",
+   "reward": 0,
+   "balance_after": 65598800,
+   "steps": [
+    {
+     "type": "talk",
+     "value": "hana",
+     "place": "gheit",
+     "x": -4246,
+     "z": 5242
+    },
+    {
+     "type": "choose"
+    }
+   ],
+   "speaker": "hana"
+  }
+ ],
+ "places": {
+  "gheit": {
+   "x": -4246,
+   "z": 5242
+  },
+  "karmuz": {
+   "x": -4401,
+   "z": 5337
+  },
+  "shoqafa": {
+   "x": -5424,
+   "z": 5400
+  },
+  "pompey": {
+   "x": -5103,
+   "z": 4989
+  },
+  "sultan": {
+   "x": -4736,
+   "z": 4493
+  },
+  "ghanam": {
+   "x": -4952,
+   "z": 4377
+  },
+  "gomaa": {
+   "x": -6001,
+   "z": 4485
+  },
+  "labban": {
+   "x": -5484,
+   "z": 4077
+  },
+  "qabbari": {
+   "x": -6785,
+   "z": 5810
+  },
+  "mafrouza": {
+   "x": -7119,
+   "z": 5725
+  },
+  "wardian": {
+   "x": -7246,
+   "z": 6868
+  },
+  "max": {
+   "x": -7726,
+   "z": 6641
+  },
+  "attarin": {
+   "x": -4779,
+   "z": 3872
+  },
+  "misr": {
+   "x": -4146,
+   "z": 3843
+  },
+  "moharram": {
+   "x": -3144,
+   "z": 3907
+  },
+  "court": {
+   "x": -3707,
+   "z": 4219
+  },
+  "dikka": {
+   "x": -4027,
+   "z": 3480
+  },
+  "zanqa": {
+   "x": -5775,
+   "z": 3174
+  },
+  "mansheya": {
+   "x": -5497,
+   "z": 3217
+  },
+  "zaghloul": {
+   "x": -4817,
+   "z": 2916
+  },
+  "raml": {
+   "x": -4654,
+   "z": 2892
+  },
+  "qaed": {
+   "x": -4389,
+   "z": 2686
+  },
+  "library": {
+   "x": -3889,
+   "z": 2068
+  },
+  "shatby": {
+   "x": -3173,
+   "z": 3049
+  },
+  "anfushi": {
+   "x": -6422,
+   "z": 1913
+  },
+  "fish": {
+   "x": -6617,
+   "z": 1934
+  },
+  "qaitbay": {
+   "x": -6151,
+   "z": 1526
+  },
+  "mursi": {
+   "x": -6440,
+   "z": 2434
+  },
+  "port": {
+   "x": -7042,
+   "z": 5222
+  },
+  "rastin": {
+   "x": -7933,
+   "z": 3070
+  },
+  "marina": {
+   "x": -6350,
+   "z": 1764
+  },
+  "prison": {
+   "x": -2607,
+   "z": 3355
+  },
+  "ibrahimiya": {
+   "x": -2409,
+   "z": 1690
+  },
+  "sidigaber": {
+   "x": -1215,
+   "z": 405
+  },
+  "smouha": {
+   "x": -166,
+   "z": 1226
+  },
+  "kafr": {
+   "x": 400,
+   "z": 244
+  },
+  "stanley": {
+   "x": -105,
+   "z": -790
+  },
+  "gleem": {
+   "x": 695,
+   "z": -1394
+  },
+  "stefano": {
+   "x": 1602,
+   "z": -2005
+  },
+  "bakos": {
+   "x": 1768,
+   "z": -694
+  },
+  "beshr": {
+   "x": 4100,
+   "z": -4071
+  },
+  "miami": {
+   "x": 4218,
+   "z": -4249
+  },
+  "asafra": {
+   "x": 5389,
+   "z": -4896
+  },
+  "mandara": {
+   "x": 5964,
+   "z": -5882
+  },
+  "montazah": {
+   "x": 6255,
+   "z": -6763
+  },
+  "gate": {
+   "x": 5852,
+   "z": -5946
+  },
+  "maamoura": {
+   "x": 7709,
+   "z": -6743
+  },
+  "airfield": {
+   "x": 442,
+   "z": 3221
+  },
+  "abis": {
+   "x": 842,
+   "z": 5399
+  },
+  "khorshid": {
+   "x": 5422,
+   "z": 2458
+  }
+ },
+ "side": [
+  {
+   "id": "fahrten",
+   "count": 12
+  },
+  {
+   "id": "rennen",
+   "count": 8
+  },
+  {
+   "id": "schmuggel",
+   "count": 8
+  },
+  {
+   "id": "viertel",
+   "count": 14
+  },
+  {
+   "id": "firmen",
+   "count": 10
+  },
+  {
+   "id": "mama",
+   "count": 8
+  },
+  {
+   "id": "geheim",
+   "count": 20
+  }
+ ],
+ "endings": 3
+}
