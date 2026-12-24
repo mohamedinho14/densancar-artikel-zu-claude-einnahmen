@@ -1,0 +1,7 @@
+<!DOCTYPE html><meta charset=utf8><base href="/"><body style="margin:0"><script type=importmap>{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+<script type=module>import * as THREE from 'three';import {Fleet,DEF,PAINT} from '/js/vehicles.js';import {kitMaterial,U} from '/js/geo.js';
+const r=new THREE.WebGLRenderer({antialias:true});r.setSize(innerWidth,innerHeight);r.toneMapping=THREE.ACESFilmicToneMapping;r.shadowMap.enabled=true;document.body.append(r.domElement);
+const sc=new THREE.Scene();sc.background=new THREE.Color('#a9c9dd');sc.add(new THREE.HemisphereLight('#cfe4ff','#b09a78',1.6));const s=new THREE.DirectionalLight('#fff0d6',3.2);s.position.set(12,20,14);s.castShadow=true;Object.assign(s.shadow.camera,{left:-25,right:25,top:25,bottom:-25});sc.add(s);
+const gr=new THREE.Mesh(new THREE.PlaneGeometry(200,200).rotateX(-Math.PI/2),new THREE.MeshLambertMaterial({color:'#8b8780'}));gr.receiveShadow=true;sc.add(gr);
+const f=new Fleet(sc,{kit:kitMaterial(),*parked(){}},{low:false});let i=0;for(const k in DEF){const v=f.add(k,(i%5)*5.4-11,Math.floor(i/5)*9-9,-.6,PAINT[[5,0,8,6,1,6,0,9,0,10,5,6,2,9,6][i]]);if(k=='boat')v.y=1.9;v.ai=1;i++}f.render(0,0);
+window.shot=(x,y,z,a,b,c)=>{const cam=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,500);cam.position.set(x,y,z);cam.lookAt(a,b,c);r.render(sc,cam);return r.info.render.triangles};window.info=0;window.ready=1</script>

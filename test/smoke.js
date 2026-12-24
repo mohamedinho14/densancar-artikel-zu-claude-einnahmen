@@ -1,0 +1,2 @@
+(async()=>{const {p,b}=await require('./game.js')();const t0=Date.now();await p.shot('m');await p.evaluate('void G.begin(true)');await p.waitForTimeout(2600);console.log(await p.evaluate('[G.playing,G.player.x,G.player.z,G.city.cars.length,G.city.peds.length]'));
+const T=await p.evaluate(()=>{const t=performance.now();for(let i=0;i<90;i++){G.step(1/30);G.input.end()}return (performance.now()-t)/90});console.log('ms/step',T);await p.shot('g1');await b.close();console.log(Date.now()-t0)})()

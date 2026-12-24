@@ -1,0 +1,27 @@
+// Feste Orte im Spiel: Läden, Häuser, Geschäfte, Münzen – alle an echte Straßen gelegt
+import { map, nearest, at, isLand, isWater, inPoly, tileAt, onRoad, rnd, district } from './data.js';
+import { LM } from './landmarks.js';
+const blocked = (w, x, z, r) => { for (let i = 0; i < 6; i++) if (w.inside(x + Math.cos(i * 1.05) * r, z + Math.sin(i * 1.05) * r)) return true; return false; };
+// Freier Platz am Straßenrand nahe x,z
+export function spot(w, x, z, { r = 260, ok = e => e.c >= 2 && e.c <= 9, off = 1.3, pad = .7 } = {}) {
+  for (let k = 0; k < 90; k++) { const a = k * 2.4, d = Math.sqrt(k / 90) * r, n = nearest(x + Math.cos(a) * d, z + Math.sin(a) * d, 90, ok); if (!n) continue; for (const s of [1, -1]) { const o = (n.e.w / 2 + off) * s, px = n.x - n.dz * o, pz = n.z + n.dx * o; if (!isLand(px, pz) || onRoad(px, pz, .35) || blocked(w, px, pz, pad)) continue; return { x: px, z: pz, h: Math.atan2(n.x - px, n.z - pz), rx: n.x, rz: n.z, rh: Math.atan2(n.dx, n.dz), e: n.e }; } }
+  const n = nearest(x, z, 900) || { x, z, dx: 0, dz: 1 }; return { x: n.x, z: n.z, h: 0, rx: n.x, rz: n.z, rh: Math.atan2(n.dx, n.dz) };
+}
+// Platz auf der Fahrbahn zum Abstellen eines Autos
+export function park(w, x, z, r = 200) { const p = spot(w, x, z, { r, ok: e => e.c >= 2 && e.c <= 8 }), e = p.e, o = e ? Math.max(1, e.w / 2 - 1.3) : 0, dx = p.x - p.rx, dz = p.z - p.rz, L = Math.hypot(dx, dz) || 1; return { x: p.rx + dx / L * o, z: p.rz + dz / L * o, h: p.rh, side: p }; }
+// Liegeplatz: Wasser mit Ufer in Reichweite
+export function berth(x, z, R = 500) { for (let k = 0; k < 2600; k++) { const a = k * 2.4, d = Math.sqrt(k / 2600) * R, px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d; if (!isWater(px, pz)) continue; let ok = true, sh = null; for (let i = 0; i < 14 && ok; i++) { const c = Math.cos(i * .449), s = Math.sin(i * .449); if (isLand(px + c * 3.6, pz + s * 3.6)) ok = false; else if (!sh && isLand(px + c * 5.4, pz + s * 5.4)) sh = [c, s]; } if (ok && sh) { const g = [px + sh[0] * 6.4, pz + sh[1] * 6.4]; if (isLand(...g)) return { x: px, z: pz, h: Math.atan2(-sh[0], -sh[1]), lx: g[0], lz: g[1] }; } } return { x, z, h: 0, lx: x, lz: z }; }
+export function sea(x, z, c = 14) { for (let k = 0; k < 900; k++) { const a = k * 2.4, d = Math.sqrt(k) * 14, px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d; let ok = isWater(px, pz); for (let i = 0; i < 8 && ok; i++) if (!isWater(px + Math.cos(i * .785) * c, pz + Math.sin(i * .785) * c)) ok = false; if (ok) return { x: px, z: pz }; } return { x, z }; }
+const DEFS = [
+  ['gun', 'Waffen Abu Seif', -5150, 3750], ['gun', 'Waffen Miami', 4150, -4050], ['gun', 'Waffen Sidi Gabir', -300, 1250],
+  ['spray', 'Lackiererei Mohsen', -4500, 4300], ['spray', 'Lackiererei Ibrahimiya', -2380, 1800], ['spray', 'Lackiererei Al Raml', 3300, -900], ['spray', 'Lackiererei Mandarah', 5500, -5100],
+  ['food', 'Koshary Nadia', -6300, 2620], ['food', 'Fischgrill Bahary', -6000, 2250], ['food', 'Falafel Attarin', -4500, 3200], ['food', 'Saftbar Stanley', -90, -650], ['food', 'Feteer San Stefano', 1520, -1850], ['food', 'Leberbrote Miami', 4300, -4350], ['food', 'Grill Smouha', 1300, 1850],
+  ['clothes', 'Mode Saad Zaghloul', -4700, 3020], ['clothes', 'Mode Smouha', 1500, 2000], ['home', 'Omars Zimmer', -6250, 2750], ['home', 'Wohnung Ibrahimiya', -2500, 1500], ['home', 'Haus Mandarah', 5500, -5500]];
+const PROPS = [['prop', 'Kiosk am Mursi-Platz', -6420, 2560, 2500, 220], ['prop', 'Tuk-Tuk-Werkstatt Karmuz', -4600, 5250, 6000, 520], ['prop', 'Kaffeehaus an der Corniche', -4900, 2850, 12000, 1000], ['prop', 'Bootsverleih Stanley', -200, -750, 20000, 1600], ['prop', 'Kino Ibrahimiya', -2300, 1650, 30000, 2300], ['prop', 'Fischmarkt Miami', 4000, -4200, 42000, 3200], ['prop', 'Hotel San Stefano', 1600, -1900, 90000, 6500]];
+const RACES = [['Altstadtrennen', -5400, 3200, [[-4830, 2990], [-4400, 3800], [-5000, 4700], [-5800, 4200], [-5400, 3200]], 'hatch', 900], ['Tuk-Tuk-Pokal Bahary', -6500, 2700, [[-6050, 2400], [-5700, 3100], [-6200, 3300], [-6800, 2700], [-6500, 2700]], 'tuktuk', 700], ['Smouha-Ring', 1300, 1700, [[300, 1500], [-300, 700], [900, 500], [1900, 1100], [1300, 1700]], 'sedan', 1500], ['Corniche-Sprint Ost', 1700, -2000, [[2600, -2800], [4100, -4300], [5200, -5500], [6000, -6200]], 'sport', 3000]];
+export function buildPlaces(w) {
+  const S = { shops: [], props: [], races: [], coins: [], home: null }; for (const [k, n, x, z] of DEFS) S.shops.push({ k, n, ...(k === 'spray' ? { ...park(w, x, z), car: 1 } : spot(w, x, z)) }); PROPS.forEach(([k, n, x, z, price, inc], id) => S.props.push({ k, n, id, price, inc, ...spot(w, x, z) })); RACES.forEach(([n, x, z, cps, m, prize], id) => { const p = spot(w, x, z); S.races.push({ k: 'race', n, id, m, prize, ...p, cps: cps.map(c => { const q = nearest(c[0], c[1], 400, e => e.c <= 5) || { x: c[0], z: c[1] }; return { x: q.x, z: q.z }; }) }); });
+  const R = rnd(77), H = map.by.hood; for (const n in LM) { const p = spot(w, LM[n][0], LM[n][1], { r: 160, off: 2 }); S.coins.push({ x: p.x, z: p.z }); } for (let i = 0; S.coins.length < 40 && i < 900; i++) { const h = H[R() * H.length | 0], p = spot(w, h.x + (R() - .5) * 300, h.z + (R() - .5) * 300, { r: 80, ok: e => e.c >= 5 && e.c <= 12, off: .8 }); if (S.coins.every(c => Math.hypot(c.x - p.x, c.z - p.z) > 420)) S.coins.push({ x: p.x, z: p.z }); }
+  S.hosp = map.by.hosp.map(p => ({ n: p.n || p.e, x: p.x, z: p.z })); S.pol = map.by.police.map(p => ({ n: p.n || p.e, x: p.x, z: p.z })); return S;
+}
+export { nearest, at, inPoly, tileAt, isWater, isLand, district };

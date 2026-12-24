@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Iskenderia</title>
+<meta name="claude:search" content="Iskenderia ist ein 3D-Open-World-Actionspiel in der echten Stadt Alexandria in Ägypten, im Stil von GTA. Man läuft, fährt Tuk-Tuk, Taxi, Auto und Boot, erfüllt Aufträge, entkommt der Polizei und erkundet die Corniche, die Bibliothek und die Qaitbay-Zitadelle. Deutsche Texte, spielbar am Handy und am Computer.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Cairo:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="css/game.css">
+</head><body>
+<canvas id="gl" aria-label="Spielwelt"></canvas>
+<div id="hud" hidden>
+  <div id="left"><div id="stick"><i id="knob"></i></div></div><div id="look"></div>
+  <div id="hurt"></div><div id="cross"><i></i></div><div id="hit"></div>
+  <section id="mbox"><canvas id="mini" width="420" height="420"></canvas><div class="bars"><i id="hp"></i></div><div class="bars two"><span><i id="ar"></i></span><span><i id="sta"></i></span></div></section>
+  <section id="place"><b id="hood"></b><span id="street"></span><span id="sar" lang="ar" dir="rtl"></span></section>
+  <section id="top"><div id="clock"></div><div id="money"></div><div id="mdelta"></div><div id="stars"><svg viewBox="0 0 24 24"><path/></svg><svg viewBox="0 0 24 24"><path/></svg><svg viewBox="0 0 24 24"><path/></svg><svg viewBox="0 0 24 24"><path/></svg><svg viewBox="0 0 24 24"><path/></svg></div><div id="wbox"><b id="wn"></b><span id="wa"></span></div></section>
+  <section id="mission"><div id="goal" hidden></div><div id="timer" hidden></div><div id="mbar" hidden><span></span><u><i></i></u></div></section>
+  <div id="toasts" role="status"></div><div id="vname"></div><div id="prompt" hidden></div><div id="sub" hidden></div>
+  <section id="speed"><div id="kmh">0<small>km/h</small></div><u><i id="vhp"></i></u><span id="station"></span></section>
+  <nav id="tb"><button data-a="map" aria-label="Karte"><svg viewBox="0 0 24 24"><path d="M9 4 3 6.5v13L9 17l6 3 6-2.500v-13L15 7 9 4Zm0 0v13m6-10v13"/></svg></button><button data-a="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></nav>
+  <div id="btns">
+    <button class="f big" data-a="fire" aria-label="Angriff"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v6m0 8v6M2 12h6m8 0h6"/></svg></button><button class="f" data-a="aim">Zielen</button><button class="f" data-a="jump">Springen</button><button class="f" data-a="nextw">Waffe</button><button class="f" data-a="reload">Laden</button>
+    <button class="v big" data-a="gas">Gas</button><button class="v big2" data-a="brake">Bremse</button><button class="v" data-a="hb">Drift</button><button class="v" data-a="horn">Hupe</button><button class="v" data-a="radio">Radio</button><button class="v" data-a="job" id="bjob">Auftrag</button>
+    <button class="a use" data-a="use" id="buse">Auto</button><button class="a act" data-a="act" id="bact" hidden>Aktion</button>
+  </div>
+</div>
+<div id="title" hidden></div>
+<div id="fade" class="on"></div>
+<div id="panel" hidden></div>
+<main id="menu">
+  <header><h1><span lang="ar" dir="rtl">إسكندرية</span>Iskenderia</h1><p id="tag">Eine ganze Stadt am Meer. Sie gehört noch niemandem.</p></header>
+  <div id="load"><u><i id="lbar"></i></u><span id="ltxt">Stadtplan wird geladen</span></div>
+  <div id="mm" hidden><button id="bgo" class="pri">Spielen</button><button id="bnew">Neues Spiel</button><button id="bset1">Einstellungen</button><button id="bhelp">Steuerung</button></div>
+  <footer>Kartendaten © OpenStreetMap-Mitwirkende, Overture Maps Foundation, Microsoft, Google. Fiktive Handlung und Figuren.</footer>
+</main>
+<div id="pause" hidden><div class="tabs"><button data-t="map">Karte</button><button data-t="jobs">Aufträge</button><button data-t="stat">Statistik</button><button data-t="set">Einstellungen</button><button data-t="help">Steuerung</button><button data-t="go" class="pri">Weiter</button></div>
+  <div class="pg" id="p-map"><canvas id="map"></canvas><div class="zoom"><button id="zin" aria-label="Vergrößern">+</button><button id="zout" aria-label="Verkleinern">−</button></div><p class="hint">Auf die Karte tippen setzt ein Ziel. Nochmals darauf tippen löscht es.</p></div>
+  <div class="pg txt" id="p-jobs"></div><div class="pg txt" id="p-stat"></div><div class="pg txt" id="p-set"></div><div class="pg txt" id="p-help"></div></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"}}</script>
+<script>addEventListener('error',e=>{const t=document.getElementById('ltxt');if(t&&!window.G)t.textContent='Das Spiel konnte nicht starten: '+(e.message||'Datei nicht geladen')+'. Bitte neu laden.'},true);document.querySelectorAll('#stars path').forEach(p=>p.setAttribute('d','M12 2.200l3 6.600 7.200.8-5.400 4.800 1.500 7.100L12 17.900 5.700 21.500l1.500-7.100L1.800 9.600 9 8.800Z'))</script>
+<script type="module" src="js/main.js"></script>
+</body></html>

@@ -1,0 +1,9 @@
+node_modules/
+raw/
+__pycache__/
+*.pyc
+.env
+.env.*
+.DS_Store
+test/*.png
+test/*.txt

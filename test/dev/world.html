@@ -1,0 +1,6 @@
+<!DOCTYPE html><meta charset=utf8><base href="/"><body style="margin:0"><script type=importmap>{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+<script type=module>import * as THREE from 'three';import {load} from '/js/data.js';import {World} from '/js/world.js';import {U} from '/js/geo.js';
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(innerWidth,innerHeight);r.toneMapping=THREE.ACESFilmicToneMapping;r.shadowMap.enabled=true;document.body.append(r.domElement);
+const t0=performance.now();await load(()=>{});const t1=performance.now();const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.3,6000);
+const q={rn:2.1,rd:1,rf:7,sh:2048};const w=new World(sc,r,q);const {buildLandmarks,LM}=await import('/js/landmarks.js');buildLandmarks(sc,w);window.LM=LM;const t2=performance.now();
+window.shot=(x,y,z,lx,ly,lz,h=15,wx=0)=>{w.px=x;w.pz=z;const a=performance.now();w.update(x,z,0,1e9);w.update(x,z,0,1e9);const b=performance.now();w.setTime(h,wx,x,z);U.time.value=20;cam.position.set(x,y,z);cam.lookAt(lx,ly,lz);cam.updateMatrixWorld();r.render(sc,cam);return {build:b-a|0,render:performance.now()-b|0,calls:r.info.render.calls,tris:r.info.render.triangles}};window.info=[t1-t0|0,t2-t1|0];window.ready=1</script>

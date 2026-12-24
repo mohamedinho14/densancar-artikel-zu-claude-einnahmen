@@ -1,0 +1,86 @@
+// Figuren: Körper aus Ringen, weich gewichtet, Bewegung rein rechnerisch
+import * as THREE from 'three';
+import { Geo, K } from './geo.js';
+const B = { hips: 0, spine: 1, chest: 2, head: 3, la: 4, lf: 5, ra: 6, rf: 7, lt: 8, lc: 9, rt: 10, rc: 11 };
+const J = [[-1, 0, .95, 0], [0, 0, .17, 0], [1, 0, .22, 0], [2, 0, .2, 0], [2, .205, .1, 0], [4, 0, -.29, 0], [2, -.205, .1, 0], [6, 0, -.29, 0], [0, .095, -.05, 0], [8, 0, -.42, 0], [0, -.095, -.05, 0], [10, 0, -.42, 0]];
+class HG extends Geo {
+  constructor() { super(); this.si = []; this.sw = []; this.w = () => [0, 0, 0]; }
+  v(x, y, z) { super.v(x, y, z); const [a, b, t] = this.w(V.x, V.y, V.z); this.si.push(a, b, 0, 0); this.sw.push(1 - t, t, 0, 0); }
+  done(cr) { const g = this.build(cr); g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(this.si, 4)); g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(this.sw, 4)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1, 0), 1.6); return g; }
+}
+const V = { x: 0, y: 0, z: 0 };
+{ const o = HG.prototype.v, t = new THREE.Vector3(); HG.prototype.v = function (x, y, z) { t.set(x, y, z).applyMatrix4(this.m); V.x = t.x; V.y = t.y; V.z = t.z; o.call(this, x, y, z); }; }
+const ring = (x, y, z, rx, rz, n = 10, sq = 1) => { const o = []; for (let i = 0; i < n; i++) { const a = i / n * 6.28318, c = Math.cos(a), s = Math.sin(a); o.push([x + Math.sign(c) * Math.abs(c) ** sq * rx, y, z - Math.sign(s) * Math.abs(s) ** sq * rz]); } return o; };
+const sm = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+export function bodyGeo(o) {
+  const g = new HG(), sk = o.skin || '#b98258', top = o.top || '#d8d2c4', bot = o.bot || '#33475c', f = o.fem ? 1 : 0, bel = o.belly || 0, k = o.wide || 1; const N = 12;
+  // Rumpf
+  g.w = (x, y) => y < 1.04 ? [0, 1, sm(.96, 1.1, y) * .5] : y < 1.24 ? [1, 2, sm(1.14, 1.3, y)] : [2, 3, sm(1.46, 1.54, y)];
+  g.col(top).loft([ring(0, .9, 0, (.165 + f * .02) * k, .115 + bel * .5, N, .85), ring(0, 1.0, .01 * bel, (.165 + f * .005) * k, .115 + bel, N, .85), ring(0, 1.12, .02 * bel, (.155 - f * .02) * k, .11 + bel * .9, N, .85), ring(0, 1.3, f * .015, (.185 - f * .02) * k, .125 + f * .018, N, .8), ring(0, 1.42, 0, (.195 - f * .025) * k, .115, N, .8), ring(0, 1.48, -.005, .12, .085, N), ring(0, 1.51, -.005, .066, .062, N)]);
+  g.col(o.belt || '#2a231d').loft([ring(0, .925, 0, (.169 + f * .02) * k, .119 + bel * .5, N, .85), ring(0, .955, 0, (.169 + f * .02) * k, .119 + bel * .55, N, .85)], { caps: false });
+  if (o.vest) g.col(o.vest).loft([ring(0, 1.0, 0, .178 * k, .13 + bel, N, .85), ring(0, 1.3, 0, .197 * k, .14, N, .8), ring(0, 1.43, 0, .17 * k, .122, N, .8)], { caps: false });
+  if (o.stripe) for (let i = 0; i < 4; i++) g.col(o.stripe).loft([ring(0, 1.02 + i * .1, 0, (.172 + i * .007) * k, .122 + bel * (1 - i * .25), N, .85), ring(0, 1.05 + i * .1, 0, (.174 + i * .007) * k, .124 + bel * (1 - i * .25), N, .85)], { caps: false });
+  // Kopf
+  g.w = (x, y) => y < 1.52 ? [2, 3, .5] : [3, 3, 0]; g.col(sk).cyl(0, 1.48, -.005, .055, .052, .09, 10, false);
+  g.loft([ring(0, 1.545, .012, .04, .045), ring(0, 1.565, .014, .062, .072), ring(0, 1.61, .01, .077, .094), ring(0, 1.67, .004, .083, .1), ring(0, 1.73, -.002, .08, .097), ring(0, 1.775, -.004, .06, .073), ring(0, 1.795, -.004, .025, .032)]);
+  g.col(sk).box(0, 1.632, .103, .022, .05, .03, .5); g.ball(.083, 1.655, 0, .012, .024, .017, 6, 4).ball(-.083, 1.655, 0, .012, .024, .017, 6, 4);
+  for (const s of [1, -1]) { g.col('#f4efe6').ball(s * .031, 1.679, .092, .013, .008, .008, 7, 4); g.col('#1c130d').ball(s * .031, 1.679, .0985, .006, .007, .005, 6, 4).box(s * .031, 1.697, .096, .03, .007, .012); } g.col(f ? '#a34a45' : '#8a5644').box(0, 1.597, .1, .034, .009, .012);
+  const hair = o.hair || '#1a1411'; if (o.beard) g.col(hair).loft([ring(0, 1.543, .02, .045, .055), ring(0, 1.565, .02, .068, .078), ring(0, 1.605, .012, .0805, .0965)], { caps: false }).box(0, 1.61, .1, .05, .01, .014);
+  if (o.stache) g.col(hair).box(0, 1.609, .102, .056, .013, .016);
+  if (o.hijab) { g.col(o.hijab).loft([ring(0, 1.42, 0, .15, .125, N), ring(0, 1.5, 0, .1, .1, N), ring(0, 1.56, -.012, .088, .092, N), ring(0, 1.64, -.028, .098, .098, N), ring(0, 1.72, -.02, .099, .108, N), ring(0, 1.785, -.012, .075, .085, N), ring(0, 1.815, -.012, .02, .025, N)], { f: (i, j) => !(j >= 2 && j <= 3 && i >= 7 && i <= 10) }); }
+  else if (o.cap) { g.col(o.cap).loft([ring(0, 1.715, 0, .092, .108), ring(0, 1.78, -.004, .088, .102), ring(0, 1.815, -.006, .05, .06)]).box(0, 1.722, .13, .13, .012, .1); g.col(hair).loft([ring(0, 1.63, -.02, .084, .088), ring(0, 1.72, -.008, .09, .104)], { caps: false, f: i => !(i >= 6 && i <= 8) }); }
+  else if (o.taqiyah) { g.col('#f5f1e6').loft([ring(0, 1.735, -.004, .086, .102), ring(0, 1.795, -.006, .076, .09), ring(0, 1.808, -.006, .03, .035)]); g.col(hair).loft([ring(0, 1.63, -.02, .084, .088), ring(0, 1.735, -.008, .087, .102)], { caps: false, f: i => !(i >= 6 && i <= 8) }); }
+  else if (!o.bald) { g.col(hair).loft([ring(0, 1.63, -.022, .085, .09), ring(0, 1.7, -.014, .092, .103), ring(0, 1.752, -.008, .091, .109), ring(0, 1.8, -.008, .068, .085), ring(0, 1.818, -.008, .02, .025)], { f: (i, j) => !(j < 2 && i >= 6 && i <= 8) }); if (o.long) g.loft([ring(0, 1.4, -.07, .09, .04), ring(0, 1.55, -.055, .092, .055), ring(0, 1.7, -.03, .095, .09)]); }
+  if (o.glasses) for (const s of [1, -1]) g.col('#0e0f11', K.glass).box(s * .032, 1.665, .1, .045, .028, .012);
+  // Arme
+  for (const s of [1, -1]) { const a = s > 0 ? B.la : B.ra, b = a + 1, X = .205 * s, L = o.long_s !== undefined ? o.long_s : 1; g.w = (x, y) => y > 1.36 ? [a, 2, sm(1.38, 1.47, y) * .45] : [a, b, sm(1.2, 1.1, y)]; const r = [ring(X * .93, 1.462, 0, .045, .05, 8), ring(X, 1.43, 0, .057 * k, .06, 8), ring(X * 1.03, 1.32, 0, .05 * k, .054, 8), ring(X * 1.05, 1.2, 0, .043, .047, 8)], q = [ring(X * 1.05, 1.2, 0, .041, .045, 8), ring(X * 1.06, 1.13, 0, .039, .042, 8), ring(X * 1.06, 1.05, 0, .038, .04, 8), ring(X * 1.06, .89, 0, .028, .031, 8)]; const down = x => [...x].reverse(); g.col(top).loft(down(r)).ball(X * .92, 1.418, 0, .066 * k, .058, .064, 9, 6); g.col(L ? (o.sleeve || top) : sk).loft(down(q.map(R => R.map(p => L ? [X * 1.06 + (p[0] - X * 1.06) * 1.14, p[1], p[2] * 1.14] : p)))); g.w = () => [b, b, 0]; g.col(o.glove || sk).loft([ring(X * 1.06, .775, .008, .012, .025, 8), ring(X * 1.06, .8, .008, .018, .037, 8), ring(X * 1.06, .85, .004, .021, .039, 8), ring(X * 1.06, .895, 0, .022, .027, 8)]).box(X * 1.0, .82, .04, .018, .05, .02); if (o.watch && s > 0) g.col('#c9a24a').cyl(X * 1.06, .895, 0, .034, .034, .02, 8); }
+  // Beine
+  if (o.robe) { g.w = (x, y) => { const t = sm(.95, .45, y), l = x > 0 ? B.lt : B.rt; return y > .5 ? [0, l, t * .85 * Math.min(1, Math.abs(x) * 9)] : [l, l + 1, sm(.6, .3, y) * .5]; }; g.col(o.robe).loft([ring(0, .13, 0, .2, .17, 14), ring(0, .5, 0, .185, .15, 14), ring(0, .8, 0, .175, .13, 14), ring(0, .96, 0, .168, .121 + bel * .7, 14)]); }
+  for (const s of [1, -1]) { const a = s > 0 ? B.lt : B.rt, b = a + 1, X = .095 * s; g.w = (x, y) => y > .74 ? [a, 0, sm(.8, .95, y) * .7] : [a, b, sm(.55, .42, y)]; if (!o.robe) { const sh = o.shorts; g.col(bot).loft([...(sh ? [ring(X, .5, 0, .078, .083, 9)] : [ring(X * 1.02, .085, -.01, .056, .066, 9), ring(X * 1.02, .3, -.008, .062, .07, 9), ring(X, .47, 0, .066, .073, 9)]), ring(X, .6, 0, .073, .082, 9), ring(X * .95, .8, 0, .088, .1, 9), ring(X * .82, .93, 0, .088, .11, 9)]); if (sh) g.col(sk).loft([ring(X, .08, 0, .035, .04, 9), ring(X, .3, -.01, .052, .057, 9), ring(X, .5, 0, .055, .06, 9)]); } else g.col(sk).loft([ring(X, .07, 0, .035, .04, 8), ring(X, .35, 0, .05, .055, 8)]); g.w = () => [b, b, 0]; g.col(o.shoe || '#1d1916').loft([ring(X, 0, .045, .046, .125, 10), ring(X, .045, .045, .049, .128, 10), ring(X, .085, .01, .043, .075, 10), ring(X, .115, -.012, .04, .046, 10)]); }
+  if (o.bag) { g.w = () => [2, 2, 0]; g.col(o.bag).box(0, 1.08, -.19, .26, .34, .13, .85); }
+  return g.done(.95);
+}
+const SK = ['#c99468', '#b98258', '#a87049', '#8f5c3a', '#d3a37a'];
+export const OUTFITS = [
+  { skin: SK[1], top: '#e8e3d6', bot: '#33475c', beard: 1 }, { skin: SK[2], top: '#7c2f2a', bot: '#26292d', long_s: 0, stache: 1, belly: .05 }, { skin: SK[0], top: '#2f6f8f', bot: '#6b5a45', long_s: 0 }, { skin: SK[3], top: '#e9ded0', robe: '#e9ded0', shoe: '#6d4b34', taqiyah: 1, beard: 1, hair: '#8f8a84', belly: .05 }, { skin: SK[2], top: '#8fa3ad', robe: '#8fa3ad', shoe: '#5a4030', stache: 1 }, { skin: SK[0], top: '#5b2f52', robe: '#5b2f52', fem: 1, hijab: '#e6cfd6' }, { skin: SK[1], top: '#d0803a', bot: '#3b3f4a', fem: 1, hijab: '#f0e4c8' }, { skin: SK[4], top: '#2b7a6c', bot: '#23303f', fem: 1, long: 1 }, { skin: SK[0], top: '#1f2023', robe: '#1f2023', fem: 1, hijab: '#1f2023' }, { skin: SK[1], top: '#f0f0ea', bot: '#1f2430', bag: '#c0392b' }, { skin: SK[2], top: '#d8b23a', bot: '#38506b', long_s: 0, shorts: 1, cap: '#c0392b' }, { skin: SK[3], top: '#4a6b4f', bot: '#7a6a52', belly: .07, bald: 1, stache: 1 }, { skin: SK[4], top: '#c45a72', bot: '#e6dccb', fem: 1, hijab: '#7a2d44', bag: '#5a3a2a' }, { skin: SK[1], top: '#3a4b7a', stripe: '#f2efe6', bot: '#1f2226', long_s: 0, glasses: 1 }];
+export const SPECIAL = {
+  omar: { skin: SK[1], top: '#e9e4d8', vest: '#5a4632', bot: '#2d3f57', long_s: 0, beard: 1, watch: 1, shoe: '#efeae0' }, omar2: { skin: SK[1], top: '#1f5f8a', stripe: '#f2efe6', bot: '#26292d', long_s: 0, beard: 1, watch: 1, shoe: '#efeae0' }, omar3: { skin: SK[1], top: '#16181c', bot: '#16181c', vest: '#23262b', beard: 1, glasses: 1, watch: 1 }, omar4: { skin: SK[1], top: '#f4f1e8', robe: '#f4f1e8', shoe: '#6d4b34', beard: 1 }, omar5: { skin: SK[1], top: '#c0392b', bot: '#f0ece0', cap: '#c0392b', long_s: 0, beard: 1, shorts: 1, shoe: '#efeae0' },
+  hassan: { skin: SK[2], top: '#f0b323', bot: '#2b3a4a', long_s: 0, cap: '#1f5f8a', stache: 1 }, nadia: { skin: SK[0], top: '#9c3b52', robe: '#9c3b52', fem: 1, hijab: '#f2e2b8', belly: .06, wide: 1.1 }, samira: { skin: SK[4], top: '#1d6f73', bot: '#22262c', fem: 1, long: 1, bag: '#8a5a34' }, fathi: { skin: SK[3], top: '#5f7f95', bot: '#4a4236', beard: 1, hair: '#d6d2ca', cap: '#26384a', belly: .05 }, pascha: { skin: SK[1], top: '#f7f4ec', vest: '#2a1d2e', bot: '#2a1d2e', belly: .11, wide: 1.12, bald: 1, stache: 1, glasses: 1, watch: 1 },
+  thug: { skin: SK[2], top: '#1b1d20', bot: '#2b2d31', wide: 1.1, long_s: 0, beard: 1 }, thug2: { skin: SK[3], top: '#5e1f24', bot: '#1f2226', wide: 1.08, bald: 1, glasses: 1 }, thug3: { skin: SK[1], top: '#3c4148', bot: '#1c1e21', wide: 1.05, cap: '#1b1d20' }, cop: { skin: SK[1], top: '#f2f2ee', sleeve: '#f2f2ee', bot: '#f2f2ee', cap: '#1d2c4a', belt: '#101214', stache: 1, shoe: '#101214' }, swat: { skin: SK[2], top: '#1f2630', vest: '#0f1317', bot: '#1f2630', cap: '#0f1317', wide: 1.1, glove: '#111' }
+};
+const cache = new Map(); const geoOf = o => { let g = cache.get(o); if (!g) cache.set(o, g = bodyGeo(o)); return g; };
+export const GUNS = {};
+{ const mk = (n, f) => { const g = new Geo(); f(g); GUNS[n] = g.build(.4); }; const D = '#1c1f22', S = '#3d4347', W = '#6b4526'; // Lauf zeigt nach -y (Verlängerung des Unterarms)
+  mk('pistol', g => g.col(S).box(0, -.24, .045, .03, .2, .035).col(D).box(0, -.1, .0, .028, .05, .1)); mk('smg', g => g.col(D).box(0, -.34, .05, .04, .36, .055).box(0, -.1, 0, .03, .05, .1).box(0, -.2, -.05, .026, .04, .16).col(S).box(0, -.44, .055, .016, .12, .016)); mk('shotgun', g => g.col(S).box(0, -.72, .06, .03, .62, .035).col(W).box(0, -.42, .035, .045, .2, .04).box(0, -.08, .03, .04, .3, .07, .8)); mk('rifle', g => g.col(D).box(0, -.74, .06, .018, .4, .018).box(0, -.4, .05, .045, .4, .07).col(W).box(0, -.52, .05, .046, .16, .06).box(0, .0, .03, .036, .24, .08).col(S).box(0, -.24, -.06, .028, .06, .2)); mk('bat', g => g.col(W).cyl(0, -.75, .02, .035, .018, .72, 8)); }
+let MAT = null; export const setMat = m => { MAT = m; };
+export class Human {
+  constructor(scene, outfit) {
+    const bones = J.map(([p, x, y, z]) => { const b = new THREE.Bone(); b.position.set(x, y, z); b.p = p; return b; }); bones.forEach(b => { if (b.p >= 0) bones[b.p].add(b); }); this.b = bones; this.scene = scene; this.m = new THREE.SkinnedMesh(geoOf(outfit), MAT); this.m.add(bones[0]); this.m.updateMatrixWorld(true); this.m.bind(new THREE.Skeleton(bones)); this.m.castShadow = true; this.m.receiveShadow = false; this.m.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1, 0), 2); scene.add(this.m);
+    this.R = new Float32Array(36); this.ph = Math.random() * 6; this.hy = .95; this.root = [0, 0]; this.state = 'idle'; this.sp = 0; this.gun = null; this.t = Math.random() * 9; this.punch = 0; this.rec = 0;
+  }
+  wear(o) { this.m.geometry = geoOf(o); }
+  hold(n) { if (this.gn === n) return; this.gn = n; if (this.gun) { this.b[7].remove(this.gun); this.gun = null; } if (n && GUNS[n]) { this.gun = new THREE.Mesh(GUNS[n], MAT); this.gun.position.set(-.012, -.31, .01); this.gun.castShadow = true; this.b[7].add(this.gun); } }
+  // Zielwinkel je Zustand, weich angenähert
+  update(dt, x, y, z, h) {
+    const m = this.m; m.position.set(x, y, z); m.rotation.y = h; this.t += dt; if (this.hide) { m.visible = false; return; } m.visible = true; const s = this.state, v = this.sp; const a = this.A ||= new Float32Array(36); a.fill(0); let hy = .95, lean = 0, tilt = 0, k = 12; const S = (i, x, y = 0, z = 0) => { a[i * 3] = x; a[i * 3 + 1] = y; a[i * 3 + 2] = z; };
+    S(4, .04, 0, .09); S(6, .04, 0, -.09); S(5, -.18); S(7, -.18);
+    if (s === 'idle' || s === 'aim' || s === 'move') {
+      if (v > .15) { const run = Math.min(1, Math.max(0, (v - 2) / 3)), str = .42 + run * .5, f = v < 2.2 ? 5.6 * (v / 1.5) ** .6 : 7.6 + v * .62; this.ph += dt * f; const p = this.ph, sn = Math.sin(p), cs = Math.cos(p); S(8, -sn * str - run * .12); S(10, sn * str - run * .12); S(9, Math.max(0, cs) * (.75 + run * .95) + .08 + run * .15); S(11, Math.max(0, -cs) * (.75 + run * .95) + .08 + run * .15); S(4, sn * (.4 + run * .55), 0, .09); S(6, -sn * (.4 + run * .55), 0, -.09); S(5, -.25 - run * 1.25); S(7, -.25 - run * 1.25); hy = .95 - .025 - run * .045 + Math.abs(cs) * (.022 + run * .05); S(1, .03 + run * .14, sn * .07); S(2, .02 + run * .05, -sn * .12); S(0, 0, -sn * .06); }
+      else { const q = Math.sin(this.t * 1.7) * .02; S(1, q); S(2, -q * .5); S(3, 0, Math.sin(this.t * .5) * .25); if (this.talk) { S(4, -.35 + Math.sin(this.t * 3.1) * .2, 0, .15); S(5, -1.1 + Math.sin(this.t * 4.3) * .35); S(3, Math.sin(this.t * 5) * .06, 0); } }
+    }
+    if (s === 'aim') { const lg = this.gn === 'rifle' || this.gn === 'shotgun' || this.gn === 'smg', u = this.aimP || 0; if (this.gn === 'bat') { S(6, -1.2, 0, -.2); S(7, -.9); } else if (lg) { S(6, -1.25 - u, .15, -.18); S(7, -.32 + this.rec * .2); S(4, -1.35 - u, -.55, .2); S(5, -.28); S(2, 0, -.18); } else { S(6, -1.52 - u - this.rec * .25, 0, -.02); S(7, -.04 - this.rec * .2); S(4, -1.42 - u, -.42, .1); S(5, -.2); } S(3, -u * .5); k = 18; }
+    this.rec = Math.max(0, this.rec - dt * 7);
+    if (this.punch > 0) { this.punch -= dt * 3; const q = Math.sin(Math.max(0, this.punch) * 3.1416), r = this.side ? 6 : 4; S(r, -1.5 * q, 0, r === 6 ? -.1 : .1); S(r + 1, -.2 - (1 - q) * 1.5); S(2, .1, (r === 6 ? 1 : -1) * q * .5); S(r === 6 ? 4 : 6, -.7); S(r === 6 ? 5 : 7, -1.8); k = 26; } else if (this.guard && s !== 'aim') { S(4, -.8); S(5, -1.8); S(6, -.8); S(7, -1.8); }
+    if (s === 'sit') { hy = .12; S(8, -1.45, 0, .06); S(10, -1.45, 0, -.06); S(9, 1.3); S(11, 1.3); S(4, -.75, 0, 0); S(6, -.75, 0, 0); S(5, -.5); S(7, -.5); k = 30; }
+    if (s === 'ride') { hy = .1; S(1, .22); S(8, -1.15, 0, .22); S(10, -1.15, 0, -.22); S(9, 1.5); S(11, 1.5); S(4, -1.05); S(6, -1.05); S(5, -.35); S(7, -.35); k = 30; }
+    if (s === 'jump') { S(8, -.7); S(9, 1.1); S(10, .1); S(11, .7); S(4, -.4, 0, .7); S(6, -.4, 0, -.7); }
+    if (s === 'swim') { const p = this.t * (3 + v); hy = .2; tilt = v > .4 ? 1.25 : .3; S(4, -2.6 + Math.sin(p) * 1.4, 0, .2); S(6, -2.6 - Math.sin(p) * 1.4, 0, -.2); S(8, Math.sin(p * 2.2) * .35); S(10, -Math.sin(p * 2.2) * .35); S(9, .2); S(11, .2); S(3, v > .4 ? -.8 : 0); }
+    if (s === 'hands') { S(4, -.2, 0, 2.5); S(6, -.2, 0, -2.5); S(5, -.5); S(7, -.5); }
+    if (s === 'cower') { hy = .55; S(8, -1.7); S(10, -1.6); S(9, 2.2); S(11, 2.2); S(1, .5); S(2, .4); S(4, -2.2, 0, .3); S(6, -2.2, 0, -.3); S(5, -1.9); S(7, -1.9); }
+    if (s === 'dead') { hy = .13; tilt = this.face ? 1.52 : -1.52; S(4, -.3, 0, 1.1); S(6, .2, 0, -.7); S(8, -.2, 0, .2); S(10, .1, 0, -.1); S(9, .5); S(3, .2, .6); k = 7; }
+    if (s === 'fly') { hy = .6; tilt = this.t * 9 % 6.28; S(4, -1, 0, 1); S(6, 1, 0, -1); S(8, -.7); S(10, .5); k = 9; }
+    const R = this.R, e = 1 - Math.exp(-k * dt), b = this.b; for (let i = 0; i < 12; i++) { const j = i * 3; R[j] += (a[j] - R[j]) * e; R[j + 1] += (a[j + 1] - R[j + 1]) * e; R[j + 2] += (a[j + 2] - R[j + 2]) * e; b[i].rotation.set(R[j], R[j + 1], R[j + 2]); }
+    this.hy += (hy - this.hy) * e; const et = 1 - Math.exp(-(s === 'dead' ? 8 : 10) * dt); this.tilt = (this.tilt || 0) + (tilt - (this.tilt || 0)) * (s === 'fly' ? 1 : et); b[0].position.y = this.hy; b[0].rotation.x += this.tilt; void lean;
+  }
+  dispose() { this.scene.remove(this.m); this.m.skeleton.dispose(); }
+}
