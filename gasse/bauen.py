@@ -318,7 +318,7 @@ def ekbal_strasse(C,HA,lines,an,free,hz,COL,COLA,h):
         s=12+r.random()*10
         while s<l.length-6:
             x,y,a=an(s,sd*(FAHR/2+.55),l)
-            if free.contains(Point(x,y)) and min((q.distance(Point(x,y)) for q in lines[1:]),default=99)>5 and min(abs(s-q) for q in range(6,int(l.length),26))>3: C.put(f'BAUM_{r.randrange(3)}',x,y,0,r.uniform(0,6.3),(1,1,1,1),r.uniform(1.35,1.95))
+            if free.contains(Point(x,y)) and min((q.distance(Point(x,y)) for q in lines[1:]),default=99)>5 and min(abs(s-q) for q in range(6,int(l.length),26))>3: C.put(f'BAUM_{r.randrange(3)}',x,y,0,r.uniform(0,6.3),(1,1,1,1),r.uniform(1.2,1.6))
             s+=r.uniform(12,25)
 def gaerten(C,lines,V,FP,road,an,r):
     """Wo an der Strasse kein Haus steht, stehen in Loran Gartenmauern mit Eisengitter; dahinter Baeume. Die Luecken selbst stammen aus den echten Umrissen."""
@@ -367,7 +367,7 @@ def mauer(b,p,r,art=0):
 MEER=EK and os.environ.get('MEER','1')=='1'
 def main():
     global START
-    t0=time.time(); bpy.ops.wm.read_factory_settings(use_empty=True); mats.build(); gmats.build(); echt.HEIL=1.75*EK; echt.materialien(); (ekmat(),ek_farben(),EE.farben(),meer.materialien()) if EK else None; tuktuk.materialien(); autos.materialien(); autorund.materialien(); mikrobus.materialien(); sc=bpy.context.scene; C=City(); r=C.r; V=box(-85,-105,85,125)
+    t0=time.time(); bpy.ops.wm.read_factory_settings(use_empty=True); mats.build(); gmats.build(); echt.HEIL=3.*EK; echt.materialien(); (ekmat(),ek_farben(),EE.farben(),meer.materialien()) if EK else None; tuktuk.materialien(); autos.materialien(); autorund.materialien(); mikrobus.materialien(); sc=bpy.context.scene; C=City(); r=C.r; V=box(-85,-105,85,125)
     E=[(e['c'],e['w'],LineString(P(e['p'])),e['n'][0]) for e in D['e'] if len(e['p'])>3]
     if EK: # Strassenlinien in die freien Gassen zwischen den echten Haeusern ruecken (achse_ekbal.py); 10,6 m von Wand zu Wand
         from shapely.affinity import translate
