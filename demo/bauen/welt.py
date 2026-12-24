@@ -11,12 +11,18 @@ def dec(me,q):
     o=bpy.data.objects.new('d',me); sc.collection.objects.link(o); m=o.modifiers.new('d','DECIMATE'); m.ratio=q; r=bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(o); return r
 bod.data=dec(bod.data,.6)
 FL={}
+BUNT={}
 def flach(m,col):
-    if m.name in FL: return FL[m.name]
+    # haengt das Material von der Objektfarbe ab (z. B. Gesimse in Hausfarbe)? Dann je Farbe einmal
+    if m.name not in BUNT: BUNT[m.name]=None; a_,b_=flach_(m,(.2,.2,.2,1)),flach_(m,(.8,.5,.3,1)); BUNT[m.name]=bool(np.abs(a_-b_).max()>.02)
+    k=m.name+('|'+','.join(f'{c:.2f}' for c in col[:3]) if BUNT[m.name] else '')
+    if k not in FL: FL[k]=flach_(m,col)
+    return FL[k]
+def flach_(m,col):
     o=X.plane(False,1.,0,col); o.data.materials.append(m)
     try: c=X.backen(m,o,16,'Base Color').mean((0,1))
     except Exception as e: print('flach',m.name,e); c=np.array([.3,.3,.3])
-    bpy.data.objects.remove(o); FL[m.name]=c; return c
+    bpy.data.objects.remove(o); return c
 P=[];N=[];C=[];L=[];O=[]
 for o in obs:
     me=o.data; me.calc_loop_triangles(); n=len(me.loop_triangles); vi=np.empty(n*3,'i'); me.loop_triangles.foreach_get('vertices',vi); mi=np.empty(n,'i'); me.loop_triangles.foreach_get('material_index',mi); li=np.empty(n*3,'i'); me.loop_triangles.foreach_get('loops',li); v=np.empty(len(me.vertices)*3,'f'); me.vertices.foreach_get('co',v); v=v.reshape(-1,3)@o.M[:3,:3].T+o.M[:3,3]; nn=np.empty(len(me.loops)*3,'f'); me.corner_normals.foreach_get('vector',nn); nn=nn.reshape(-1,3)@np.linalg.inv(o.M[:3,:3]); p=v[vi]; q=nn[li]; q/=np.maximum(np.linalg.norm(q,axis=1,keepdims=True),1e-6)
@@ -26,6 +32,7 @@ for o in obs:
         if m is None or not s.any(): continue
         if m.name=='gasse': lay[s]=4; continue
         if m.name=='plaster_fuge': lay[s]=0; col[s]=o.color[:3]; continue
+        if m.name=='trim': f_=np.array(o.color[:3]); f_=f_*min(1.1,.84/f_.max()); lay[s]=0; col[s]=f_*(np.array((.98,.9,.78)) if f_.min()>.8 else 1); continue
         if m.name in SCH: lay[s]=SCH.index(m.name); col[s]=o.color[:3]
         elif m.name=='pfuetze': lay[s]=251
         else: col[s]=flach(m,o.color)

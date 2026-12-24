@@ -95,7 +95,7 @@ if 'ufer' in H: # Ufermauer, Bahnsteige, Saftbude; ausserhalb des Baufelds ist S
     d.line(q(H['ufer']),fill=1,width=4)
     def kasten(x,y,a,l,b): c_,s_=math.cos(a),math.sin(a); d.polygon(q([(x+u*c_-v*s_,y+u*s_+v*c_) for u,v in((-l,-b),(l,-b),(l,b),(-l,b))]),fill=1)
     for x,y,a in H['station']: kasten(x,y,a,17,1.35)
-    kasten(*H['bude'][:2],H['bude'][2]+math.pi/2,2.9,1.8)
+    kasten(*H['bude'][:2],H['bude'][2],2.9,1.8)
     r_=Image.new('L',(W_,H_),1); ImageDraw.Draw(r_).polygon(q(H['rand']),fill=0); im=Image.fromarray(np.maximum(np.array(im),np.array(r_))); d=ImageDraw.Draw(im)
     META['meer']={k:[[round(float(v),2) for v in p] for p in H[k]] for k in('ufer','strand','station')}|{k:[[[round(float(v),2) for v in p] for p in l] for l in H[k]] for k in('gleise','corniche')}|dict(kreuz=[round(v,2) for v in H['kreuz']],bude=[round(v,2) for v in H['bude']]); META['rand']=[[round(v,1) for v in p] for p in H['rand']]; META['s0']=round(H['B0']-461,2)
 fest=np.array(im)>0; dist=np.where(fest,-ND.distance_transform_edt(fest),ND.distance_transform_edt(~fest))*r; ge=Image.new('L',(W_,H_),0); d=ImageDraw.Draw(ge); w=np.load(Z+'/welt.npz'); s=w['L'].reshape(-1,3)[:,0]==7

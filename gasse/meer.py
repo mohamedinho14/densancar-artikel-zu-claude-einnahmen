@@ -33,7 +33,7 @@ class Meer:
         print('Meer: Gleise',[round(g.length) for g in s.gleise],'Kreuzung',(round(s.X.x),round(s.X.y)),'Corniche',[round(g.length) for g in s.fahr],'Abstand der Fahrbahnen',round(s.land.distance(s.see),1),'Baufeld',round(s.V.area),'m2')
 def materialien():
     from mats import simple,h
-    simple('schotter',h('#8b7f6d'),.95,noise=.6,sc=14); simple('schiene',h('#5a4c42'),.45,.7,noise=.3); simple('schwelle',h('#6f675c'),.9,noise=.4,sc=6); simple('sand',h('#cdb78d'),.95,noise=.35,sc=3); simple('ufer',h('#d9d2c0'),.75,noise=.35,sc=2); simple('fels',h('#8d8676'),.9,noise=.5,sc=2)
+    simple('schotter',h('#675b4b'),.95,noise=.6,sc=14); simple('schiene',h('#5a4c42'),.45,.7,noise=.3); simple('schwelle',h('#6f675c'),.9,noise=.4,sc=6); simple('sand',h('#b3a385'),.95,noise=.35,sc=3); simple('ufer',h('#ada491'),.75,noise=.35,sc=2); simple('fels',h('#8d8676'),.9,noise=.5,sc=2)
     simple('tram_blau',h('#1d4a8f'),.35,noise=.22,sc=2); simple('tram_creme',h('#e6dcc0'),.4,noise=.22,sc=2); simple('tram_dach',h('#9a978e'),.7,noise=.4); simple('tram_dunkel',h('#25272a'),.7,noise=.3); simple('tram_sitz',h('#3d6fa8'),.6); simple('dach_gruen',h('#2e6b57'),.5,noise=.25); simple('obst_o',h('#e8861c'),.55); simple('obst_g',h('#e8c53a'),.55); simple('obst_r',h('#b8322a'),.55); simple('wiese',h('#6f7d3f'),.95,noise=.6,sc=4)
     simple('meer',h('#1f5f73'),.12,noise=.2,sc=.3)
 def tram(b):
@@ -147,11 +147,11 @@ def bauen(C,ME,HA,an,V,free,hz,FAHR,GEHW,h,signs,FEST,schrift=None):
             X,Y=innen(x,y,a,.5); C.inst.append(('P_mann2',T(X+.6*math.cos(a),Y+.6*math.sin(a),.15,zu),W)); d=Vector((math.cos(zu),math.sin(zu))); p0=Vector((X+.6*math.cos(a),Y+.6*math.sin(a))); b.tube([(p0.x+d.x*.25,p0.y+d.y*.25,1.15),(p0.x+d.x*4.4,p0.y+d.y*4.4,3.6)],.012,'iron',4); b.tube([(p0.x+d.x*4.4,p0.y+d.y*4.4,3.6),(p0.x+d.x*9.,p0.y+d.y*9.,-2.)],.003,'kabel',3)
     p=U.interpolate(U.length*.42); a=math.atan2(U.interpolate(U.length*.43).y-p.y,U.interpolate(U.length*.43).x-p.x); X,Y=innen(p.x,p.y,a,7.); C.inst.append(('FALAFEL',T(X,Y,.15,a),W))
     # Felsbloecke und Strand bis unter die Wasserlinie
-    st=MB(); aussen=lambda x,y,a,o:innen(x,y,a,-o); PR=[(.2,-1.1),(6,-1.5),(14,-1.75),(24,-2.05),(32,-2.45),(45,-4.),(70,-7.)]; Q=[(x,y,a) for s,x,y,a in lauf(U,3.)]; vs=[(*aussen(x,y,a,o),z+.12*math.sin(x*.4+o)*math.cos(y*.33)*(o<30)) for x,y,a in Q for o,z in PR]; k=len(PR); f=[(i*k+j,(i+1)*k+j,(i+1)*k+j+1,i*k+j+1) for i in range(len(Q)-1) for j in range(k-1)]; st.add(vs,f,'sand',True)
+    st=MB(); aussen=lambda x,y,a,o:innen(x,y,a,-o); PR=[(.2,-1.1),(3,-1.45),(6,-1.85),(9.5,-2.25),(14,-2.9),(24,-4.),(70,-8.)]; Q=[(x,y,a) for s,x,y,a in lauf(U,3.)]; vs=[(*aussen(x,y,a,o),z+.12*math.sin(x*.4+o)*math.cos(y*.33)*(o<30)) for x,y,a in Q for o,z in PR]; k=len(PR); f=[(i*k+j,i*k+j+1,(i+1)*k+j+1,(i+1)*k+j) for i in range(len(Q)-1) for j in range(k-1)]; st.add(vs,f,'sand',True)
     for s,x,y,a in lauf(U,1.35):
         for o in(1.1,2.5) if r.random()<.75 else (1.3,): X,Y=aussen(x,y,a,o+r.uniform(-.4,.4)); C.inst.append((f'FELS_{r.randrange(3)}',T(X,Y,-1.05-.25*o+r.uniform(-.2,.2),r.uniform(0,3.14))@Matrix.Rotation(r.uniform(-.5,.5),4,'X'),W))
     C.big.append((st.mesh('strand',0),W)); w=MB(); w.quad((-1500,-200,-2.2),(1500,-200,-2.2),(1500,2500,-2.2),(-1500,2500,-2.2),'meer'); C.big.append((w.mesh('meer',0),W))
     # Saftbude an der Ecke
-    x,y,a=an(16,FAHR/2+GEHW+2.6); b.M=T(x,y,.15,a+math.pi/2); bude(b); b.M=Matrix.Identity(4); nr=signs.IDX('عصائر أبو فراس'); FEST.add(nr); C.inst.append((f'SIGN_{nr:02}',T(x,y,3.25,a+math.pi/2)@Matrix.Translation((0,2.42,0))@Matrix.Diagonal((1.5,1,1.05,1)),W)); C.inst.append(('P_verkaeufer',T(*an(16,FAHR/2+GEHW+2.3)[:2],.15,a+math.pi/2),W))
+    x,y,a=an(16,FAHR/2+GEHW+2.6); b.M=T(x,y,.15,a+math.pi); bude(b); b.M=Matrix.Identity(4); nr=signs.IDX('عصائر أبو فراس'); FEST.add(nr); C.inst.append((f'SIGN_{nr:02}',T(x,y,3.25,a+math.pi)@Matrix.Translation((0,2.42,0))@Matrix.Diagonal((1.5,1,1.05,1)),W)); C.inst.append(('P_verkaeufer',T(*an(16,FAHR/2+GEHW+2.3)[:2],.15,a-math.pi/2),W))
     C.big.append((b.mesh('bahn',0),W))
     return dict(gleise=[[list(c) for c in g.coords] for g in ME.gleise],corniche=[[list(c) for c in g.coords] for g in ME.fahr],ufer=[list(c) for c in U.coords],strand=[list(c) for c in ME.strand.coords],kreuz=[ME.X.x,ME.X.y],station=[list(q) for q in ST],bude=[x,y,a])

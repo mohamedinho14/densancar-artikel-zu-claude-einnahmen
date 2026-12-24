@@ -46,9 +46,15 @@ mat=[m.name if m else '' for m in me.materials]; back=np.array([not(m in SCH and
 import bmesh
 bpy.ops.object.mode_set(mode='EDIT'); bm=bmesh.from_edit_mesh(me); bm.faces.ensure_lookup_table(); bm.select_mode={'FACE'}
 for f in bm.faces: f.select_set(bool(sel[f.index]))
-bmesh.update_edit_mesh(me); NN={'bau':4096,'schild':2048,'ding':2048}.get(GR,2048); bpy.ops.uv.smart_project(angle_limit=math.radians(62),island_margin=1.5/NN,area_weight=0.,correct_aspect=True,scale_to_bounds=False)
+bmesh.update_edit_mesh(me); NN={'bau':4096,'schild':4096,'ding':2048}.get(GR,2048); bpy.ops.uv.smart_project(angle_limit=math.radians(62),island_margin=1.5/NN,area_weight=0.,correct_aspect=True,scale_to_bounds=False)
 bpy.ops.uv.select_all(action='SELECT')
 if AUTO or GR=='schild': bpy.ops.uv.average_islands_scale()
+if GR=='schild': # Rueckseiten und Kanten der Schilder brauchen kaum Platz
+    bm=bmesh.from_edit_mesh(me); ul=bm.loops.layers.uv['ATLAS']
+    for f in bm.faces:
+        if mat[f.material_index]=='sign_side':
+            for l in f.loops: l[ul].uv*=.1
+    bmesh.update_edit_mesh(me)
 bpy.ops.uv.pack_islands(rotate=True,margin=1.5/NN); bpy.ops.object.mode_set(mode='OBJECT'); print('UV',round(time.time()-t0),'s',flush=True)
 # Backen
 sc.render.engine='CYCLES'; sc.cycles.samples=5; sc.cycles.use_denoising=False; sc.render.use_compositing=False; sc.render.threads_mode='FIXED'; sc.render.threads=int(os.environ.get('KERNE','2')); sc.render.bake.margin=6
