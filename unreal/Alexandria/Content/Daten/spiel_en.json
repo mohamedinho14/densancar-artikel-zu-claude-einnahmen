@@ -1,0 +1,14 @@
+{
+ "spiel.tasten": "W A S D drive   ·   Space brake   ·   Mouse look   ·   E talk",
+ "spiel.abholen": "Pick up the next passenger",
+ "spiel.absetzen": "Take the passenger to the light",
+ "spiel.halten": "Easy. Stop here.",
+ "spiel.reden": "Press E to talk to Umm Karim",
+ "spiel.fertig": "Mission passed",
+ "spiel.waehrung": "EGP",
+ "spiel.gast1": "Passenger: Slow down, my back!",
+ "spiel.gast2": "Passenger: Hurry, I am already late!",
+ "spiel.gast3": "Passenger: Turn the music down, please.",
+ "spiel.gast4": "Passenger: Ten pounds, not one more.",
+ "spiel.gast5": "Passenger: Aren't you Umm Karim's son?"
+}

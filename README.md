@@ -4,6 +4,11 @@
 
 Realistisches 3D-Modell der Corniche am Saad-Zaghloul-Platz als Grundlage für Unreal: siehe [`corniche/`](corniche/README.md).
 
+## Karims Gasse und Mission 1 (aktuell)
+
+- [`gasse/`](gasse/README.md): die Gasse in Gheit El-Enab in 3D, mit Tuktuk, Falafel-Stand und Leuten
+- [`unreal/`](unreal/README.md): Unreal-Projekt mit Mission 1 in drei Sprachen. **Vorbereitet, aber noch nicht in Unreal gestartet.**
+
 ## Geschichte: König von Alexandria (aktuell)
 
 70 Hauptmissionen in 7 Kapiteln mit drei Enden, vom geliehenen Tuktuk bis Qasr El-Montazah: siehe [`story/GESCHICHTE.md`](story/GESCHICHTE.md).

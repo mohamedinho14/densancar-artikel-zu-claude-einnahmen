@@ -1,0 +1,14 @@
+{
+ "spiel.tasten": "W A S D fahren   ·   Leertaste bremsen   ·   Maus umsehen   ·   E sprechen",
+ "spiel.abholen": "Hol den nächsten Fahrgast ab",
+ "spiel.absetzen": "Bring den Fahrgast zum Licht",
+ "spiel.halten": "Langsam. Halt hier an.",
+ "spiel.reden": "E drücken: mit Umm Karim sprechen",
+ "spiel.fertig": "Mission geschafft",
+ "spiel.waehrung": "EGP",
+ "spiel.gast1": "Fahrgast: Fahr langsam, mein Rücken!",
+ "spiel.gast2": "Fahrgast: Schnell, ich bin schon zu spät!",
+ "spiel.gast3": "Fahrgast: Mach bitte die Musik leiser.",
+ "spiel.gast4": "Fahrgast: Zehn Pfund, mehr zahle ich nicht.",
+ "spiel.gast5": "Fahrgast: Bist du nicht der Sohn von Umm Karim?"
+}

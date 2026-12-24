@@ -9,3 +9,13 @@ test/*.png
 test/*.txt
 
 corniche/out/
+gasse/out/
+gasse/mh/
+unreal/daten/
+unreal/Alexandria/Binaries/
+unreal/Alexandria/Intermediate/
+unreal/Alexandria/Saved/
+unreal/Alexandria/DerivedDataCache/
+unreal/Alexandria/Content/Alexandria/
+unreal/Alexandria/Content/Daten/*
+!unreal/Alexandria/Content/Daten/spiel_*.json
