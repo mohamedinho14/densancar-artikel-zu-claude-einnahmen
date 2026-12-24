@@ -22,3 +22,9 @@ unreal/Alexandria/Content/Daten/*
 
 corniche/echte_namen.json
 corniche/tex_echt/
+
+# Nahstueck in hoechster Qualitaet: Texturen, Modelle, Bilder, echte Schriftzuege
+nah/tex/
+nah/modelle/
+nah/out/
+nah/echt/

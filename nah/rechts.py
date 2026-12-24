@@ -1,0 +1,65 @@
+"""Abschnitt rechts vom Schuhladen, x -10.3 bis -18: dunkler Rollladen, Pfeiler, zwei graue Rolllaeden, lange Balkone (nach Foto 4)"""
+from basis import *
+import random
+R=random.Random(5)
+def mats():
+    pbr('re_putz','plastered_wall_04',2.6,ton='#cfcabc',schmutz=.6,streifen=.55,fuss=.55); pbr('re_beton','concrete_wall_008',2.2,ton='#a49d90',schmutz=.75,streifen=.6,fuss=.6); pbr('re_weiss','plastered_wall_04',3.,ton='#e6e2d8',hell=1.1,schmutz=.4,streifen=.45)
+    pbr('re_rollo','painted_metal_shutter',2.,ton='#8f959a',hell=.95,schmutz=.7,streifen=.6,fuss=.6,nor=.4,res='2k',Metallic=.25); pbr('re_dunkel','painted_metal_shutter',2.,ton='#34373a',schmutz=.6,streifen=.4,nor=.4,res='2k',Metallic=.3); pbr('re_ziegel','concrete_block_wall',1.6,ton='#b9b0a0',schmutz=.5,streifen=.4,res='2k')
+    farbe('re_eisen','#2b2a29',.5,.6,schmutz=.6); farbe('re_holz','#5a4030',.6,schmutz=.5); farbe('re_schwarz','#141517',.35,schmutz=.4); farbe('re_kabel','#1b1b1b',.6); farbe('re_rahmen','#b8bab8',.4,.7,schmutz=.5); farbe('re_gruen','#1f9a55',.4,schmutz=.3); farbe('re_innen','#0b0b0c',.9); glas('re_glas',.3)
+def rollo(b,x0,x1,z0,z1,y,mat,seed=0):
+    """gewoelbte Lamellen, leicht verbeult, mit Schienen, Endstab und Schloessern"""
+    q=random.Random(seed); T=.082; n=int((z1-z0)/T)+1; b.box(x0-.05,y-.12,z0-.1,x1+.05,y-.1,z1+.1,'re_innen'); xs=[x0+(x1-x0)*i/14 for i in range(15)]; db=[(q.uniform(x0,x1),q.uniform(z0+.2,z0+1.6),q.uniform(.004,.016),q.uniform(.12,.4)) for _ in range(5)]
+    def beule(x,z): return -sum(t*math.exp(-((x-a)**2+(z-c)**2)/r**2) for a,c,t,r in db)
+    prof=[(0,-.002),(.12,.007),(.35,.0135),(.62,.0125),(.86,.004),(.93,-.004)]; V=[];F=[]; m=len(xs)
+    for i in range(n):
+        s=q.gauss(0,.0012); k=q.gauss(0,.0006)
+        for t,o in prof:
+            z=z0+(i+t)*T
+            for x in xs: V.append((x,y+o+beule(x,z)+s*.6,z+s+k*(x-x0)))
+    r=n*len(prof)
+    for a in range(r-1):
+        for c in range(m-1): F.append((a*m+c+1,a*m+c,(a+1)*m+c,(a+1)*m+c+1))
+    b.add(V,F,mat); b.box(x0,y-.012,z0-.055,x1,y+.026,z0+.012,'re_rahmen')
+    for x in(x0,x1): sg=1 if x==x0 else -1; b.box(min(x-sg*.05,x+sg*.03),y-.03,z0-.05,max(x-sg*.05,x+sg*.03),y+.045,z1,'re_rahmen')
+    for f in(.12,.88): x=x0+(x1-x0)*f; b.box(x-.05,y+.02,z0-.02,x+.05,y+.045,z0+.05,'re_eisen'); b.tube([(x-.02,y+.05,z0-.0),(x-.02,y+.055,z0-.05),(x+.02,y+.055,z0-.05),(x+.02,y+.05,z0)],.006,'re_eisen',6)
+def fenster(b,x,z,w,hh,zu):
+    b.box(x-w/2,-.26,z,x+w/2,-.25,z+hh,'re_innen'); b.box(x-w/2-.07,-.05,z-.07,x+w/2+.07,.09,z,'re_beton')
+    for s in(-1,1):
+        if zu:
+            xa,xb=sorted((x+s*.006,x+s*(w/2-.01))); b.box(xa,-.1,z+.01,xb,-.075,z+hh-.01,'re_holz'); [b.cbox((xa+xb)/2,-.068,z+.08+k*.055,xb-xa-.12,.012,.045,'re_holz',rx=.6) for k in range(int((hh-.16)/.055))]
+        else:
+            O=b.M; b.M=O@Matrix.Translation((x+s*w/2,.0,0))@Matrix.Rotation(s*R.uniform(.15,.4),4,'Z'); xa,xb=sorted((0,s*w/2)); b.box(xa,.01,z+.01,xb,.035,z+hh-.01,'re_holz'); [b.cbox((xa+xb)/2,.042,z+.08+k*.055,abs(xb-xa)-.12,.012,.045,'re_holz',rx=.6) for k in range(int((hh-.16)/.055))]; b.M=O; b.quad((x-w/2,-.15,z),(x+w/2,-.15,z),(x+w/2,-.15,z+hh),(x-w/2,-.15,z+hh),'re_glas'); b.box(x-.025,-.17,z,x+.025,-.13,z+hh,'re_holz')
+def wand(b,x0,x1,z0,z1,loch,mat,y0=-.3):
+    X=sorted({x0,x1,*[v for l in loch for v in(l[0]-l[2]/2,l[0]+l[2]/2)]}); Z=sorted({z0,z1,*[v for l in loch for v in(l[1],l[1]+l[3])]})
+    for a,c in zip(X,X[1:]):
+        for d,e in zip(Z,Z[1:]):
+            m=((a+c)/2,(d+e)/2)
+            if not any(abs(m[0]-l[0])<l[2]/2 and l[1]<m[1]<l[1]+l[3] for l in loch): b.box(a,y0,d,c,0,e,mat,skip='') 
+def bauen():
+    mats(); b=MB()
+    # Erdgeschoss
+    b.box(-11.15,-.4,0,-10.3,.05,3.3,'re_beton'); b.box(-13.1,-.5,2.55,-11.15,.12,3.3,'re_schwarz'); rollo(b,-13.05,-11.2,.05,2.55,-.16,'re_dunkel',3); b.box(-13.35,-.4,0,-13.1,.1,3.3,'re_beton'); b.box(-13.36,.1,.3,-13.3,.115,2.4,'re_gruen')
+    b.box(-14.1,-.3,0,-13.35,-.06,3.0,'re_ziegel'); b.box(-14.32,-.4,0,-14.1,.22,.95,'re_beton'); b.box(-14.32,-.4,.95,-14.1,.02,3.3,'re_beton')
+    rollo(b,-15.98,-14.36,.05,2.72,-.14,'re_rollo',7); b.box(-16.35,-.4,0,-16.02,.02,3.3,'re_beton'); rollo(b,-17.6,-16.4,.05,2.72,-.14,'re_rollo',9); b.box(-18.,-.4,0,-17.64,.02,3.3,'re_beton'); b.box(-17.64,-.4,2.72,-13.1,.0,3.3,'re_beton')
+    for z in(.7,1.4,2.1): b.box(-14.325,-.0,z,-14.095,.224 if z<.95 else .024,z+.006,'re_eisen')
+    # Obergeschosse: weisser Putz, lange Balkone mit geschlossener Bruestung
+    b.box(-18.,-.4,3.3,-10.3,.05,3.75,'re_beton')
+    for g,z in enumerate((3.75,7.)):
+        L=[(-11.6,z+.95,1.1,1.45),(-13.6,z+.1,1.15,2.3),(-15.4,z+.1,1.15,2.3),(-17.,z+.95,1.1,1.45)]; wand(b,-18.,-10.3,z,z+3.25,L,'re_weiss' if g==0 else 're_putz')
+        for i,l in enumerate(L): fenster(b,l[0],l[1],l[2],l[3],(i+g)%3!=1)
+        d=1.35; x0,x1=-17.8,-12.6; b.box(x0,0,z-.16,x1,d,z,'re_beton'); b.box(x0,d-.1,z,x1,d,z+.95,'re_putz'); b.box(x0,0,z,x0+.1,d-.1,z+.95,'re_putz'); b.box(x1-.1,0,z,x1,d-.1,z+.95,'re_putz'); b.box(x0-.02,d-.13,z+.95,x1+.02,d+.03,z+1.02,'re_beton')
+        [b.box(x0+.6+k*1.05,d,z+.02,x0+.66+k*1.05,d+.025,z+.93,'re_beton') for k in range(5)]
+        for y_ in(d+.18,d+.32): b.tube([(x0,y_,z+.98),*[(x0+(x1-x0)*k/8,y_,z+.98-.05*math.sin(k/8*math.pi)) for k in range(1,8)],(x1,y_,z+.98)],.003,'re_kabel',5)
+        for x_ in(x0+.1,x1-.1): b.tube([(x_,d-.05,z+.96),(x_,d+.4,z+1.)],.011,'re_eisen',6)
+    # Fallrohr, Kabel an der Wand
+    b.tube([(-10.75,.13,0),(-10.75,.13,10.4)],.055,'re_rahmen',12); [b.box(-10.83,0,z,-10.67,.19,z+.05,'re_eisen') for z in(1.2,3.6,6.,8.6)]
+    for k in range(7): z=3.36+.03*k+R.uniform(-.02,.02); b.tube([(-18+.77*i,.07+.012*k+R.uniform(0,.03),z-.10*abs(math.sin(i*1.1+k*.7))) for i in range(11)],R.choice((.006,.009,.013)),'re_kabel',6)
+    [b.tube([(-13.9+.3*math.cos(i*.7)*(.6+.05*k),.1+.02*k,2.95+.17*math.sin(i*.7)+.02*k) for i in range(10)],.008,'re_kabel',6) for k in range(4)]
+    stell(b,'re_haus',.004)
+    for i,(x,z) in enumerate(((-12.05,5.9),(-16.9,9.4),(-11.2,8.5))):
+        V=[o for o in modell('exterior_aircon_unit','1k') if o.type=='MESH']
+        for k,o in enumerate(V):
+            if k!=(i%len(V)): bpy.data.objects.remove(o); continue
+            o.parent=None; o.location=(x,.32,z); o.rotation_euler=(math.pi/2 if False else o.rotation_euler[0],0,math.pi); o.name='re_klima'
+if __name__=='__main__':
+    leer(); licht(); bauen(); pbr('w','concrete_floor_worn_001',3.); b=MB(); b.box(-30,0,-.3,8,14,0,'w'); stell(b,'w'); kamera((-7.8,4.8,2.),(-15,.6,2.3),20); bild(HG+'/out/re.png',640,560,20,2)
