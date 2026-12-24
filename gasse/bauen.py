@@ -165,7 +165,7 @@ def haus(c,poly,fl,seed,road,names,detail=True):
                 if hl.distance(Point(b_))<13 and min(u_.length,v_.length)>2.4*t_ and u_.angle(v_)<2.2: pp+=[tuple(b_+u_.normalized()*t_),tuple(b_+(u_.normalized()+v_.normalized())*t_*.36),tuple(b_+v_.normalized()*t_)]
                 else: pp.append(tuple(b_))
             poly=pp; pg=Polygon(poly); n=len(poly)
-        hauptkante=max(range(n),key=lambda i:math.dist(poly[i],poly[(i+1)%n]) if hl.distance(Point((poly[i][0]+poly[(i+1)%n][0])/2,(poly[i][1]+poly[(i+1)%n][1])/2))<FAHR/2+GEHW+1.6 and abs((Vector(poly[(i+1)%n])-Vector(poly[i])).normalized().dot((lambda u,v:Vector((v.x-u.x,v.y-u.y)).normalized())(*(hl.interpolate(hl.project(Point(poly[i]))+q) for q in(-1,1)))))>.8 else 0)
+        hauptkante=max(range(n),key=lambda i:math.dist(poly[i],poly[(i+1)%n]) if hl.distance(Point((poly[i][0]+poly[(i+1)%n][0])/2,(poly[i][1]+poly[(i+1)%n][1])/2))<FAHR/2+GEHW+3.7 and abs((Vector(poly[(i+1)%n])-Vector(poly[i])).normalized().dot((lambda u,v:Vector((v.x-u.x,v.y-u.y)).normalized())(*(hl.interpolate(hl.project(Point(poly[i]))+q) for q in(-1,1)))))>.8 else 0)
     for i in range(n):
         p,q=Vector(poly[i]),Vector(poly[(i+1)%n]); d=q-p; W=d.length
         if W<.4: continue
@@ -176,9 +176,10 @@ def haus(c,poly,fl,seed,road,names,detail=True):
         P_=lambda m,x,z,dy=0,ro=0:c.inst.append((m,F@Matrix.Translation((x,dy,z))@Matrix.Rotation(ro,4,'Z'),col))
         nb=int((W-.5)/BW) if front else 0; mg=(W-nb*BW)/2; haupt=EK and dr<1.6 and any(nm_==WEG and g_.distance(Point(mid+out*5.3))<2.2 for nm_,g_ in names)
         plan={}; hl=next((g_ for nm_,g_ in names if nm_==WEG),None)
-        if sp and sp.get('laden') and nb and (haupt and i==hauptkante or sp.get('alle') and front and W>6): # Laeden in echter Reihenfolge, vom Landesinneren zum Meer
+        lad_=sp and nb and front and (sp.get('seiten',{}).get(i) or (i==hauptkante or sp.get('alle') and W>6) and sp.get('laden'))
+        if lad_: # Laeden in echter Reihenfolge, vom Landesinneren zum Meer
             vor=hl.project(Point(q))<hl.project(Point(p)); kk=0
-            for name_,nn_,mat_,art_,hoch_ in [(*e_,'plaster','',0) if len(e_)==2 else e_ for e_ in sp['laden']]:
+            for name_,nn_,mat_,art_,hoch_ in [(*e_,'plaster','',0) if len(e_)==2 else e_ for e_ in lad_]:
                 nn_=min(nn_,nb-kk); K_=[(j if vor else nb-1-j) for j in range(kk,kk+nn_)]; kk+=nn_
                 for j in K_: plan[j]=(name_,mat_,art_,hoch_)
                 if name_ not in('','TUER') and K_: # Schild ueber alle Achsen des Ladens
@@ -556,12 +557,13 @@ def main():
             for i in SI_:
                 t_=pos_(i); q1=HA.project(Point(t_.x,t_.y)); h0=HA.interpolate(q1); h1=HA.interpolate(min(HA.length,q1+.5)); h2=HA.interpolate(max(0,q1-.5)); li=(h1.x-h2.x)*(t_.y-h0.y)-(h1.y-h2.y)*(t_.x-h0.x)>0; ab_=math.hypot(t_.x-h0.x,t_.y-h0.y)
                 if li==ost and ab_<17: paar.append((abs(q1-q0)+max(0,ab_-8)*1.2,j,i,round(q1-q0)))
-        jj,ii={q_-signs.E1 for q_ in FEST},set(); wo=[]
+        jj,ii={q_-signs.E1 for q_ in FEST}|{signs.IDX('SPOONZ')-signs.E1},set(); wo=[] # SPOONZ: echter Name unbekannt
         for d_,j,i,v_ in sorted(paar):
             if j in jj or i in ii or d_>24: continue
             jj.add(j); ii.add(i); C.inst[i]=(f'SIGN_{signs.E1+j:02}',*C.inst[i][1:]); wo.append((signs.EK_ECHT[j][3],v_))
         for j,e in enumerate(signs.EK_ECHT):
             if j not in jj: X_,Y_=e[0]-2385,-2535-e[1]; print('  frei:',e[3],'s',round(HA.project(Point(X_,Y_))),'ost',signs.EK_OST.get(e[3]),'naechste Schilder',sorted((round(abs(HA.project(Point(pos_(i).x,pos_(i).y))-HA.project(Point(X_,Y_)))) for i in SI_ if i not in ii))[:4])
+        weg_=set(SI_)-ii; C.inst[:]=[t for i,t in enumerate(C.inst) if i not in weg_]; print('Schilder ohne echten Laden weggelassen',len(weg_)) # lieber kein Name als ein erfundener
         print('Echte Orte gesetzt',len(jj),'von',len(signs.EK_ECHT),wo,'ohne Platz',[e[3] for j,e in enumerate(signs.EK_ECHT) if j not in jj])
     print('Instanzen',len(C.inst),'Seile',cnt,round(time.time()-t0),'s')
     use={i[0] for i in C.inst}; ME={k_:b.mesh(k_,bv) for k_,(b,bv) in M.items() if k_ in use and k_!='AC'}
