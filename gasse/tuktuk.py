@@ -79,7 +79,7 @@ def tuktuk(deko=1,seed=0):
     rail(b,[(1.0,-.36,.34),(1.2,-.3,.36),(1.31,-.15,.37),(1.33,0,.37),(1.31,.15,.37),(1.2,.3,.36),(1.0,.36,.34)],.016,'chrome'); 
     rail(b,[(-1.2,-.6,.36),(-1.36,-.52,.36),(-1.4,-.3,.36),(-1.4,.3,.36),(-1.36,.52,.36),(-1.2,.6,.36)],.018,'chrome')
     # Frontscheibe
-    bx,tx,z0,z1=.71,.45,.99,1.6; sx=lambda z:bx+(tx-bx)*(z-z0)/(z1-z0); q=rrect(0,(z0+z1)/2,1.12,z1-z0,.1); fr=[(sx(z),y,z) for y,z in q]; rail(b,fr+[fr[0]],.02,'black',8); b.add(fr[::1],[tuple(range(len(fr)))],'carglass'); O2=b.M
+    bx,tx,z0,z1=.71,.45,.99,1.6; sx=lambda z:bx+(tx-bx)*(z-z0)/(z1-z0); q=rrect(0,(z0+z1)/2,1.12,z1-z0,.1); fr=[(sx(z),y,z) for y,z in q]; rail(b,fr+[fr[0]],.02,'black',8); b.add(fr[::1],[tuple(range(len(fr)))],'frontglas'); O2=b.M
     an=math.atan2(tx-bx,z1-z0); b.quad((sx(1.485)+.012,-.47,1.485),(sx(1.485)+.012,.47,1.485),(sx(1.575)+.012,.47,1.575),(sx(1.575)+.012,-.47,1.575),'tt_front')
     rail(b,[(sx(1.02)+.02,.1,1.02),(sx(1.2)+.03,-.08,1.2),(sx(1.36)+.025,-.22,1.36)],.006,'black',5)
     grid(b,lambda x,y:(x,y,.985+.02*(1-abs(y/.6))-.05*max(0,(x-.7)/.12)),lin(.42,.75,6),lin(-.55,.55,8),'black')
@@ -106,7 +106,7 @@ def tuktuk(deko=1,seed=0):
     O=b.M; b.M=O@Matrix.Translation((-1.13,0,.66))@Matrix.Rotation(-math.pi/2+.18,4,'Y'); polster(0,.52,-.56,.56,-.02,.1,'sitz'); b.M=O
     O=b.M; b.M=O@Matrix.Translation((-.02,0,.72))@Matrix.Rotation(-math.pi/2+.1,4,'Y'); polster(0,.26,-.24,.24,-.02,.05,'sitz'); b.M=O
     rail(b,[(-.1,-.56,.41),(-.1,-.56,.98),(-.1,.56,.98),(-.1,.56,.41)],.016,'iron')
-    rail(b,[(.4,-.34,.95),(.47,-.26,.985),(.53,-.08,.99),(.53,.08,.99),(.47,.26,.985),(.4,.34,.95)],.013,'chrome'); [rail(b,[(.4,sd*.34,.95),(.36,sd*.46,.935)],.019,'gummi') for sd in(-1,1)]; rail(b,[(.53,0,.98),(.72,0,.5)],.025,'black'); b.cbox(.56,0,1.03,.09,.2,.08,'black',ry=-.5); b.cbox(.51,0,1.04,.008,.15,.05,'tacho',ry=-.5)
+    rail(b,[(.57,-.27,.968),(.56,-.2,.985),(.55,-.08,.99),(.55,.08,.99),(.56,.2,.985),(.57,.27,.968)],.013,'chrome'); [rail(b,[(.57,sd*.26,.969),(.53,sd*.43,.955)],.019,'gummi') for sd in(-1,1)]; rail(b,[(.53,0,.98),(.72,0,.5)],.025,'black'); b.cbox(.56,0,1.03,.09,.2,.08,'black',ry=-.5); b.cbox(.51,0,1.04,.008,.15,.05,'tacho',ry=-.5)
     for sd in(-1,1):
         rail(b,[(.6,sd*.57,1.02),(.66,sd*.68,1.1),(.65,sd*.72,1.2)],.007,'chrome',6); b.M=O@Matrix.Translation((.65,sd*.73,1.27))@Matrix.Rotation(sd*.25,4,'Z')@Matrix.Diagonal((.35,1,1.25,1)); b.lathe([(0,-.07),(.045,-.06),(.068,-.03),(.072,0),(.068,.03),(.045,.06),(0,.07)],'black',18); b.M=O; b.cbox(.624,sd*.73,1.27,.006,.115,.13,'chrome',rz=sd*.25)
     # Schmuck wie in Aegypten: Fransen, Perlenkette, blaue Perle

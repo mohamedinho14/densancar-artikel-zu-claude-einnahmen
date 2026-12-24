@@ -250,7 +250,7 @@ def main():
     for q in range(6,int(HA.length),17):
         x,y,a=an(q,.4 if q%2 else -.9)
         if not free.contains(Point(x,y)): continue
-        z=max(hz(x+u,y+v) for u in(-.3,0,.3) for v in(-.3,0,.3))+.008; lit.lathe([(.36,z-.08),(.36,z),(.31,z+.004),(.3,z-.004),(0,z-.004)],'rost',26,(x,y,0)); [lit.box(x-.25,y-.23+j*.09,z-.004,x+.25,y-.2+j*.09,z+.003,'rost') for j in range(6)]
+        z=max(hz(x+u,y+v) for u in(-.35,0,.35) for v in(-.35,0,.35))-.006; lit.lathe([(.36,z-.08),(.36,z),(.31,z+.004),(.3,z-.004),(0,z-.004)],'rost',26,(x,y,0)); [lit.box(x-.25,y-.23+j*.09,z-.004,x+.25,y-.2+j*.09,z+.003,'rost') for j in range(6)]
     C.big.append((lit.mesh('kleinmuell',0),(1,1,1,1)))
     # Ferne Umgebung
     f=MB(); fv=[]; CO=['#b98d6b','#a87a5c','#c7b7a2','#b7a486','#cdb48c']; far=[]

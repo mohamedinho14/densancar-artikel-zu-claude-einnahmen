@@ -86,7 +86,7 @@ ARM0={**arm('L',(.2,-1,-.03),(.07,-1,.22)),**arm('R',(-.2,-1,-.03),(-.07,-1,.22)
 ST={**leg('L',(.1,-1,.02),(.02,-1,-.03),fr('L')),**leg('R',(-.1,-1,.02),(-.02,-1,-.03),fr('R'))}
 SI={**leg('L',(.2,-.12,1),(.03,-1,.08),fr('L')),**leg('R',(-.2,-.12,1),(-.03,-1,.08),fr('R'))}
 POSE={'steht':{**ARM0,**ST},'geht':{**arm('L',(.16,-1,-.42),(.05,-1,.1)),**arm('R',(-.16,-1,.32),(-.03,-.8,.65)),**leg('L',(.04,-1,.45),(.0,-1,.1),(.05,-.1,1)),**leg('R',(-.04,-1,-.3),(0,-.86,-.62),(-.05,-.95,.7))},
- 'fahrer':{**leg('L',(.2,.02,1),(.03,-1,.3),fr('L')),**leg('R',(-.2,.02,1),(-.03,-1,.3),fr('R')),**arm('L',(.3,-.75,.52),(.1,.12,1)),**arm('R',(-.3,-.75,.52),(-.1,.12,1))},'sitzt':{**SI,**arm('L',(.2,-1,.25),(-.15,-.35,1)),**arm('R',(-.2,-1,.25),(.15,-.35,1))},
+ 'fahrer':{**leg('L',(.2,.02,1),(.03,-1,.3),fr('L')),**leg('R',(-.2,.02,1),(-.03,-1,.3),fr('R')),**arm('L',(.42,-.9,.1),(.13,.1,1)),**arm('R',(-.42,-.9,.1),(-.13,.1,1))},'sitzt':{**SI,**arm('L',(.2,-1,.25),(-.15,-.35,1)),**arm('R',(-.2,-1,.25),(.15,-.35,1))},
  'handy':{**ST,**arm('L',(.2,-1,.0),(.05,-1,.2)),**arm('R',(-.25,-1,.25),(.35,1,.55))},'kocht':{**ST,**arm('L',(.2,-1,.25),(-.1,-.15,1)),**arm('R',(-.22,-.95,.4),(.1,-.05,1))},'ruft':{**ST,**arm('L',(.2,-1,.05),(.05,-1,.2)),**arm('R',(-.75,.45,.45),(-.15,1,.35))},'huefte':{**ST,**arm('L',(.62,-1,-.25),(-.75,-.5,.35)),**arm('R',(-.2,-1,.05),(-.05,-1,.25))}}
 def region(keys): return [i for i,g in enumerate(BG) if any(g.startswith(k) for k in keys)]
 def normals(v,F):
@@ -107,6 +107,25 @@ def robe(V,laenge=1.,weit=.15,hals=True):
     for q in idx:
         if q in sk_: r[q]=weit*(1.2+.8*(top-y[q])/max(1,top-min(y[a] for a in sk_)))
     v=v+n*r[:,None]; v=glatt(v,F,.5,6); return v,F
+def kopftuch(V,NT=72):
+    """Tuch: Ringe um den Kopf bis unters Kinn, danach faellt der Stoff ueber Hals und Schultern"""
+    J=lambda n:V[SK['joints'][n]].mean(0); eye=(J('eye.L____head')+J('eye.R____head'))/2; ids=np.array(sorted({q for i in region(['body']) for q in BF[i][0]})); ids=ids[(np.abs(V[ids][:,0])<2.6)&(V[ids][:,1]>eye[1]-6)]; B=V[ids]; top=B[:,1].max(); kopf=B[B[:,1]>eye[1]-.3]; cz=(kopf[:,2].max()+kopf[:,2].min())/2; kinn=eye[1]-1.12; th=np.arange(NT)/NT*2*np.pi; D=np.c_[np.sin(th),np.cos(th)]; H=np.c_[B[:,0],B[:,2]-cz]
+    R=[];n1=40; ys=[top+.1-(top+.1-(kinn-.35))*(k/n1)**1.35 for k in range(1,n1+1)]; r0=None
+    for k,y in enumerate(ys):
+        m=np.abs(B[:,1]-min(y,top-.04))<.17; r=(H[m]@D.T).max(0)+.1
+        if y>top-.25: r=r*math.sqrt(max(.03,1-((y-top+.25)/.36)**2))
+        if r0 is not None and y<eye[1]: r=np.maximum(r,r0-.75*(ys[k-1]-y))
+        r=(np.roll(r,1)+2*r+np.roll(r,-1))/4; R.append(np.c_[D[:,0]*r,np.full(NT,y),D[:,1]*r+cz]); r0=r
+    y=np.full(NT,ys[-1]); r=r0
+    for k in range(9):
+        r=r+.12; p=D*r[:,None]; d=np.hypot(p[:,None,0]-H[None,:,0],p[:,None,1]-H[None,:,1]); hh=np.where((d<.32)&(B[None,:,1]<ys[-1]+.1),B[None,:,1],-99).max(1)+.27+.05*np.sin(th*9+k*.35)*min(1,k/6); y=np.minimum(np.maximum(hh,y-.3),y-.01); y=(np.roll(y,1)+2*y+np.roll(y,-1))/4; R.append(np.c_[p[:,0],y,p[:,1]+cz])
+    v=np.concatenate([[[0,top+.12,cz]]]+R); F=[([0,1+a,1+(a+1)%NT],[0,0,0]) for a in range(NT)]
+    for k in range(len(R)-1):
+        for a in range(NT):
+            f=[1+k*NT+a,1+(k+1)*NT+a,1+(k+1)*NT+(a+1)%NT,1+k*NT+(a+1)%NT]; c=v[f].mean(0)
+            if c[2]>cz+.3 and (c[0]/.62)**2+((c[1]-eye[1]+.13)/.93)**2<1: continue
+            F.append((f,[0]*4))
+    w=np.array([W0[ids[np.argsort(((B-q)**2).sum(1))[:6]]].mean(0) for q in v]); return v,w/np.maximum(w.sum(1,keepdims=True),1e-6),F
 def netz(name,sets,mats_):
     import bpy
     me=bpy.data.meshes.new(name); vs=[];fs=[];uv=[];mi=[];o=0; ms=[]
@@ -116,13 +135,17 @@ def netz(name,sets,mats_):
     for m in ms: me.materials.append(m)
     z=min(p[2] for p in vs); return me,z
 def mit_robe(name,S):
+    """Stoffteile (Galabeya, Kopftuch) dick machen, neu vernetzen und glaetten; danach mit dem Rest verbinden"""
     import bpy,bmesh
-    R=[x for x in S if x[3].name.startswith('robe_')]; O=[x for x in S if not x[3].name.startswith('robe_')]; a,za=netz(name+'_r',R,None); m=R[0][3]; sc=bpy.context.scene
-    o=bpy.data.objects.new('tmp',a); sc.collection.objects.link(o); q=o.modifiers.new('s','SOLIDIFY'); q.thickness=.014; q.offset=0; q=o.modifiers.new('r','REMESH'); q.mode='VOXEL'; q.voxel_size=.009; q.use_smooth_shade=True; q=o.modifiers.new('g','SMOOTH'); q.factor=.5; q.iterations=14; q=o.modifiers.new('d','DECIMATE'); q.ratio=.3
-    r=bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(o); me,z=netz(name,O,None); k=len(me.materials); me.materials.append(m); n=len(r.vertices); bm=bmesh.new(); bm.from_mesh(me); vs=[bm.verts.new(v.co) for v in r.vertices]
-    for p in r.polygons:
-        try: f=bm.faces.new([vs[i] for i in p.vertices]); f.material_index=k; f.smooth=True
-        except ValueError: pass
+    O=[x for x in S if not x[3].name.startswith(('robe_','tuch_'))]; sc=bpy.context.scene; me,z=netz(name,O,None); bm=bmesh.new(); bm.from_mesh(me)
+    for pre,dick,vox,it,rate in(('robe_',.014,.009,14,.3),('tuch_',.008,.005,16,.35)):
+        R=[x for x in S if x[3].name.startswith(pre)]
+        if not R: continue
+        a,_=netz(name+pre,R,None); o=bpy.data.objects.new('tmp',a); sc.collection.objects.link(o); q=o.modifiers.new('s','SOLIDIFY'); q.thickness=dick; q.offset=0; q=o.modifiers.new('r','REMESH'); q.mode='VOXEL'; q.voxel_size=vox; q.use_smooth_shade=True; q=o.modifiers.new('g','SMOOTH'); q.factor=.5; q.iterations=it; q=o.modifiers.new('d','DECIMATE'); q.ratio=rate
+        r=bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(o); k=len(me.materials); me.materials.append(R[0][3]); vs=[bm.verts.new(v.co) for v in r.vertices]
+        for p in r.polygons:
+            try: f=bm.faces.new([vs[i] for i in p.vertices]); f.material_index=k; f.smooth=True
+            except ValueError: pass
     bm.to_mesh(me); bm.free(); return me,min(v.co.z for v in me.vertices)
 def bildmat(n,dif,nor=None,tint=(1,1,1,1),ro=.8,alpha=False,sub=0.):
     from mats import N; import bpy
@@ -132,15 +155,15 @@ def bildmat(n,dif,nor=None,tint=(1,1,1,1),ro=.8,alpha=False,sub=0.):
     else: g=s.n('ShaderNodeTexCoord').outputs['Object']; w=s.n('ShaderNodeTexWave',{'Vector':g,'Scale':14.,'Distortion':.6},bands_direction='Y').outputs[1] if tint[3]<1 else s.noise(g,6,5); c=s.mix(s.math('MULTIPLY',w,.35),tint[:3]+(1,),tuple(x*.55 for x in tint[:3])+(1,))
     nm=None
     if nor: i2=bpy.data.images.load(nor,check_existing=True); i2.colorspace_settings.name='Non-Color'; nm=s.n('ShaderNodeNormalMap',{'Color':s.n('ShaderNodeTexImage',{'Vector':uv},image=i2).outputs[0],'Strength':1.}).outputs[0]
-    elif not dif: g=s.n('ShaderNodeTexCoord').outputs['Object']; nm=s.bump(s.math('ADD',s.noise(s.map(g,(1,1,.25)),7,4),s.math('MULTIPLY',s.noise(g,300,1),.05)),.7,.035)
+    elif not dif: g=s.n('ShaderNodeTexCoord').outputs['Object']; nm=s.bump(s.math('ADD',s.noise(s.map(g,(1,1,.25)),7,4),s.math('MULTIPLY',s.noise(g,300,1),.03)),.3,.03)
     p=s.pbr(c,ro,nm)
     if alpha: s.t.links.new(t.outputs[1],p.inputs['Alpha'])
     if sub: p.inputs['Subsurface Weight'].default_value=sub; p.inputs['Subsurface Radius'].default_value=(.02,.008,.004); p.inputs['Subsurface Scale'].default_value=.6
     return s.m
-def mensch(name,haltung='steht',sex='male',age='young',weight=0.,muscle=0.,afr=.35,kleid=(),haar=None,haut=None,braue='eyebrow001',bart=0,galabeya=None,tuch=None,tint={},hauttint=(.78,.62,.5,1),kopf=None):
+def mensch(name,haltung='steht',sex='male',age='young',weight=0.,muscle=0.,afr=.35,kleid=(),haar=None,haut=None,braue='eyebrow001',bart=0,galabeya=None,tuch=None,tint={},alter=0.,hauttint=(.78,.62,.5,1),kopf=None):
     """kleid: Namen von mhclo-Teilen. galabeya/tuch: Farbe oder None"""
     from mats import h
-    V=body(sex,age,weight,muscle,afr); P={'dreh':1.2,**POSE[haltung]}; 
+    V=body(sex,age,weight,muscle,afr); V=V+(body(sex,'old',weight,muscle,afr)-V)*alter if alter else V; P={'dreh':1.2,**POSE[haltung]}; 
     if kopf: P['head']=kopf
     parts=[]; dele=set()
     for c in list(kleid)+[haar,braue]+['low-poly']:
@@ -148,11 +171,12 @@ def mensch(name,haltung='steht',sex='male',age='young',weight=0.,muscle=0.,afr=.
         p,w,t,F,di,no,de=cloth(find(c+'.mhclo'),V); dele|=de; parts.append((c,p,w,t,F,di,no))
     if haut is None: haut={'male':'young_lightskinned_male_diffuse','female':'young_lightskinned_female_diffuse'}[sex]
     body_=[BF[i] for i in region(['body'])]
-    if galabeya: rv,rF=robe(V); y0=min(V[q][1] for f,_ in rF for q in f); tight={q for f,_ in rF for q in f}; parts.append(('robe',rv,W0,BT,rF,None,None)); nk=V[SK['joints']['neck01____head']].mean(0)[1]; an=V[SK['joints']['foot.L____head']].mean(0)[1]; wx=abs(V[SK['joints']['wrist.L____head']].mean(0)[0]); body_=[f for f in body_ if V[f[0]][:,1].min()>nk-.35 and abs(V[f[0]][:,0]).max()<2.2 or V[f[0]][:,1].max()<an+1.2 or abs(V[f[0]][:,0]).min()>wx-.75]
+    if galabeya:
+        rv,rF=robe(V); kr=V[SK['joints']['neck01____head']].mean(0)[1]-.25
+        if tuch: rF=[f for f in rF if V[f[0]][:,1].min()<kr]
+        y0=min(V[q][1] for f,_ in rF for q in f); tight={q for f,_ in rF for q in f}; parts.append(('robe',rv,W0,BT,rF,None,None)); nk=V[SK['joints']['neck01____head']].mean(0)[1]; an=V[SK['joints']['foot.L____head']].mean(0)[1]; wx=abs(V[SK['joints']['wrist.L____head']].mean(0)[0]); body_=[f for f in body_ if V[f[0]][:,1].min()>nk-.35 and abs(V[f[0]][:,0]).max()<2.2 or V[f[0]][:,1].max()<an+1.2 or abs(V[f[0]][:,0]).min()>wx-.75]
     if tuch:
-        J=lambda n:V[SK['joints'][n]].mean(0); eye=(J('eye.L____head')+J('eye.R____head'))/2; nk=J('neck01____head'); al=[BF[i] for i in region(['body'])]; hf=[f for f in al if V[f[0]][:,1].min()>nk[1]-1.25 and abs(V[f[0]][:,0]).max()<1.75]; n=normals(V,hf); hv=V+n*.16; hv=glatt(hv,hf,.6,14); n=normals(hv,hf); hv=hv+n*.12; w_=np.clip((nk[1]+.6-hv[:,1])/1.2,0,1); hv=hv+n*(np.clip(w_*1.6,0,1)*.16)[:,None]
-        def gesicht(c): return c[2]>eye[2]-.75 and ((c[0])/.62)**2+((c[1]-eye[1]+.18)/.98)**2<1
-        hf=[f for f in hf if not gesicht(V[f[0]].mean(0))]; parts.append(('tuch',hv,W0,BT,hf,None,None))
+        hv,hw,hf=kopftuch(V); parts.append(('tuch',hv,hw,np.zeros((1,2)),hf,None,None))
     body_=[f for f in body_ if not all(q in dele for q in f[0])]
     pv=pose(V,[(V,W0)]+[(p,w) for _,p,w,*_ in parts],P); S=[(pv[0],BT,body_,bildmat('haut_'+haut+str(hauttint[0]),find(haut+'.png'),None,hauttint,.55,sub=.12))]
     for (c,p,w,t,F,di,no),q in zip(parts,pv[1:]):
@@ -161,7 +185,7 @@ def mensch(name,haltung='steht',sex='male',age='young',weight=0.,muscle=0.,afr=.
         else: tt=tint.get(c,(1,1,1,1)); m=bildmat('kl_'+c+str(tt[0])+str(tt[2]),di,no,tt,.75 if c!=haar else .5,alpha=c in(haar,braue))
         S.append((q,t,F,m))
     me,z=netz(name,S,None); import mathutils
-    if galabeya: me,z=mit_robe(name,S)
+    if galabeya or tuch: me,z=mit_robe(name,S)
     if haltung!='fahrer': me.transform(mathutils.Matrix.Translation((0,0,-z)))
     else: r=V[SK['joints']['upperleg01.L____head']].mean(0)*.1; me.transform(mathutils.Matrix.Translation((-r[2],0,-r[1]))) # Huefte auf Null
     return me
@@ -171,7 +195,7 @@ LEUTE={
  'karim':dict(kleid=('namuhekam_male_polo_shirt','cortu_cargo_pants','shoes04'),haar='short04',weight=-.25,muscle=.1,tint={'namuhekam_male_polo_shirt':(.5,.1,.08,1),'short04':DU}),
  'karim_fahrer':dict(haltung='fahrer',kleid=('namuhekam_male_polo_shirt','cortu_cargo_pants','shoes04'),haar='short04',weight=-.25,muscle=.1,tint={'namuhekam_male_polo_shirt':(.5,.1,.08,1),'short04':DU}),
  'fahrer2':dict(haltung='fahrer',kleid=('toigo_basic_tucked_t-shirt','toigo_wool_pants','shoes04'),haar='short04',weight=.2,tint={'toigo_basic_tucked_t-shirt':(.25,.3,.4,1),'short04':DU}),
- 'mama':dict(haltung='kocht',sex='female',weight=.55,haut='middleage_lightskinned_female_diffuse',galabeya='#5c4270',tuch='#c9a3a8',kleid=('shoes03',)),
+ 'mama':dict(haltung='kocht',sex='female',weight=.5,muscle=-.6,alter=.3,haut='middleage_lightskinned_female_diffuse',galabeya='#5c4270',tuch='#c9a3a8',kleid=('shoes03',)),
  'mann1':dict(haltung='geht',kleid=('male_casualsuit03','shoes03'),haar='short04',weight=.2,tint={'short04':DU}),
  'mann2':dict(haltung='steht',haut='old_lightskinned_male_diffuse',age='old',galabeya='#b9b2a0|',kleid=('shoes03',),haar='short01',weight=.5,tint={'short01':(1.6,1.6,1.6,1)}),
  'mann3':dict(haltung='sitzt',haut='old_lightskinned_male_diffuse',age='old',galabeya='#7d8a94',kleid=('shoes03',),haar='short01',weight=.35,tint={'short01':(1.3,1.3,1.3,1)}),

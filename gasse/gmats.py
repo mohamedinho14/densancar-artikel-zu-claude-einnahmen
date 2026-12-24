@@ -26,4 +26,5 @@ def build():
     for n,c in(('tuer_gruen','#28503c'),('tuer_blau','#2f5d80'),('tuer_braun','#54341f')): simple(n,h(c),.5,.2,noise=.35,sc=3)
     simple('kabel',h('#121212'),.6); simple('oel',h('#5a3208'),.06); simple('falafel',h('#6b3f14'),.85,noise=.5,sc=60,bump=.6); simple('brot',h('#c89a5c'),.9,noise=.35,sc=30); simple('edelstahl',h('#b8bab8'),.28,1.,noise=.15); simple('schirm0',h('#b3281e'),.8); simple('schirm1',h('#e9e2d0'),.8); simple('glas_tee',h('#8a2f0c'),.1); mats.glass('vitrine',.02,.04,1.,.02)
     for i,c in enumerate(('#d3271f','#f0b81c','#1f7f4a','#1d64b4','#d6d6d0','#c22a78')): simple(f'wimpel{i}',h(c),.8,noise=.1)
+    mats.glass('frontglas',.01,.03,.3,.0)
     s=N('birne'); s.pbr((1,1,1,1),.4,**{'Emission Color':h('#ffd08a'),'Emission Strength':12.})
