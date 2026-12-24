@@ -45,7 +45,7 @@ Echt sind an beiden Orten Straßenverlauf und Straßennamen sowie Umrisse und H�
 | Gheit El-Enab | 210 | 74 |
 | Faransa-Straße | 181 | 92 |
 
-Die Höhen sind aus Satellitenbildern geschätzt. Fassaden, Farben und Läden sind erfunden, bis es freie Fotos davon gibt. Die Bilder `oben`, `spieler`, `umm_karim` und `tuktuk` zeigen noch den Stand vor den echten Umrissen.
+Die Höhen sind aus Satellitenbildern geschätzt. Fassaden, Farben und Läden sind erfunden, bis es freie Fotos davon gibt. Die Bilder `oben` und `spieler` zeigen noch den Stand vor den echten Umrissen und der neuen Grafik.
 Neu holen: `python tools/umrisse.py`.
 
 ## Fotorealistische Schicht (`echt.py`)
