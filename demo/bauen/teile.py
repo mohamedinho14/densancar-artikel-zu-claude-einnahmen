@@ -6,7 +6,7 @@ SCH={'plaster':0,'concrete':1,'ziegel':2,'ziegel2':3}; GLAS=('laub','glass','vit
 ZIEL_DR={'BAUM_PALME':3000,'FELS_':170,'EK_LAMPE':900,'EK_BANK':420,'EK_WELLE':400,'EK_BALU':2200,'EK_LOCH':1100,'EK_ERKER':420,'EK_LOGGIA':420,'EK_PALME':5200,'EK_MUETZEN':5000,'EK_FEIGEN':3200,'EK_TOR':700,'BM_':900,'SHOP_burger':700,'HB_eisen':900,'HT_zu':1100,'HT_auf':900,'HW_auf':900,'HW_zu':700,'AC':2000,'SHOP_cafe':9000,'SHOP_glass':9000,'SHOP_roll':600,'HW_gitter':440,'WAESCHE':3000,'FALAFEL':9000,'TEETISCH':1500,'MAST':900,'TANK':500,'DISH':260,'PH_covered_car':5000,'PH_':900}
 def gruppe(b):
     if b.startswith(('SIGN_','NAME_','WAND_')): return 'schild'
-    if b.startswith(('EK_PALME','EK_TOR','EK_TAFEL','EK_HALT','EK_FEIGEN','EK_MUETZEN','PH_','FALAFEL','TEETISCH','MAST','TANK','DISH','BAUM_PALME','FELS_','EK_LAMPE','EK_BANK')): return 'ding'
+    if b.startswith(('EK_PALME','EK_TOR','EK_CONTAINER','EK_TAFEL','EK_HALT','EK_FEIGEN','EK_MUETZEN','PH_','FALAFEL','TEETISCH','MAST','TANK','DISH','BAUM_PALME','FELS_','EK_LAMPE','EK_BANK')): return 'ding'
     if b.startswith('BAUM'): return 'baum'
     if b.startswith(('CAR_','TUK')): return 'auto_'+b
     if b.startswith(('P_','haus_')): return None

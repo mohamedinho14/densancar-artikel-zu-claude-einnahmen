@@ -4,25 +4,27 @@ Stile: 0-2 wie bauen.ek_fassade, 3 Rippenhaus mit verglasten Erkern, 4 Lochstein
 laden: vom Landesinneren zum Meer: (Schild, Achsen, Frontfarbe, Ladenart, zwei Geschosse hoch oder Name des oberen Ladens)"""
 import math,random
 from mathutils import Matrix,Vector
+from mb import MB
 B0=461. # Meter der Achse am Anfang der gebauten Strecke; Achse = B0 - s
-HOEHE={73:4.2} # Nr. 26: eingeschossig, Satellitenhoehe zu ungenau
+HOEHE={73:4.2,486:15.5,484:10.5,485:10.5,487:10.5} # Nr. 26: eingeschossig, Satellitenhoehe zu ungenau
 HAUS={
  370:dict(stil=0,col='#b9ae9e',laden=[('CANDY',2,'ek_weiss','SHOP_glass',1),('TAHONA',2,'ek_grau','SHOP_glass','ELSOGHAIRA')],seiten={3:[('صيدلية الخرازي',1,'ek_weiss','SHOP_glass',0),('ABU AUFA',1,'ek_schwarz','SHOP_glass',0)]}),
  # Ecke Abu Qir, Nr. 1 - 10
+ # Westseite nach den Panoramabildern des Nutzers (August 2017) und den Kartennamen darin; Ostseite: Victoria College
  482:dict(stil=2,col='#c6beb0',seiten={2:[('ETISALCO',4,'ek_weiss','SHOP_glass',0)],3:[('ETISALCO',3,'ek_weiss','SHOP_glass',0),('TUER',1)]}),
- 481:dict(stil=1,col='#bdb5a6',laden=[('ليالي الشامي',2,'ek_braun','SHOP_burger',0),('TUER',1),('PIZZA HAT',3,'ek_rot','SHOP_burger',0)]),
- 485:dict(stil=0,col='#cdc5b6',laden=[('LE VOILA',2,'ek_weiss','SHOP_glass',0),('TUER',1)]),
- 487:dict(stil=2,col='#c1b8a8',laden=[('QUEEN LORANE',3,'ek_schwarz','SHOP_glass',0),('TUER',1)]),
+ 481:dict(stil=1,col='#bdb5a6',laden=[('LE VOILA',2,'ek_weiss','SHOP_glass',0),('TUER',1),('QUEEN LORANE',2,'ek_schwarz','SHOP_glass',0),('CENTURY HOME',1,'ek_weiss','SHOP_glass',0)]),
+ 486:dict(stil=2,col='#b8b0a1',laden=[('MORAD SCENTS',1,'ek_weiss','SHOP_glass',0),('TUER',1),('عطور منيرة',1,'ek_weiss','SHOP_glass',0)]),
+ 483:dict(stil=0,col='#a9a192',laden=[('PIZZA HAT',2,'ek_braun','SHOP_glass','شركة النور للمقاولات'),("DOMINIK'S PIZZA",1,'ek_blau','SHOP_glass',0)],seiten={3:[('TUER',1)]}),
+ **{k:dict(stil=8,col='#b3a68b',alle=1) for k in(484,485,487,488,490,499)},
  # Abschnitt Nr. 11 - 20 Richtung Abu Qir, Laeden nach Hausnummern
- 476:dict(stil=0,col='#b5ad9e',laden=[('LAMISA BEAUTY',2,'ek_weiss','SHOP_glass',0),('TUER',1)],seiten={8:[('SHAMAL CLINICS',2,'ek_weiss','SHOP_glass',0),('TUER',1)]}),
- 448:dict(stil=2,col='#c3bbac',laden=[('KANAWATI MOBILE',1,'ek_weiss','SHOP_glass',0),('CHIKI SHOES',1,'ek_weiss','SHOP_glass',0),('TUER',1),('صيدلية الخليلي',2,'ek_weiss','SHOP_glass',0)]),
- 101:dict(stil=1,col='#aca394',laden=[('كوافير نارديا',1,'ek_schwarz','SHOP_glass',0),('TUER',1)]),
- 343:dict(stil=2,col='#cbc4b6',laden=[('بنك المحروسة',3,'ek_weiss','SHOP_glass',0)]),
+ 476:dict(stil=2,col='#8f887c',laden=[('TUER',1)],seiten={4:[('ليالي الشامي',1,'ek_braun','SHOP_burger',0)],6:[('UPTODATE MOBILE',1,'ek_blau','SHOP_roll','UCMATH ACADEMY'),('LICHT',1,'ek_grau','SHOP_roll','SHAMAL CLINICS')],8:[('BABEL FOTA',1,'ek_schwarz','SHOP_roll','LAMISA BEAUTY'),('SAFIRA OPTICS',2,'ek_weiss','SHOP_glass','DINO LAND KIDS')]}),
+ 448:dict(stil=2,col='#b9ab97',laden=[('SEVENTEEN',1,'ek_weiss','SHOP_glass','HAREM BAZAR'),('CHIKI SHOES',1,'ek_blau','SHOP_glass',0),('TUER',1),('',1,'ek_grau','SHOP_roll',0),('KANAWATI MOBILE',1,'ek_weiss','SHOP_glass',0)]),
+ 101:dict(stil=1,col='#aca394',laden=[('',1,'ek_grau','SHOP_roll',0),('SIGA SHOES',1,'ek_weiss','SHOP_glass',0),('TUER',1),('كوافير نارديا',1,'ek_schwarz','SHOP_glass',0),('صيدلية الخليلي',1,'ek_gruen','SHOP_glass',0)]),
+ 343:dict(stil=7,col='#8d8590',laden=[('بنك المحروسة',3,'ek_weiss','SHOP_glass',0)]),
  336:dict(stil=1,col='#b7b0a2',laden=[('CARETTA BEAUTY',1,'ek_weiss','SHOP_glass',0),('الغرباني',1,'ek_bronze','SHOP_glass','LIVE SPORT GYM')]),
  83:dict(stil=0,col='#c0b8a9',laden=[('ماركت الحميدي',2,'ek_weiss','SHOP_glass',0)]),
- 484:dict(stil=0,col='#c4bcad',laden=[('CENTURY HOME',2,'ek_weiss','SHOP_glass',0)]),
  73:dict(stil=5,col='#e4e0d6',laden=[('البنك الوطني المصري',3,'ek_weiss','SHOP_glass',0)]),
- 0:dict(stil=1,col='#bab2a3',laden=[('BABEL FOTA',1,'ek_weiss','SHOP_glass',0)]),
+ 0:dict(stil=1,col='#bab2a3',laden=[('TUER',1)]),
  325:dict(stil=0,col='#bfb7a8',laden=[('ماركت النوبي',1,'ek_weiss','SHOP_glass',0),('TUER',1)]),
  238:dict(stil=1,col='#b3aa9b',laden=[('MERMAIDA',1,'ek_weiss','SHOP_glass',0),('VODACALL',2,'ek_rot','SHOP_glass','FAIRVIEW GUEST HOUSE')],seiten={3:[('SNUBBY GIFTS',1,'ek_weiss','SHOP_glass',0),('TUER',1)]}),
  320:dict(stil=0,col='#aba395',laden=[('WAFA TIJARI BANK',2,'ek_weiss','SHOP_glass','MOTIVA GYM'),('MANDARIN',1,'ek_schwarz','SHOP_glass',0)],seiten={2:[('الحسيناوي للملابس',1,'ek_schwarz','SHOP_glass',0),('TUER',1)]}),
@@ -117,6 +119,24 @@ def teile(mk,FH):
         for i in range(44): x=-3.45+i*.16; b.box(x-.02,-.03,.1,x+.02,.03,2.3+1.1*(1-abs(x)/3.5),'iron')
         for z in(.15,1.2,2.2): b.box(-3.5,-.05,z,3.5,.05,z+.08,'iron')
     mk('EK_TOR',tor)
+    def tor_v(b): # Eisentor mit Bogen und ovaler Tafel
+        for x in(-4.9,4.5): b.box(x,-.2,0,x+.4,.2,3.1,'plaster')
+        for q in(0,.42,.84): b.tube([((4.5-q*.35)*math.cos(t),0,3.0+(2.5-q)*math.sin(t)) for t in[i/20*math.pi for i in range(21)]],.03,'iron',5)
+        for i in range(1,20): t=i/20*math.pi; b.tube([((4.5-.294)*math.cos(t),0,3.0+1.66*math.sin(t)),(4.62*math.cos(t),0,3.0+2.72*math.sin(t))],.014,'iron',4)
+        n=36; v=[(2.35*math.cos(i/n*math.tau),y,4.05+.82*math.sin(i/n*math.tau)) for y in(-.1,.12) for i in range(n)]; b.add(v,[tuple(range(n,2*n))[::-1],tuple(range(n))]+[(i,n+i,n+(i+1)%n,(i+1)%n) for i in range(n)],'tor_schwarz')
+        for u in(-1,1): # zwei offene Fluegel
+            for i in range(17): b.box(u*4.45-.02,-.13-i*.24,.1,u*4.45+.02,-.1-i*.24,2.5+.35*math.sin(i/16*math.pi),'iron')
+            for z in(.15,1.25,2.4): b.box(u*4.45-.03,-4.0,z,u*4.45+.03,-.05,z+.06,'iron')
+        b.box(-7.6,-6.4,0,-3.4,-3.2,2.5,'ziegel2'); b.box(-7.9,-6.7,2.5,-3.1,-2.9,2.72,'mark_hell'); b.box(-7.2,-3.2,1.05,-5.,-3.12,1.95,'glass'); b.box(-3.44,-6.,1.05,-3.36,-4.4,1.95,'glass')
+    mk('EK_TOR_V',tor_v)
+    def tafel2(b): # Reklametafel auf einem Rohr; Inhalt unbekannt, darum leer und ausgeblichen
+        b.tube([(0,0,0),(0,0,3.)],.075,'mark_hell',10); b.lathe([(.24,0),(.2,.08),(.08,.12)],'concrete',8); b.box(-1.05,-.09,3.,1.05,.09,5.15,'alu'); [b.box(-.98,y-.005,3.07,.98,y+.005,5.08,'tafel_blass') for y in(-.095,.095)]
+    mk('EK_TAFEL2',tafel2)
+    def container(b): # schwarze Muellcontainer aus Blech
+        b.add([(-.62,-.42,.14),(.62,-.42,.14),(.62,.42,.14),(-.62,.42,.14),(-.72,-.52,1.2),(.72,-.52,1.2),(.72,.52,1.2),(-.72,.52,1.2),(-.67,-.47,1.2),(.67,-.47,1.2),(.67,.47,1.2),(-.67,.47,1.2),(-.6,-.4,.75),(.6,-.4,.75),(.6,.4,.75),(-.6,.4,.75)],[(3,2,1,0),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7),(4,5,9,8),(5,6,10,9),(6,7,11,10),(7,4,8,11),(8,9,13,12),(9,10,14,13),(10,11,15,14),(11,8,12,15),(12,13,14,15)],'tonne')
+        for x in(-.5,.5): b.box(x-.05,-.55,.9,x+.05,.55,.98,'iron')
+        rr=random.Random(3); [b.box(x,y,.74,x+.28,y+.22,.95+rr.random()*.3,rr.choice(('ek_weiss','tonne','mark_blau'))) for x,y in((-.5,-.3),(-.1,-.1),(.2,-.35),(.15,.1),(-.45,.1))]
+    mk('EK_CONTAINER',container)
     def flagge(b): # aegyptische Flagge am Mast, leicht im Wind
         import signs
         b.lathe([(.045,0),(.04,3.5),(.03,7.),(0,7.03)],'alu',10); b.lathe([(0,7.),(.06,7.06),(0,7.12)],'mark_hell',8); n=12; w=2.1; H=1.4; y=lambda x:.13*math.sin(x*4.2)*min(1,x*1.6)
@@ -125,7 +145,7 @@ def teile(mk,FH):
         c=.05+w/2; k=.2; za,zb=5.45+H/3+.02,5.45+2*H/3-.02; nr=signs.IDX('FLAGGE ADLER')
         for sg in(1,-1): e=[(c+sg*k,y(c+sg*k)+sg*.012,za-.10*c),(c-sg*k,y(c-sg*k)+sg*.012,za-.10*c),(c-sg*k,y(c-sg*k)+sg*.012,zb-.10*c),(c+sg*k,y(c+sg*k)+sg*.012,zb-.10*c)]; b.quad(*e,f'sign_{nr:02}')
     from mats import simple,h
-    [simple(n_,h(c_),.85,noise=.08) for n_,c_ in(('fl_rot','#ce1126'),('fl_weiss','#f2f0ea'),('fl_schwarz','#141414'))]
+    [simple(n_,h(c_),.85,noise=.08) for n_,c_ in(('fl_rot','#ce1126'),('fl_weiss','#f2f0ea'),('fl_schwarz','#141414'),('tor_schwarz','#17181a'),('tafel_blass','#c9cdc9'),('tonne','#26282a'),('mos_grau','#4d5258'),('mos_hell','#b9bcbc'),('mos_schwarz','#1c1e20'),('platte_a0','#b5aa8f'),('platte_a1','#aca188'),('platte_a2','#bdb299'),('platte_b0','#a69a92'),('platte_b1','#9c918a'),('platte_b2','#aea39b'))]
     mk('WAND_FLAGGE',flagge)
     def feigen(b):
         r=random.Random(4); b.box(-1.,-.5,.62,1.,.5,.7,'wood_brown'); [b.tube([(x,y,0),(x,y,.65)],.03,'wood_brown',6) for x in(-.9,.9) for y in(-.42,.42)]
@@ -197,6 +217,7 @@ def fassade(P_,loch,b,r,seed,stil,k,nb,f,fl,x0,xc,z0,z1,m,BW,WM,DM,WF,WH):
 def mauerart(l,p,sd,weg):
     from shapely.geometry import Point
     s=B0-l.project(Point(p[len(p)//2]))
+    if sd>0 and s<VICT[1]+2: return 'frei' # Mauer des Victoria College wird eigens gebaut
     if s>500: return 'pfeiler' if sd<0 else 'stein'
     return ('stein' if s>322 else 'schule') if sd>0 and 214<s<342 else 'kirche' if sd<0 and 376<s<406 else 0
 def mauer(b,p,art):
@@ -214,6 +235,62 @@ def mauer(b,p,art):
             for x in range(int((L-.5)/.13)): b.tube([(.3+x*.13,0,H+.05),(.3+x*.13,0,2.6)],.009,'iron',4)
             b.box(.2,-.015,2.4,L-.2,.015,2.44,'iron')
     b.M=Matrix.Identity(4)
+# --- Victoria College (Ostseite, Achse -104 bis 60): Mauer, Tor, Moschee nach den Panoramabildern des Nutzers
+VICT=(-104.,60.5); VTOR=(-13.5,-3.5); VMOS=(46.,60.5); VERSATZ={485:2.4,487:2.4,484:2.4,488:2.4,490:2.4}; _AX=[None]
+def Q(p):
+    from shapely.geometry import Point
+    return _AX[0].project(Point(p.x,p.y))-_AX[1] if _AX[0] is not None else 999.
+def versetzt(k,pg,AX):
+    """Schulgebaeude ein Stueck von der Achse wegruecken: zwischen Mauer und Haus liegt ein schmaler Hof"""
+    from shapely.affinity import translate
+    if k not in VERSATZ: return pg
+    c=pg.centroid; q=AX.interpolate(AX.project(c)); d=math.hypot(c.x-q.x,c.y-q.y); return translate(pg,(c.x-q.x)/d*VERSATZ[k],(c.y-q.y)/d*VERSATZ[k])
+def sportplatz(p,l):
+    from shapely.geometry import Point
+    s=B0-l.project(Point(p)); x=l.interpolate(l.project(Point(p))); y=l.interpolate(l.project(Point(p))+.4); return -26<s<58 and (y.x-x.x)*(p[1]-x.y)-(y.y-x.y)*(p[0]-x.x)>0
+def viktoria(C,an,MAUERN,R):
+    from mathutils import Vector
+    r=random.Random(12); b=MB(); W=(1,1,1,1); o=R+.12
+    def feld(s0,s1,off,z0,z1,d,mat='plaster'):
+        x0,y0,_=an(s0,off); x1,y1,_=an(s1,off); a=math.atan2(y1-y0,x1-x0); L=math.hypot(x1-x0,y1-y0); b.M=Matrix.Translation((x0,y0,.13))@Matrix.Rotation(a,4,'Z'); b.box(0,-d/2,z0,L,d/2,z1,mat); return L
+    for s0,s1 in((VICT[0],VTOR[0]),(VTOR[1],VMOS[0])): # glatte graue Mauer, darauf Reste hoher Betontafeln
+        n=math.ceil((s1-s0)/3); st=(s1-s0)/n; MAUERN.append([[round(v,2) for v in an(s0+i*st,o)[:2]] for i in range(n+1)])
+        for i in range(n): feld(s0+i*st,s0+(i+1)*st+.01,o,0,3.,.24); feld(s0+i*st,s0+(i+1)*st+.01,o,3.,3.08,.34,'concrete')
+        s=s0+1.5
+        while s<s1-4:
+            L=min(r.choice((6.,9.,9.,12.)),s1-s-1); H=r.choice((5.5,5.9,6.2)) if s0>-20 else r.choice((4.9,5.3,5.6)); k=max(1,round(L/3))
+            for i in range(k): feld(s+i*L/k+.012,s+(i+1)*L/k-.012,o+.12,3.02,H-1.42,.13,'concrete'); feld(s+i*L/k+.012,s+(i+1)*L/k-.012,o+.12,H-1.4,H,.13,'concrete')
+            for i in range(k+1): feld(s+i*L/k-.04,s+i*L/k+.04,o+.24,2.6,H,.1,'iron')
+            s+=L+r.choice((.8,1.2,2.2,3.))
+    # Gehweg: Felder aus hellen Platten, abwechselnd gelblich und rosagrau
+    s=VICT[0]+4; i=0
+    while s<VMOS[1]:
+        if not VTOR[0]-1<s<VTOR[1]+.5:
+            for j in range(4):
+                for k in range(4): g=.012; e=lambda ss,oo:(*an(ss,oo)[:2],.158); b.M=Matrix.Identity(4); w=(R-4.5-.32)/4; c0,c1=s+j*.4+g,s+(j+1)*.4-g; w0,w1=4.8+k*w+g,4.8+(k+1)*w-g; b.quad(e(c0,w0),e(c0,w1),e(c1,w1),e(c1,w0),f'platte_{"ab"[i%2]}{r.randrange(3)}')
+        s+=1.6; i+=1
+    # Moschee: dunkelgrauer Bau mit Zinnen hinter der Mauer, Eingangszaun, Minarett direkt am Gehweg
+    n=5; s0,s1=VMOS; MAUERN.append([[round(v,2) for v in an(s0+(s1-s0)*i/n,o)[:2]] for i in range(n+1)])
+    feld(s0,54.2,o,0,3.2,.26,'mos_grau'); feld(56.4,s1,o,0,.9,.26,'mos_grau'); L=feld(56.4,s1,o,3.0,3.5,.3,'mos_grau')
+    for i in range(int(L/.16)): b.box(i*.16,-.02,.9,i*.16+.1,.02,3.0,'mos_schwarz')
+    for a0,a1 in((s0,54.2),(56.4,s1)):
+        L=feld(a0,a1,o,3.2,3.21,.05,'mos_grau')
+        for i in range(int(L/.34)): x=i*.34+.17; b.add([(x-.13,-.03,3.2),(x+.13,-.03,3.2),(x+.13,-.03,3.52),(x,-.03,3.78),(x-.13,-.03,3.52),(x-.13,.03,3.2),(x+.13,.03,3.2),(x+.13,.03,3.52),(x,.03,3.78),(x-.13,.03,3.52)],[(0,1,2,3,4),(9,8,7,6,5),(1,6,7,2),(2,7,8,3),(3,8,9,4),(4,9,5,0)],'mos_grau')
+    x,y,a=an(50.5,R+8.5); b.M=Matrix.Translation((x,y,.1))@Matrix.Rotation(a,4,'Z'); b.box(-6.5,-5.5,0,6.5,5.5,5.6,'mos_grau'); b.box(-6.65,-5.65,5.6,6.65,5.65,5.85,'mos_hell'); [b.box(-6.+i*2.4,-5.56,1.6,-4.9+i*2.4,-5.48,4.6,'mos_hell') for i in range(6)]; [b.box(-6.+i*2.4,5.48,1.6,-4.9+i*2.4,5.56,4.6,'mos_hell') for i in range(6)]
+    for i in range(38): x_=-6.4+i*.34; [b.box(x_,q-.03,5.85,x_+.22,q+.03,6.3,'mos_grau') for q in(-5.5,5.5)]
+    x,y,a=an(55.3,o+.35); b.M=Matrix.Translation((x,y,.1))@Matrix.Rotation(a,4,'Z')
+    b.box(-1.15,-1.15,0,1.15,1.15,1.1,'mos_grau'); b.box(-.95,-.95,1.1,.95,.95,8.6,'mos_grau')
+    for u,v in((-1,-1),(-1,1),(1,-1),(1,1)): b.box(u*.95-.09,v*.95-.09,1.1,u*.95+.09,v*.95+.09,8.6,'mos_hell')
+    for i in range(22): # Maeanderband auf jeder Seite
+        z=1.8+i*.3
+        for q in(-.97,.97): b.box(-.16,min(q,q*1.01),z,.05 if i%2 else .16,max(q,q*1.01)+.004,z+.17,'mos_hell'); b.box(min(q,q*1.01),-.16,z,max(q,q*1.01)+.004,.05 if i%2 else .16,z+.17,'mos_hell')
+    b.box(-1.25,-1.25,8.6,1.25,1.25,8.9,'mos_grau'); b.box(-1.6,-1.6,8.9,1.6,1.6,9.15,'mos_grau'); b.box(-1.7,-1.7,9.15,1.7,1.7,10.05,'mos_hell'); b.box(-1.58,-1.58,9.95,1.58,1.58,10.1,'mos_grau')
+    for i in range(17):
+        x_=-1.6+i*.2
+        for q in(-1.71,1.71): b.box(x_-.05,q-.015,9.3+.12*(i%2),x_+.05,q+.015,9.75+.1*(i%2),'mos_grau'); b.box(q-.015,x_-.05,9.3+.12*(i%2),q+.015,x_+.05,9.75+.1*(i%2),'mos_grau')
+    b.lathe([(.85,10.05),(.85,13.1),(1.05,13.25),(1.05,13.5),(.8,13.55),(.55,14.6),(.12,17.2),(0,17.3)],'mos_grau',8,smooth=False); [b.box(.8*math.cos(t)-.07,.8*math.sin(t)-.07,10.1,.8*math.cos(t)+.07,.8*math.sin(t)+.07,13.1,'mos_hell') for t in[i*math.pi/4 for i in range(8)]]
+    b.lathe([(0,17.2),(.05,17.3),(.03,17.6),(.12,17.75),(.03,17.9),(.02,18.5),(0,18.5)],'mark_hell',8)
+    b.M=Matrix.Identity(4); C.big.append((b.mesh('mauern',0),(.50,.485,.455,1)))
 def kulisse(C,HA,lines,an,free,hz,FAHR,GEHW,h,signs,FEST):
     """Feste Dinge aus den Videos: Schultor, Tafeln, Halteverbot, Kaktusfeigen, Kappenkarren, Palmen, grosse Ficusbaeume am Kirchgarten; fahrender Verkehr"""
     import os
@@ -223,6 +300,12 @@ def kulisse(C,HA,lines,an,free,hz,FAHR,GEHW,h,signs,FEST):
     def schild(name,s,off,da,z,kx,kz,vor): # vor = Abstand der Schildplatte nach vorn
         FEST.add(signs.IDX(name)); x,y,a=an(B0-s,off); C.inst.append((f'SIGN_{signs.IDX(name):02}',Matrix.Translation((x,y,z))@Matrix.Rotation(a+da,4,'Z')@Matrix.Translation((0,vor,0))@Matrix.Diagonal((kx,1,kz,1)),W))
     setz('WAND_FLAGGE',259.4,R+2.3,math.pi); setz('EK_TOR',263,R+2.2,math.pi); schild('مدرسة الإقبال القومية',263,R+2.2,math.pi,5.35,1.12,1.0,.8)
+    # Victoria College: Bogentor, Pfoertnerhaus, Reklametafeln, Muellcontainer, kleine Baeume im Gehweg, Palmen im Hof
+    setz('EK_TOR_V',-8.5,R+.2,math.pi); schild('VICTORY COLLEGE',-8.5,R+.2,math.pi,3.72,.62,.62,.16)
+    for s in(-88,-61,-31,-15.6,4,22,34,44): setz('EK_TAFEL2',s,R-.55,math.pi/2+r.uniform(-.25,.25))
+    [setz('EK_CONTAINER',q_,FAHR/2-.62,r.uniform(-.06,.06),.02) for q_ in(-1.2,.35,1.9)]
+    for s in(-97,-83,-74,-52,-40,-24,9,17,28,39,48.5): setz(f'BAUM_{r.randrange(3)}',s+r.uniform(-1,1),R-.75,r.uniform(0,6),.12,W,r.uniform(.62,.86))
+    for s,o in((-1,R+7),(-3,R+13),(-14,R+8),(-16,R+13),(-19,R+7),(-23,R+12),(1,R+17),(24,R+30),(38,R+31)): setz(f'EK_PALME_{r.randrange(2)}',s,o,r.uniform(0,6),0,W,r.uniform(1.,1.3))
     setz('EK_HALT',322,FAHR/2+.35,-math.pi/2); setz('EK_HALT',246,FAHR/2+.35,-math.pi/2)
     setz('EK_FEIGEN',283,FAHR/2+.72); setz('P_mann2',283.3,FAHR/2+1.5,-math.pi/2)
     setz('EK_MUETZEN',352,FAHR/2-1.1,.05,.0); setz('P_mann1',354.4,FAHR/2-1.2,math.pi,.0)

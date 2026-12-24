@@ -217,6 +217,7 @@ def haus(c,poly,fl,seed,road,names,detail=True):
                         if nm_=='TUER': w,h=HD; loch(x0,x0+BW,z0,z1,(xc-w/2,xc+w/2,0,h),m); P_('HAUSTUER_'+tc,xc,0)
                         else: w,h=modules.SH; loch(x0,x0+BW,z0,z1,(xc-w/2,xc+w/2,0,h),mm_); P_(ar_,xc,0)
                     elif sp and stil==4: Q(x0,x0+BW,z0,z1,m)
+                    elif sp and stil==8: EE.fassade(P_,loch,b,r,seed,stil,k,nb,f,fl,x0,xc,z0,z1,m,BW,modules.WM,modules.DM,WF,WH) # Schulen haben keine Laeden
                     elif k==dk and (nb>1 or r.random()<.5): w,h=HD; loch(x0,x0+BW,z0,z1,(xc-w/2,xc+w/2,0,h),m); P_('HAUSTUER_'+tc,xc,0)
                     elif t<(.93 if haupt else .5 if EK else .62): w,h=modules.SH; loch(x0,x0+BW,z0,z1,(xc-w/2,xc+w/2,0,h),m); P_('SHOP_roll' if t<(.14 if EK else .32) else 'SHOP_glass' if t<(.62 if EK else .46) else 'SHOP_cafe',xc,0); haupt and r.random()<.42 and P_(f'EK_REK_{r.randrange(4)}',x0+.1,GF+r.uniform(-.1,1.2),0,math.pi/2); P_('SIGN_%02d'%schild(),xc,3.58) if t>.12 else None; P_('AWN_%d'%r.randrange(2),xc,3.5) if t>.5 else None
                     else: loch(x0,x0+BW,z0,z1,(xc-WF/2,xc+WF/2,1.45,1.45+WH),m); P_('HW_gitter',xc,1.45); P_(f'WAND_{r.randrange(4)}',xc,.8) if r.random()<(0 if EK else .45) else None
@@ -291,7 +292,7 @@ def strasse(C,E,V,FP,noise,bett=None):
                 if d.length<.05 or not VI.contains(Point(a)) or (BP and BP.contains(Point((a+c)/2))): continue
                 d.normalize(); o=Vector((d.y,-d.x)); m_=a+(c-a)/2+o*.1
                 if PR.contains(Point(m_)): o=-o
-                q=[a,c,c+o*.17,a+o*.17]; k=.158; b.add([(v.x,v.y,-.05) for v in q[:2]]+[(q[0].x+o.x*.02,q[0].y+o.y*.02,k),(q[1].x+o.x*.02,q[1].y+o.y*.02,k)]+[(v.x,v.y,k) for v in q[2:]],[(0,1,3,2),(2,3,4,5)] if o.dot(Vector((d.y,-d.x)))<0 else [(1,0,2,3),(3,2,5,4)],'kerb_a' if i//2%2 else 'kerb_b')
+                q=[a,c,c+o*.17,a+o*.17]; k=.158; b.add([(v.x,v.y,-.05) for v in q[:2]]+[(q[0].x+o.x*.02,q[0].y+o.y*.02,k),(q[1].x+o.x*.02,q[1].y+o.y*.02,k)]+[(v.x,v.y,k) for v in q[2:]],[(0,1,3,2),(2,3,4,5)] if o.dot(Vector((d.y,-d.x)))<0 else [(1,0,2,3),(3,2,5,4)],('kerb_b' if EK and EE.Q(p[i])<EE.VICT[1]+4 else 'kerb_a') if i//2%2 else 'kerb_b')
     if EK: # zwei gestrichelte weisse Spurlinien, abgefahren (Videobilder)
         r=random.Random(5); l=E[-1][2]; s0=7.
         while s0<l.length-6:
@@ -330,7 +331,7 @@ def ekbal_strasse(C,HA,lines,an,free,hz,COL,COLA,h):
         s=12+r.random()*10
         while s<l.length-6:
             x,y,a=an(s,sd*(FAHR/2+.55),l)
-            if free.contains(Point(x,y)) and min((q.distance(Point(x,y)) for q in lines[1:]),default=99)>5 and min(abs(s-q) for q in range(6,int(l.length),26))>3: C.put(f'BAUM_{r.randrange(3)}',x,y,0,r.uniform(0,6.3),(1,1,1,1),r.uniform(1.2,1.6))
+            if free.contains(Point(x,y)) and not (sd>0 and EE.B0-s<EE.VICT[1]) and min((q.distance(Point(x,y)) for q in lines[1:]),default=99)>5 and min(abs(s-q) for q in range(6,int(l.length),26))>3: C.put(f'BAUM_{r.randrange(3)}',x,y,0,r.uniform(0,6.3),(1,1,1,1),r.uniform(1.2,1.6))
             s+=r.uniform(12,25)
 def gaerten(C,lines,V,FP,road,an,r):
     """Wo an der Strasse kein Haus steht, stehen in Loran Gartenmauern mit Eisengitter; dahinter Baeume. Die Luecken selbst stammen aus den echten Umrissen."""
@@ -355,11 +356,14 @@ def gaerten(C,lines,V,FP,road,an,r):
         x0,y0,x1,y1=g.bounds; T=[]
         for _ in range(int(g.area/9)):
             p=(r.uniform(x0,x1),r.uniform(y0,y1))
+            if EK and MEER and EE.sportplatz(p,lines[0]): continue
             if g.contains(Point(p)) and all(math.dist(p,q)>4.4 for q in T): T.append(p); C.put(f'BAUM_{r.randrange(3)}',*p,0,r.uniform(0,6.3),(1,1,1,1),r.uniform(1.,1.75)); m+=1
+    if MEER: EE.viktoria(C,lambda s,o:an(EE.B0-s,o,lines[0]),MAUERN,FAHR/2+GEHW)
     json.dump(MAUERN,open(HG+'/out/mauern_ekbal.json','w'))
     print('Gartenmauern',n,'Laenge',round(ges),'m, Baeume in Hoefen',m)
 MAUERN=[]
 def mauer(b,p,r,art=0):
+    if art=='frei': return
     MAUERN.append([[round(x,2),round(y,2)] for x,y in p[::2]+p[-1:]])
     if art: return EE.mauer(b,p,art)
     k=0; H=r.choice((1.1,1.5,2.3)); tor=len(p)//2 if len(p)>14 else -9
@@ -394,6 +398,7 @@ def main():
     fp=[]; tops=[]; n=0
     # echte Umrisse und Hoehen: Google Open Buildings v3 + 2.5D Temporal (CC BY 4.0)
     UM=[(Polygon(P(u['p'])).buffer(0),EE.HOEHE.get(k_,u['h']) if EK else u['h']) for k_,u in enumerate(json.load(open(f'{HG}/umrisse_{ORT}.json')))]; UT=shapely.STRtree([u for u,_ in UM]); etagen=lambda h:max(1,min(20 if EK else 12,round(h*(1.22 if EK and h>17 else 1)/3.1))) # Hoehen aus Satellitendaten fallen bei Hochhaeusern zu niedrig aus; die Videos zeigen 9 bis 15 Geschosse
+    if EK and MEER: EE._AX[:]=[AX,Q0]; UM=[(EE.versetzt(k_,u,AX),h) for k_,(u,h) in enumerate(UM)]; UT=shapely.STRtree([u for u,_ in UM])
     def hoehe(pg):
         T=[(UM[i][0].intersection(pg).area,UM[i][1]) for i in UT.query(pg)]; T=[t for t in T if t[0]>.2*pg.area]
         return etagen(max(T)[1]) if T and max(T)[1]>2 else None
