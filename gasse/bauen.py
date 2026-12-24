@@ -5,7 +5,7 @@ import bpy,shapely
 from shapely.geometry import Polygon,LineString,Point,box
 from shapely.ops import unary_union
 from mathutils import Matrix,Vector
-import signs,ekbal_echt as EE,meer,echt,mats,modules,gmats,schrift,tuktuk2 as tuktuk,autos,autorund,mikrobus,cars2,leute,props
+import signs,ekbal_echt as EE,meer,echt,mats,modules,gmats,schrift,tuktuk2 as tuktuk,autos,autorund,mikrobus,cars2,leute,props,leben as leben_
 from modules import reveal,room,casement,shutter
 from mb import MB
 from city import City,tri,sweep
@@ -21,7 +21,7 @@ def lager(name,fn):
     if os.path.exists(p): b=MB(); b.v,b.f,b.m,b.sm,b.mats=pickle.load(open(p,'rb')); return b
     b=fn(); pickle.dump((b.v,b.f,b.m,b.sm,b.mats),open(p,'wb')); return b
 def bauteile():
-    M=modules.build(); R=random.Random(8)
+    modules.EINR=leben_.einrichtung if EK else None; M=modules.build(); R=random.Random(8)
     def mk(n,f,bv=.0): b=MB(); f(b); M[n]=(b,bv)
     from modules import balcony
     for c in('green','brown','blue'):
@@ -60,7 +60,8 @@ def bauteile():
             ww=r.uniform(.25,.7); hh=r.uniform(.45,1.0); y=1.0+.13*r.randrange(3); n=7; v=[]
             for i in range(n+1): xx=x+ww*i/n; v+=[(xx,y+.01,.8),(xx,y+.035*math.sin(i*1.7+x*3),.8-hh*.5),(xx,y+.06*math.sin(i*1.3+x*5),.8-hh+.02*math.sin(i*2))]
             b.add(v,[f for i in range(n) for f in((3*i+1,3*i+4,3*i+3,3*i),(3*i+2,3*i+5,3*i+4,3*i+1))],r.choice(('cloth0','cloth1','cloth2','cloth3','wimpel4','wimpel5','curtain','cloth1')),True); x+=ww+r.uniform(.04,.2)
-    for i in range(3): mk(f'WAESCHE_{i}',lambda b,i=i: wash(b,i))
+    for i in range(3): mk(f'WAESCHE_{i}',lambda b,i=i: leben_.leine(b,i+4,2.7,1.0,.8) if EK else wash(b,i))
+    if EK: [mk('WASH'+('_%d'%i if i else ''),lambda b,i=i: leben_.leine(b,i,3.0,1.45,.93)) for i in range(4)]; mk('AC_W',leben_.klima); [M.update({q:(M[q][0],0)}) for q in('SHOP_glass','SHOP_cafe')]
     def tuer(b,m):
         w,h=HD; X=w/2; reveal(b,w,h,0,'stone',.3); y=-.2; b.box(-X,y-.03,.15,X,y+.02,h,m); b.box(-X,-.3,0,X,.25,.15,'stone')
         for s in(-1,1): 
@@ -128,7 +129,7 @@ def ek_fassade(c,b,F,P_,loch,r,seed,stil,k,nb,f,fl,x0,xc,z0,z1,m,sc,haupt):
     def leben(d): # Bewohner: Markisen, Waesche, Klimageraete
         q=r.random()
         if q<.17: P_(f'EK_MARK_{seed%3 if r.random()<.6 else r.randrange(3)}',xc,z0)
-        elif q<.36: P_('WASH',xc,z0+.05)
+        elif q<.36: P_(('WASH','WASH_1','WASH_2','WASH_3')[(seed*7+k*3+f*5)%4],xc,z0+.05)
         if r.random()<.45: P_('AC',xc+r.choice((-1.15,1.15)),z0+2.15) if r.random()<.5 else P_('AC',xc+r.choice((-1.05,1.05)),z0+.02,0)
     if stil==0:
         if (sym+seed)%3!=2 or nb<3: breit(('DM_a','DM_b')[t<.3],dm_,.05); P_('BM_box' if t>.72 else 'BM_wall' if (seed//3)%3 else 'BM_rail',xc,z0+.02); t<=.72 and leben(1)
@@ -141,7 +142,7 @@ def ek_fassade(c,b,F,P_,loch,r,seed,stil,k,nb,f,fl,x0,xc,z0,z1,m,sc,haupt):
         else: loch(x0,x0+BW,z0,z1,(xc-WF/2,xc+WF/2,z0+1.,z0+1.+WH),m); P_(('HW_auf_' if t<.5 else 'HW_zu_')+sc,xc,z0+1.); r.random()<.5 and P_('AC',xc+r.choice((-1.,1.)),z0+.25)
 SI=[0]; FEST=set()
 def ek_farben():
-    from mats import simple,h,glass
+    from mats import simple,h,glass; leben_.farben(simple,h)
     simple('alu_bronze',h('#4a3526'),.4,.5); simple('mark_hell',h('#d9cfb8'),.9); simple('mark_gruen',h('#3f6b4e'),.9); simple('mark_blau',h('#3d5f80'),.9); simple('mark_rost',h('#a2542f'),.9)
     simple('glas_bronze',h('#2c2a29'),.08,.0,noise=.05)
     for n,c in(('rot','#b3201c'),('blau','#1d4f9a'),('gelb','#e0a81c'),('gruen','#1c7a48')): simple('rek_'+n,h(c),.45,noise=.12)
@@ -554,7 +555,8 @@ def main():
                     for i in p.loop_indices: c_=me.vertices[me.loops[i].vertex_index].co; l[i].uv=((w_-c_.x)/(2*w_),(c_.z-z_)/h_)
     for u in use:
         if u.startswith('P_'): ME[u]=leute.mensch(u,**leute.LEUTE[u[2:]])
-    base=props.H; pl=props.load(); ME.update({a_:b_ for a_,b_ in pl.items() if a_ in use}) 
+    base=props.H; pl=props.load(); ME.update({a_:b_ for a_,b_ in pl.items() if a_ in use})
+    if EK: ME['AC']=M['AC_W'][0].mesh('AC',0)
     LG=HG+'/out/lager/kleinteile.blend' # importierte Kleinteile zwischenspeichern
     if os.path.exists(LG):
         with bpy.data.libraries.load(LG,link=False) as (vo,na): na.meshes=[q for q in vo.meshes if q in use and q not in ME]

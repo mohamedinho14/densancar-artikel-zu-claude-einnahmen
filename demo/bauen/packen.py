@@ -51,6 +51,7 @@ for f in sorted(glob.glob(Z+'/teile_*.npz')):
     j=json.load(open(f'{Z}/inst_{g}.json')) if not g.startswith('auto') else {}
     for i,n in enumerate(d['namen']):
         s=T==i; p,q,u,l,r=P[s],N[s],U[s],L[s],R[s]; W,M=rad(p,q,r) if g.startswith('auto') else (np.zeros(len(p),int),[]); e={}
+        if str(n).startswith('SHOP_'): l=np.where((p[:,:,1].max(1)<-.4)&(l==255),246,l) # Innenraum: leuchtet nachts
         for nm,z in(('fest',~np.isin(l,(254,249,247))),('glas',np.isin(l,(254,247))),('laub',l==249)):
             if z.any(): c=np.c_[np.full((z.sum()*3,3),255,'u1'),np.repeat(l[z],3).astype('u1')]; e[nm]=netz(B,p[z].reshape(-1,3),q[z].reshape(-1,3),c,u[z].reshape(-1,2),np.repeat(W[z],3))
         e['rad']=M; e['box']=[round(float(x),3) for x in(*p.reshape(-1,3).min(0),*p.reshape(-1,3).max(0))]; META['teile'][g][str(n)]=e

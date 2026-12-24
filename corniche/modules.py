@@ -128,6 +128,7 @@ def bogen(b,w=2.5,h=3.2):
     '''Erdgeschossbogen'''
     arch(b,w*.62,h*.8,.3,2,0); X=w*.31+.02
     for rr in(.0,.12): b.tube([((X+.1+rr)*math.cos(a),.03,.3+h*.8-.75+(X+.1+rr)*math.sin(a)*1.08) for a in [math.pi*i/20 for i in range(21)]],.05,'trim',7); [b.box(sd*(X+.1+rr)-.05,-.02,.1,sd*(X+.1+rr)+.05,.08,.3+h*.8-.75,'trim') for sd in(-1,1)]
+EINR=None # andere Ladeneinrichtung (gasse/leben.py)
 def build(rng=random.Random(4)):
     M={}
     def mk(n,f,bv=.008): b=MB(); f(b); M[n]=(b,bv)
@@ -211,6 +212,7 @@ def build(rng=random.Random(4)):
         b.quad((-X,y,dz),(X,y,dz),(X,y,h),(-X,y,h),'glass'); b.box(-.5,y-.02,.0,-.42,y+.02,dz,f); b.box(.42,y-.02,0,.5,y+.02,dz,f); b.box(-.42,y-.02,0,.42,y+.02,.12,f); b.box(-.42,y-.02,dz-.1,.42,y+.02,dz,f); b.quad((-.42,y,.12),(.42,y,.12),(.42,y,dz),(-.42,y,dz),'glass'); b.tube([(.34,y+.05,.9),(.34,y+.05,1.4)],.015,'alu',6)
         D=y-3.2; b.quad((-X-.3,D,0),(X+.3,D,0),(X+.3,D,h),(-X-.3,D,h),'shop_back'); b.quad((-X-.3,y,0.01),(X+.3,y,.01),(X+.3,D,.01),(-X-.3,D,.01),'shop_floor'); b.quad((-X-.3,D,h-.05),(X+.3,D,h-.05),(X+.3,y,h-.05),(-X-.3,y,h-.05),'shop_ceil'); [b.quad((sx,D,0),(sx,y,0),(sx,y,h),(sx,D,h),'shop_back') if sx<0 else b.quad((sx,y,0),(sx,D,0),(sx,D,h),(sx,y,h),'shop_back') for sx in(-X-.3,X+.3)]
         for i in range(3): b.box(-X+.4+i*.9,y-2.2,h-.12,-X+1.0+i*.9,y-.9,h-.08,'lamp')
+        if EINR: EINR(b,kind,X,y); return
         r=random.Random(3 if kind=='glass' else 5)
         for sd in(-1,1):
             for sh in range(4):
