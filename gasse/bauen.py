@@ -5,7 +5,7 @@ import bpy,shapely
 from shapely.geometry import Polygon,LineString,Point,box
 from shapely.ops import unary_union
 from mathutils import Matrix,Vector
-import mats,modules,gmats,schrift,tuktuk,cars2,leute,props
+import echt,mats,modules,gmats,schrift,tuktuk,cars2,leute,props
 from modules import reveal,room,casement,shutter
 from mb import MB
 from city import City,tri,sweep
@@ -147,7 +147,7 @@ def weg(E,name,V):
     from shapely.ops import linemerge
     m=linemerge([l for _,_,l,n in E if n==name]).intersection(V); m=max(getattr(m,'geoms',[m]),key=lambda g:g.length); return m if m.coords[0][1]>m.coords[-1][1] else LineString(m.coords[::-1])
 def main():
-    t0=time.time(); bpy.ops.wm.read_factory_settings(use_empty=True); mats.build(); gmats.build(); sc=bpy.context.scene; C=City(); r=C.r; V=box(-85,-105,85,125)
+    t0=time.time(); bpy.ops.wm.read_factory_settings(use_empty=True); mats.build(); gmats.build(); echt.materialien(); sc=bpy.context.scene; C=City(); r=C.r; V=box(-85,-105,85,125)
     E=[(e['c'],e['w'],LineString(P(e['p'])),e['n'][0]) for e in D['e'] if len(e['p'])>3]; hw=lambda c,w:(w/2 if c>4 else w/2+.8); road=unary_union([l.buffer(hw(c,w)) for c,w,l,_ in E]); names=[(n,l) for c,w,l,n in E if n]
     platz=road.buffer(.9,join_style=2)
     # Haeuser aus der Karte, dann Luecken zwischen den Strassen fuellen
@@ -190,7 +190,7 @@ def main():
     def vi(i,j):
         if (i,j) not in ix: x,y=x0+i*st,y0+j*st; ix[i,j]=len(vs); vs.append((x,y,hz(x,y)))
         return ix[i,j]
-    fs=[(vi(i,j),vi(i+1,j),vi(i+1,j+1),vi(i,j+1)) for i,j in ok]; g.add(vs,fs,'gasse',True); C.big.append((g.mesh('gassenboden',0),(1,1,1,1))); w=MB(); w.quad((x0,y0,-.022),(x1,y0,-.022),(x1,y1,-.022),(x0,y1,-.022),'pfuetze'); C.big.append((w.mesh('pfuetzen',0),(1,1,1,1)))
+    fs=[(vi(i,j),vi(i+1,j),vi(i+1,j+1),vi(i,j+1)) for i,j in ok]; g.add(vs,fs,'gasse',True); C.big.append((g.mesh('gassenboden',0),(1,1,1,1))); w=MB(); w.quad((x0,y0,-.044),(x1,y0,-.044),(x1,y1,-.044),(x0,y1,-.044),'pfuetze'); C.big.append((w.mesh('pfuetzen',0),(1,1,1,1)))
     # Hauptgasse
     HA=LineString(P(WEG)) if WEG else weg(E,'شارع فرنسا',V); rest=[l for c,w,l,_ in E]; free=V.difference(FP.buffer(.35))
     M=bauteile(); M['TUKTUK']=(tuktuk.tuktuk(),0); M['TUKTUK2']=(tuktuk.tuktuk(0),0); M['CAR_TAXI']=(cars2.car('taxi'),0); M['CAR_HATCH']=(cars2.car('hatch'),0)
@@ -235,6 +235,7 @@ def main():
     xs_,ys_,as_=an(S0-9.5,-dw+1.55); bes.append((xs_,ys_,1.5)); C.put('FALAFEL',xs_,ys_,.0,as_); C.put('P_mama' if ORT=='gasse' else 'P_verkaeufer',*an(S0-9.75,-dw+.72)[:2],.0,as_+math.pi/2+.1)
     for s,off,da in((S0+15,-1.6,.05),(S0-22,1.75,math.pi-.04),(S0-31,-1.7,.08),(S0+27,1.7,math.pi),(S0-44,1.6,math.pi+.1),(S0+40,-1.5,0)): stell('TUKTUK2',s,off,da,r.choice(COL)) and da and C.inst.append(('P_fahrer2',C.inst[-1][1]@Matrix.Translation((.13,0,.74)),(1,1,1,1)))
     stell('CAR_TAXI',S0-14.5,1.85,math.pi+.02,mats.h('#111112'),rad=2.)
+    stell('PH_covered_car',S0-24.5,-1.75,.03,rad=2.1); stell('PH_covered_car',S0+33,1.7,math.pi,rad=2.1)
     for l in lines[1:]:
         s=6
         while s<l.length-5: stell(r.choice(('TUKTUK2','TUKTUK2','CAR_HATCH','CAR_TAXI')),s,r.choice((-1.7,1.7)),r.choice((0,math.pi)),r.choice(COL),l,2.2); s+=r.uniform(14,26)
@@ -245,7 +246,7 @@ def main():
     # Fussgaenger
     for s,off,da,who in((S0-13,-.6,math.pi,'frau1'),(S0-12.6,-.2,0,'junge'),(S0-16.5,.3,0,'mann1'),(S0-25,-.4,math.pi,'mann1'),(S0-12.0,-1.7,.9,'mann4'),(S0-8.15,-dw+2.2,-math.pi/2-.4,'mann2'),(S0-20,1.0,math.pi,'frau2'),(S0-27,.8,0,'frau1'),(S0+7,-1.6,0,'mann1'),(S0+12,1.9,math.pi,'frau2'),(S0-34,.2,0,'mann4'),(S0-30,1.1,0,'junge'),(S0-1.9,-2.2,.8,'bolya'),(S0+4,2.1,math.pi,'frau1'),(S0+20,.2,0,'mann1'),(S0-40,.9,0,'frau1'),(S0-42,-.7,math.pi,'mann4'),(S0-37,-1.9,1.4,'mann2'),(S0-48,.5,0,'mann1'),(S0-52,-.4,math.pi,'frau2'),(S0-33,2.2,-1.5,'bolya'),(S0+31,-.6,math.pi,'junge'),(S0+35,.7,0,'mann4')): x,y,a=an(s,off); C.put('P_'+who,x,y,hz(x,y)*.5,a+da,(1,1,1,1),1 if who not in('frau1','frau2') else .95)
     # Kleinteile an den Hauswaenden
-    PHS=['small_lpg_tank','old_tyre','cement_bag','cardboard_box_01','trashbag','plastic_crate_02','wooden_crate_01','barrel_03','potted_plant_04','wicker_basket_01','wooden_stool_01','trashbag','plastic_crate_02','cardboard_box_01','cardboard_box_01','potted_plant_04','trashbag','small_lpg_tank','old_tyre']
+    PHS=['small_lpg_tank','old_tyre','cement_bag','cardboard_box_01','trashbag','plastic_crate_02','wooden_crate_01','barrel_03','potted_plant_04','wicker_basket_01','wooden_stool_01','plastic_jerrycan','hand_truck','plastic_crate_01','plastic_crate_03','propane_tank','rusted_wheel_rim_01','plastic_bottle_gallon','compost_bags','painted_wooden_chair_01','oil_tin','gallinera_chair','wooden_table_02','painted_wooden_bench','gallinera_table','cardboard_box_01','trashbag','plastic_crate_01','wooden_crate_01','can_rusted','plastic_crate_03']
     for l in lines:
         for sd in(-1,1):
             s=1.
@@ -258,12 +259,12 @@ def main():
                 if any(math.dist(q[:2],e[:2])<e[2]+.3 for e in bes): continue
                 for z in range(r.choice((1,1,2,3))): C.put('PH_'+r.choice(PHS),q.x+r.uniform(-.45,.45),q.y+r.uniform(-.45,.45)*.3,0,r.uniform(0,6.3))
     # Muell, Steinchen, Papier, Blaetter, Zigaretten auf dem Boden, Kanaldeckel, Flicken
-    lit=MB(); MT=['pvc','cloth1','wimpel0','wimpel3','wimpel4','leaf','falafel','brot','concrete','kabel']; quer=[l for l in lines]
+    lit=MB(); MT=['pvc','cloth1','cloth1','wimpel4','leaf','leaf_dead','leaf_dead','falafel','brot','concrete','concrete','kabel','wimpel0','cloth2']; quer=[l for l in lines]
     for l in quer:
         for _ in range(int(l.length*(34 if l is HA else 9))):
             s=r.uniform(0,l.length-.5); off=r.choice((-1,1))*3.9*r.random()**.45; x,y,a=an(s,off,l); t=r.random()
             if not free.contains(Point(x,y)): continue
-            z=hz(x,y)+.006; g_=r.uniform(.012,.05); w_=r.uniform(0,6.28); ca,sa=math.cos(w_),math.sin(w_)
+            z=hz(x,y)+.006; g_=r.uniform(.008,.034); w_=r.uniform(0,6.28); ca,sa=math.cos(w_),math.sin(w_)
             if t<.5: # Stein
                 k_=5; vv=[(x+g_*.6*math.cos(j*math.tau/k_+w_)*r.uniform(.7,1.2),y+g_*.6*math.sin(j*math.tau/k_+w_)*r.uniform(.7,1.2),z-.004) for j in range(k_)]+[(x,y,z+g_*.55)]; lit.add(vv,[(j,(j+1)%k_,k_) for j in range(k_)],r.choice(('concrete','concrete','ziegel','falafel')))
             else: # Papier, Folie
@@ -271,7 +272,7 @@ def main():
     for q in range(6,int(HA.length),17):
         x,y,a=an(q,.4 if q%2 else -.9)
         if not free.contains(Point(x,y)): continue
-        z=max(hz(x+u,y+v) for u in(-.35,0,.35) for v in(-.35,0,.35))-.006; lit.lathe([(.36,z-.08),(.36,z),(.31,z+.004),(.3,z-.004),(0,z-.004)],'rost',26,(x,y,0)); [lit.box(x-.25,y-.23+j*.09,z-.004,x+.25,y-.2+j*.09,z+.003,'rost') for j in range(6)]
+        C.put('PH_water_manhole_cover',x,y,hz(x,y)+.004,q)
     C.big.append((lit.mesh('kleinmuell',0),(1,1,1,1)))
     # Ferne Umgebung
     f=MB(); fv=[]; CO=['#b98d6b','#a87a5c','#c7b7a2','#b7a486','#cdb48c']; far=[]
@@ -317,7 +318,7 @@ def main():
     AZ=math.radians(float(os.environ.get('AZ','268'))); EL=math.radians(float(os.environ.get('EL','50'))); mp.inputs['Rotation'].default_value=(0,0,-(AZ-math.radians(180-360*.612)))
     su=bpy.data.lights.new('sonne','SUN'); su.energy=7.5; su.color=(1,.86,.68); su.angle=math.radians(.6); so=bpy.data.objects.new('sonne',su); sc.collection.objects.link(so); so.rotation_euler=Vector((-math.cos(AZ)*math.cos(EL),-math.sin(AZ)*math.cos(EL),-math.sin(EL))).to_track_quat('-Z','Y').to_euler()
     pl=bpy.data.lights.new('stand','POINT'); pl.energy=28; pl.color=(1,.8,.55); pl.shadow_soft_size=.05; po=bpy.data.objects.new('stand',pl); po.location=(xs_,ys_,2.0); sc.collection.objects.link(po)
-    sc.render.engine='CYCLES'; c=sc.cycles; c.device='CPU'; c.use_denoising=True; c.max_bounces=6; c.transparent_max_bounces=12; c.sample_clamp_indirect=4; c.caustics_reflective=c.caustics_refractive=False; sc.render.use_persistent_data=True; sc.view_settings.view_transform='AgX'; sc.view_settings.exposure=.95; sc.view_settings.look='AgX - Medium High Contrast'
+    sc.render.engine='CYCLES'; c=sc.cycles; c.device='CPU'; c.use_denoising=True; c.max_bounces=6; c.transparent_max_bounces=12; c.sample_clamp_indirect=4; c.caustics_reflective=c.caustics_refractive=False; sc.render.use_persistent_data=True; sc.view_settings.view_transform='AgX'; sc.view_settings.exposure=float(os.environ.get('BEL','.8')); sc.view_settings.look='AgX - Punchy' if os.environ.get('LOOK')=='p' else 'AgX - Medium High Contrast'; echt.kamera(sc)
     cam={}
     def kam(n,s,off,z,s2,off2,z2,f): x,y,_=an(s,off); u,v,_=an(s2,off2); cam[n]=((x,y,z),(u,v,z2),f)
     kam('gasse',S0+7.5,-.9,1.7,S0-20,.3,2.6,24); kam('umm_karim',S0-10.7,min(dv-.5,-dw+4.6),1.6,S0-9.75,-dw+1.1,1.3,33); kam('tuktuk',S0-5.2,-.5,1.35,S0+.4,.6,.95,32); kam('spieler',S0+5.2,1.2,2.1,S0-14,.3,1.2,26); kam('oben',S0+13,.9,11.5,S0-16,-.2,1.,24)

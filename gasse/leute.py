@@ -118,7 +118,12 @@ def kopftuch(V,NT=72):
         r=(np.roll(r,1)+2*r+np.roll(r,-1))/4; R.append(np.c_[D[:,0]*r,np.full(NT,y),D[:,1]*r+cz]); r0=r
     y=np.full(NT,ys[-1]); r=r0
     for k in range(9):
-        r=r+.12; p=D*r[:,None]; d=np.hypot(p[:,None,0]-H[None,:,0],p[:,None,1]-H[None,:,1]); hh=np.where((d<.32)&(B[None,:,1]<ys[-1]+.1),B[None,:,1],-99).max(1)+.27+.05*np.sin(th*9+k*.35)*min(1,k/6); y=np.minimum(np.maximum(hh,y-.3),y-.01); y=(np.roll(y,1)+2*y+np.roll(y,-1))/4; R.append(np.c_[p[:,0],y,p[:,1]+cz])
+        r=r+.12; p=D*r[:,None]; d=np.hypot(p[:,None,0]-H[None,:,0],p[:,None,1]-H[None,:,1]); hh=np.where((d<.32)&(B[None,:,1]<ys[-1]+.1),B[None,:,1],-99).max(1)+.27+.05*np.sin(th*9+k*.35)*min(1,k/6); y=np.minimum(np.maximum(hh,y-.3),y-.01); y=(np.roll(y,1)+2*y+np.roll(y,-1))/4
+        if k>2:
+            q=y
+            for _ in range(8*(k-2)): q=(np.roll(q,1)+2*q+np.roll(q,-1))/4
+            y=np.maximum(q,np.where(hh>-50,hh-.05,-99))
+        R.append(np.c_[p[:,0],y,p[:,1]+cz])
     v=np.concatenate([[[0,top+.12,cz]]]+R); F=[([0,1+a,1+(a+1)%NT],[0,0,0]) for a in range(NT)]
     for k in range(len(R)-1):
         for a in range(NT):

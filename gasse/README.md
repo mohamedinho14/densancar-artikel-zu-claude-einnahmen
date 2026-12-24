@@ -47,3 +47,11 @@ Echt sind an beiden Orten Straßenverlauf und Straßennamen sowie Umrisse und H�
 
 Die Höhen sind aus Satellitenbildern geschätzt. Fassaden, Farben und Läden sind erfunden, bis es freie Fotos davon gibt. Die Bilder `oben`, `spieler`, `umm_karim` und `tuktuk` zeigen noch den Stand vor den echten Umrissen.
 Neu holen: `python tools/umrisse.py`.
+
+## Fotorealistische Schicht (`echt.py`)
+
+- Wände, Beton, Ziegel und Boden aus gescannten Oberflächen (Poly Haven, CC0) mit Relief, abgeplatztem Putz und Schmutz
+- runde, abgestoßene Kanten, Staub und Rost auf allen Teilen
+- Dunst nach Entfernung, Überstrahlung, Tiefenschärfe, leichtes Bildkorn
+
+Diese Schicht gilt für die Blender-Bilder. Für Unreal ist sie noch nicht neu exportiert und geprüft.
