@@ -114,7 +114,7 @@ def rund_limousine(taxi=0,seed=1,deko=1,kappen=(1,1,1,0)):
         a=Vector(KK(.012,v0*st/.62)); e=Vector(KK(.27,v0-.36)); n=Vector((.012,0,.016)); rail(b,[tuple(a),tuple(a+n*1.3),tuple(a.lerp(e,.55)+n*.9)],.0055,'kunststoff',6); rail(b,[tuple(Vector(KK(.27-.24*t,v0-.36+.42*t))+n*.35) for t in lin(-.12,.85,10)],.0055,'gummi',6); b.lathe([(.014,-.012),(.014,.014),(0,.02)],'kunststoff',10,tuple(a))
     # Leuchten vorn
     for sd in(1,-1):
-        P=lamp if sd>0 else mv(lamp); haut(b,P.buffer(-.002),lambda p,s:B(p,s,-.003),'klarglas',.03,1,None,0,0); haut(b,P.buffer(.004),lambda p,s:B(p,s,-.085),'reflektor',.03,1,None,0,0); saum(b,P,lambda p,s:B(p,s,-.004),.0045,'dichtung',1)
+        P=lamp if sd>0 else mv(lamp); haut(b,P.buffer(-.002),lambda p,s:B(p,s,-.003),'klarglas',.03,1,None,0,0); haut(b,P.buffer(.004),lambda p,s:B(p,s,-.085),'lampengrund',.03,1,None,0,0); saum(b,P,lambda p,s:B(p,s,-.004),.0045,'dichtung',1)
         for q_ in (P,): c0=[B(p,s,-.004) for p,s in shapely.segmentize(q_,.03).exterior.coords]; c1=[B(p,s,-.085) for p,s in shapely.segmentize(q_,.03).exterior.coords]; n=len(c0); b.add(c0+c1,[(i,(i+1)%n,n+(i+1)%n,n+i) for i in range(n)],'kunststoff',False)
         for p,s,q,m in((.475,.76,.050,'birne'),(.625,.80,.047,'birne'),(.755,.845,.030,'blinkglas')): c=B(sd*p,s,-.062); b.M=O@Matrix.Translation(c)@Matrix.Rotation(math.pi/2,4,'Y'); b.lathe([(q,.018),(q*.86,-.008),(q*.55,-.026),(q*.2,-.034),(0,-.034)],'reflektor',28); b.lathe([(q*1.08,.016),(q*1.08,.022),(q,.022),(q,.016)],'kunststoff',28); b.lathe([(0,-.03),(.012,-.026),(.012,.0),(0,.008)],m,12); b.M=O
         P=neb[(sd+1)//2]; haut(b,P,lambda p,s:B(p,s,-.018),'streuglas',.03,1,None,0,0); haut(b,P,lambda p,s:B(p,s,-.045),'reflektor',.03,1,None,0,0)
@@ -172,8 +172,9 @@ def materialien():
     ob=lambda s:s.n('ShaderNodeTexCoord').outputs['Object']; HG=os.path.dirname(os.path.abspath(__file__))
     tuktuk2.lack('lack_flick',None,1.1,.35,1.)
     s=N('kappe'); o=ob(s); c,r_,m=tuktuk2.dreck(s,s.mix(s.ramp(s.noise(o,30,6,.7),.6,.66),h('#a7a9a8'),h('#4d4b47')),o,.38,1.); s.pbr(c,r_,None,.35)
+    s=N('lampengrund'); s.pbr(h('#9a9c9b'),.33,None,.85)
     s=N('teppich'); o=ob(s); s.pbr(s.mix(s.noise(o,60,4),h('#5e1216'),h('#8c2226')),.95,s.bump(s.noise(o,300,3),.8,.006))
-    s=N('klarglas'); o=ob(s); p=s.pbr(s.mix(s.math('MULTIPLY',s.ramp(s.noise(o,9,8,.7),.4,.75),.7),h('#f1f3f0'),h('#cbbd92')),s.math('ADD',.05,s.math('MULTIPLY',s.ramp(s.noise(o,9,8,.7),.4,.75),.3)),None); p.inputs['Transmission Weight'].default_value=1.; p.inputs['IOR'].default_value=1.08
+    s=N('klarglas'); o=ob(s); g=s.n('ShaderNodeBsdfGlossy',{'Roughness':.03,'Color':(1,1,1,1)}); tr=s.n('ShaderNodeBsdfTransparent',{'Color':(.93,.94,.92,1)}); di=s.n('ShaderNodeBsdfDiffuse',{'Color':h('#cfc6a8')}); F=s.n('ShaderNodeFresnel',{'IOR':1.6}); m1=s.n('ShaderNodeMixShader',{0:s.math('ADD',.06,F.outputs[0]),1:tr.outputs[0],2:g.outputs[0]}); st=s.math('ADD',.07,s.math('MULTIPLY',s.ramp(s.noise(o,9,8,.7),.4,.75),.26)); m2=s.n('ShaderNodeMixShader',{0:st,1:m1.outputs[0],2:di.outputs[0]}); au=[x for x in s.t.nodes if x.type=='OUTPUT_MATERIAL'] or [s.n('ShaderNodeOutputMaterial')]; s.t.links.new(m2.outputs[0],au[0].inputs[0]) # vergilbtes Scheinwerferglas
     # Windschutzscheibe: Staub, nur im Wischerbereich sauber
     s=N('windschutz'); o=ob(s); X=s.n('ShaderNodeSeparateXYZ',{0:o}).outputs; M=lambda op,a,b_:s.math(op,a,b_); D=None
     for y0 in(.05,.50): d=M('POWER',M('ADD',M('POWER',M('SUBTRACT',X[1],y0),2.),M('POWER',M('MULTIPLY',M('SUBTRACT',X[2],.95),1.45),2.)),.5); D=d if D is None else M('MINIMUM',D,d)

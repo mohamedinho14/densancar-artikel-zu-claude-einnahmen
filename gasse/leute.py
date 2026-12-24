@@ -2,6 +2,8 @@
 MakeHuman: x = links, y = oben, z = vorne, 1 = 10 cm. Ausgabe: x = vorne, z = oben, Meter."""
 import os,json,re,math,glob
 import numpy as np
+import haare
+HAARE={}; AUGE={}
 HG=os.path.dirname(os.path.abspath(__file__)); MH=HG+'/mh'
 def find(n):
     g=glob.glob(f'{MH}/**/{glob.escape(n)}',recursive=True); assert g,n; return g[0]
@@ -139,15 +141,29 @@ def netz(name,sets,mats_):
     me.from_pydata(vs,[],fs); l=me.uv_layers.new(name='UVMap'); l.data.foreach_set('uv',[c for u in uv for c in u]); me.polygons.foreach_set('material_index',mi); me.polygons.foreach_set('use_smooth',[True]*len(fs))
     for m in ms: me.materials.append(m)
     z=min(p[2] for p in vs); return me,z
-def mit_robe(name,S):
+def falten(r,art,E,koerper):
+    """Legt echte Falten in den Stoff. E: Augenmitte, koerper: BVH der Haut (alles in Metern, x vorne, z oben)"""
+    from mathutils import Vector
+    n=len(r.vertices); P=np.empty(n*3); r.vertices.foreach_get('co',P); P=P.reshape(-1,3); N=np.empty(n*3); r.vertices.foreach_get('normal',N); N=N.reshape(-1,3); q=P-np.array(E); x,y,z=q.T; rn=haare.rausch; ss=haare.ss; grat=lambda a:(.5+.5*np.sin(a))**1.7
+    if art=='tuch_':
+        rho=np.sqrt((y/.060)**2+((z+.013)/.092)**2); kopf=ss(z,-.150,-.105); eng=np.where(x>-.10,np.clip(1.9-rho,0,1),0)*kopf
+        for i in np.nonzero(kopf>.01)[0]: # am Gesicht liegt das Tuch an, hinten bleibt Platz fuer die Haare
+            c,nn,_,d=koerper.find_nearest(Vector(P[i]),.08)
+            if c is None: continue
+            ziel=np.array(c)+np.array(nn)*(.0045+.013*(1-eng[i])); P[i]+=(ziel-P[i])*kopf[i]*(.45+.5*eng[i])
+        w1=rho*11+rn(P,26,1)*1.1+y*18; w2=np.hypot(y+.045,(z+.10)*1.25)*150+rn(P,17,2)*1.5; h=kopf*(.0036*grat(w1)*ss(rho,1.02,1.35)+.0012*rn(P,75,3))+(1-kopf)*(.0125*grat(w2)*(.55+.45*rn(P,11,4))+.0022*rn(P,55,5))
+    else:
+        t=ss(-z,.45,1.15); w=np.arctan2(y,x+.02)*13+rn(P*np.array([1,1,.35]),7,6)*2.4; h=.016*grat(w)*t+(1-.6*t)*.010*(1-np.abs(rn(P*np.array([1,1,.7]),13,7)))**2+.0025*rn(P,38,8)
+    P+=N*h[:,None]; r.vertices.foreach_set('co',P.ravel()); r.update()
+def mit_robe(name,S,E=(0,0,1.6)):
     """Stoffteile (Galabeya, Kopftuch) dick machen, neu vernetzen und glaetten; danach mit dem Rest verbinden"""
     import bpy,bmesh
-    O=[x for x in S if not x[3].name.startswith(('robe_','tuch_'))]; sc=bpy.context.scene; me,z=netz(name,O,None); bm=bmesh.new(); bm.from_mesh(me)
-    for pre,dick,vox,it,rate in(('robe_',.014,.009,14,.3),('tuch_',.008,.005,16,.35)):
+    O=[x for x in S if not x[3].name.startswith(('robe_','tuch_'))]; sc=bpy.context.scene; me,z=netz(name,O,None); from mathutils.bvhtree import BVHTree; kb,_=netz('k_',S[:1],None); BV=BVHTree.FromPolygons([v.co[:] for v in kb.vertices],[p.vertices[:] for p in kb.polygons]); bm=bmesh.new(); bm.from_mesh(me)
+    for pre,dick,vox,it,rate in(('robe_',.012,.0075,10,.6),('tuch_',.005,.0036,12,.8)):
         R=[x for x in S if x[3].name.startswith(pre)]
         if not R: continue
         a,_=netz(name+pre,R,None); o=bpy.data.objects.new('tmp',a); sc.collection.objects.link(o); q=o.modifiers.new('s','SOLIDIFY'); q.thickness=dick; q.offset=0; q=o.modifiers.new('r','REMESH'); q.mode='VOXEL'; q.voxel_size=vox; q.use_smooth_shade=True; q=o.modifiers.new('g','SMOOTH'); q.factor=.5; q.iterations=it; q=o.modifiers.new('d','DECIMATE'); q.ratio=rate
-        r=bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(o); k=len(me.materials); me.materials.append(R[0][3]); vs=[bm.verts.new(v.co) for v in r.vertices]
+        r=bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(o); falten(r,pre,E,BV); k=len(me.materials); me.materials.append(R[0][3]); vs=[bm.verts.new(v.co) for v in r.vertices]
         for p in r.polygons:
             try: f=bm.faces.new([vs[i] for i in p.vertices]); f.material_index=k; f.smooth=True
             except ValueError: pass
@@ -161,17 +177,26 @@ def bildmat(n,dif,nor=None,tint=(1,1,1,1),ro=.8,alpha=False,sub=0.):
     nm=None
     if nor: i2=bpy.data.images.load(nor,check_existing=True); i2.colorspace_settings.name='Non-Color'; nm=s.n('ShaderNodeNormalMap',{'Color':s.n('ShaderNodeTexImage',{'Vector':uv},image=i2).outputs[0],'Strength':1.}).outputs[0]
     elif not dif: g=s.n('ShaderNodeTexCoord').outputs['Object']; nm=s.bump(s.math('ADD',s.noise(s.map(g,(1,1,.25)),7,4),s.math('MULTIPLY',s.noise(g,300,1),.03)),.3,.03)
+    if n.startswith('kl_') and not alpha: # Stoff: Gewebe, Zugfalten, verwaschen, leichte Flecken
+        g=s.n('ShaderNodeTexCoord').outputs['Object']; X=s.n('ShaderNodeSeparateXYZ',{0:uv}).outputs; ge=s.math('MULTIPLY',s.math('SINE',s.math('MULTIPLY',X[0],5200.)),s.math('SINE',s.math('MULTIPLY',X[1],5200.))); f1=s.math('ABSOLUTE',s.math('SUBTRACT',s.noise(s.map(g,(1.2,1.2,.75)),7.,4,.5),.5)); f2=s.noise(s.map(g,(1,1,.5)),16,4,.55)
+        hh=s.math('ADD',s.math('ADD',s.math('MULTIPLY',s.math('MINIMUM',f1,.09),6.),s.math('MULTIPLY',f2,.5)),s.math('MULTIPLY',ge,.012)); q={'Height':hh,'Strength':.75,'Distance':.012}
+        if nm is not None: q['Normal']=nm
+        nm=s.n('ShaderNodeBump',q).outputs[0]; from mats import h; c=s.mix(s.math('MULTIPLY',s.ramp(s.noise(g,3.5,6,.65),.4,.75),.28),c,s.mix(.6,c,h('#a89c8c'))); c=s.mix(s.math('MULTIPLY',s.math('SUBTRACT',.09,s.math('MINIMUM',f1,.09)),4.),c,s.mix(1,c,(.55,.55,.55,1),'MULTIPLY')); ro=.88
     p=s.pbr(c,ro,nm)
+    if n.startswith('kl_') and not alpha: p.inputs['Sheen Weight'].default_value=.25; p.inputs['Sheen Roughness'].default_value=.5
     if alpha: s.t.links.new(t.outputs[1],p.inputs['Alpha'])
     if sub: p.inputs['Subsurface Weight'].default_value=sub; p.inputs['Subsurface Radius'].default_value=(.02,.008,.004); p.inputs['Subsurface Scale'].default_value=.6
     return s.m
-def mensch(name,haltung='steht',sex='male',age='young',weight=0.,muscle=0.,afr=.35,kleid=(),haar=None,haut=None,braue='eyebrow001',bart=0,galabeya=None,tuch=None,tint={},alter=0.,hauttint=(.78,.62,.5,1),kopf=None):
+def mensch(name,haltung='steht',sex='male',age='young',weight=0.,muscle=0.,afr=.35,kleid=(),haar=None,haut=None,braue='eyebrow001',bart=0,galabeya=None,tuch=None,tint={},alter=0.,hauttint=(.78,.62,.5,1),kopf=None,form={},stil=None,haarfarbe=(.012,.008,.006),grau=0.,fein=False):
     """kleid: Namen von mhclo-Teilen. galabeya/tuch: Farbe oder None"""
     from mats import h
     V=body(sex,age,weight,muscle,afr); V=V+(body(sex,'old',weight,muscle,afr)-V)*alter if alter else V; P={'dreh':1.2,**POSE[haltung]}; 
     if kopf: P['head']=kopf
+    for k_,w_ in form.items():
+        for n_ in (('l-'+k_[2:],'r-'+k_[2:]) if k_.startswith('b-') else (k_,)): target(V,n_+'.target',w_)
+    if stil is not None: haar=None; braue=None
     parts=[]; dele=set()
-    for c in list(kleid)+[haar,braue]+['low-poly']:
+    for c in list(kleid)+[haar,braue]+(['eyelashes01'] if stil is not None else [])+['low-poly']:
         if not c: continue
         p,w,t,F,di,no,de=cloth(find(c+'.mhclo'),V); dele|=de; parts.append((c,p,w,t,F,di,no))
     if haut is None: haut={'male':'young_lightskinned_male_diffuse','female':'young_lightskinned_female_diffuse'}[sex]
@@ -183,32 +208,39 @@ def mensch(name,haltung='steht',sex='male',age='young',weight=0.,muscle=0.,afr=.
     if tuch:
         hv,hw,hf=kopftuch(V); parts.append(('tuch',hv,hw,np.zeros((1,2)),hf,None,None))
     body_=[f for f in body_ if not all(q in dele for q in f[0])]
-    pv=pose(V,[(V,W0)]+[(p,w) for _,p,w,*_ in parts],P); S=[(pv[0],BT,body_,bildmat('haut_'+haut+str(hauttint[0]),find(haut+'.png'),None,hauttint,.55,sub=.12))]
+    pv=pose(V,[(V,W0)]+[(p,w) for _,p,w,*_ in parts],P); S=[(pv[0],BT,body_,(haare.haut('hautf_'+haut+str(hauttint[0]),find(haut+'.png'),hauttint) if stil is not None else bildmat('haut_'+haut+str(hauttint[0]),find(haut+'.png'),None,hauttint,.55,sub=.12)))]
     for (c,p,w,t,F,di,no),q in zip(parts,pv[1:]):
         if c in('robe','tuch'): col=galabeya if c=='robe' else tuch; m=bildmat(f'{c}_{col}',None,None,h(col.strip('|'))[:3]+((.5,) if '|' in col else (1,)),.9)
-        elif c=='low-poly': m=bildmat('auge',find('brown_eye.png'),None,(1,1,1,1),.1)
+        elif c=='eyelashes01': m=bildmat('kl_wimper',di,None,(.05,.04,.04,1),.6,alpha=True)
+        elif c=='low-poly': m=bildmat('auge',find('brown_eye.png'),None,(.80,.76,.72,1),.16); w_=[x for x in m.node_tree.nodes if x.type=='BSDF_PRINCIPLED'][0]; w_.inputs['Coat Weight'].default_value=1.; w_.inputs['Coat Roughness'].default_value=.015
         else: tt=tint.get(c,(1,1,1,1)); m=bildmat('kl_'+c+str(tt[0])+str(tt[2]),di,no,tt,.75 if c!=haar else .5,alpha=c in(haar,braue))
         S.append((q,t,F,m))
     me,z=netz(name,S,None); import mathutils
-    if galabeya or tuch: me,z=mit_robe(name,S)
-    if haltung!='fahrer': me.transform(mathutils.Matrix.Translation((0,0,-z)))
-    else: r=V[SK['joints']['upperleg01.L____head']].mean(0)*.1; me.transform(mathutils.Matrix.Translation((-r[2],0,-r[1]))) # Huefte auf Null
+    E0=(V[SK['joints']['eye.L____head']].mean(0)+V[SK['joints']['eye.R____head']].mean(0))/2; e_=pose(V,[(np.array([E0]),W0[[int(np.argmin(((V-E0)**2).sum(1)))]])],P)[0][0]
+    if galabeya or tuch: me,z=mit_robe(name,S,(e_[2]*.1,e_[0]*.1,e_[1]*.1))
+    r=V[SK['joints']['upperleg01.L____head']].mean(0)*.1; vers=(0,0,-z) if haltung!='fahrer' else (-r[2],0,-r[1]) # Fahrer: Huefte auf Null
+    me.transform(mathutils.Matrix.Translation(vers))
+    if stil is not None:
+        BO=[BF[i] for i in region(['body'])]; E=(V[SK['joints']['eye.L____head']].mean(0)+V[SK['joints']['eye.R____head']].mean(0))/2; rng=np.random.default_rng(len(name)*7+3); K=[f for f in BO if V[f[0]][:,1].min()>E[1]-2.2]; te=haare.straehnen(V,pv[0],K,E,haare.STIL[stil],rng,normals(V,BO),normals(pv[0],BO))
+        HAARE[name]=haare.kurven('H_'+name,te,haare.haarmat('haar_'+name,haarfarbe,grau),vers)
+        q=pose(V,[(np.array([E]),W0[[int(np.argmin(((V-E)**2).sum(1)))]])],P)[0][0]; AUGE[name]=(q[2]*.1+vers[0],q[0]*.1+vers[1],q[1]*.1+vers[2])
     return me
 SHOE='shoes02'
 DU=(.16,.13,.12,1)
+KARIM={'nose-hump-incr':.45,'nose-scale-vert-incr':.25,'nose-width2-incr':.3,'nose-point-width-incr':.25,'b-eye-scale-incr':.25,'mouth-lowerlip-volume-incr':.45,'mouth-upperlip-volume-incr':.3,'chin-width-incr':.25,'b-cheek-bones-incr':.35,'b-cheek-volume-decr':.45,'head-oval':.4,'l-eye-corner2-down':.15,'mouth-angles-up':.15,'nose-trans-in':.12}
 LEUTE={
- 'karim':dict(kleid=('namuhekam_male_polo_shirt','cortu_cargo_pants','shoes04'),haar='short04',weight=-.25,muscle=.1,tint={'namuhekam_male_polo_shirt':(.5,.1,.08,1),'short04':DU}),
- 'karim_fahrer':dict(haltung='fahrer',kleid=('namuhekam_male_polo_shirt','cortu_cargo_pants','shoes04'),haar='short04',weight=-.25,muscle=.1,tint={'namuhekam_male_polo_shirt':(.5,.1,.08,1),'short04':DU}),
- 'fahrer2':dict(haltung='fahrer',kleid=('toigo_basic_tucked_t-shirt','toigo_wool_pants','shoes04'),haar='short04',weight=.2,tint={'toigo_basic_tucked_t-shirt':(.25,.3,.4,1),'short04':DU}),
- 'mama':dict(haltung='kocht',sex='female',weight=.5,muscle=-.6,alter=.3,haut='middleage_lightskinned_female_diffuse',galabeya='#5c4270',tuch='#c9a3a8',kleid=('shoes03',)),
- 'verkaeufer':dict(haltung='kocht',kleid=('toigo_basic_tucked_t-shirt','cortu_cargo_pants','shoes04'),haar='short01',weight=.45,afr=.45,tint={'toigo_basic_tucked_t-shirt':(.55,.52,.45,1),'short01':DU}),
- 'mann1':dict(haltung='geht',kleid=('male_casualsuit03','shoes03'),haar='short04',weight=.2,tint={'short04':DU}),
- 'mann2':dict(haltung='steht',haut='old_lightskinned_male_diffuse',age='old',galabeya='#b9b2a0|',kleid=('shoes03',),haar='short01',weight=.5,tint={'short01':(1.6,1.6,1.6,1)}),
- 'mann3':dict(haltung='sitzt',haut='old_lightskinned_male_diffuse',age='old',galabeya='#7d8a94',kleid=('shoes03',),haar='short01',weight=.35,tint={'short01':(1.3,1.3,1.3,1)}),
- 'mann4':dict(haltung='handy',kleid=('male_casualsuit06','shoes02'),haar='short01',afr=.5,tint={'short01':DU,'male_casualsuit06':(.8,.8,.78,1)}),
- 'mann5':dict(haltung='sitzt',kleid=('toigo_fisherman_sweater','toigo_wool_pants','shoes04'),haar='short04',weight=.1,tint={'toigo_fisherman_sweater':(.3,.5,.8,1),'short04':DU}),
- 'frau1':dict(haltung='geht',sex='female',weight=.2,galabeya='#1c1b20',tuch='#b9a68a',kleid=('shoes03',)),
- 'frau2':dict(haltung='steht',sex='female',weight=.1,galabeya='#4a2438',tuch='#cfc4b6',kleid=('shoes03',)),
- 'junge':dict(haltung='geht',age='child',kleid=('toigo_fisherman_sweater','toigo_wool_pants','shoes06'),haar='short01',tint={'short01':DU,'toigo_fisherman_sweater':(.9,.8,.3,1)}),
- 'bolya':dict(haltung='huefte',kleid=('male_casualsuit01','shoes05'),haar='afro01',weight=.3,afr=.45,tint={'male_casualsuit01':(.7,.7,.75,1),'afro01':DU}),
+ 'karim':dict(stil='kurz',form=KARIM,hauttint=(.66,.49,.37,1),kleid=('namuhekam_male_polo_shirt','cortu_cargo_pants','shoes04'),haar='short04',weight=-.25,muscle=.1,tint={'namuhekam_male_polo_shirt':(.5,.1,.08,1),'short04':DU}),
+ 'karim_fahrer':dict(stil='kurz',form=KARIM,hauttint=(.66,.49,.37,1),haltung='fahrer',kleid=('namuhekam_male_polo_shirt','cortu_cargo_pants','shoes04'),haar='short04',weight=-.25,muscle=.1,tint={'namuhekam_male_polo_shirt':(.5,.1,.08,1),'short04':DU}),
+ 'fahrer2':dict(stil='kurz',form={'nose-scale-horiz-incr':.4,'head-round':.6,'head-fat-incr':.3,'nose-hump-incr':.2},hauttint=(.60,.44,.33,1),haltung='fahrer',kleid=('toigo_basic_tucked_t-shirt','toigo_wool_pants','shoes04'),haar='short04',weight=.2,tint={'toigo_basic_tucked_t-shirt':(.25,.3,.4,1),'short04':DU}),
+ 'mama':dict(stil='frau',form={'nose-width2-incr':.3,'b-cheek-volume-incr':.4,'mouth-angles-up':.3,'b-eye-scale-incr':.2},hauttint=(.70,.53,.42,1),haltung='kocht',sex='female',weight=.5,muscle=-.6,alter=.3,haut='middleage_lightskinned_female_diffuse',galabeya='#5c4270',tuch='#c9a3a8',kleid=('shoes03',)),
+ 'verkaeufer':dict(stil='kurz',form={'head-square':.5,'nose-width1-incr':.5,'nose-hump-incr':.5,'head-fat-incr':.4},hauttint=(.55,.40,.30,1),haltung='kocht',kleid=('toigo_basic_tucked_t-shirt','cortu_cargo_pants','shoes04'),haar='short01',weight=.45,afr=.45,tint={'toigo_basic_tucked_t-shirt':(.55,.52,.45,1),'short01':DU}),
+ 'mann1':dict(stil='kurz',form={'nose-hump-incr':.7,'head-rectangular':.5,'b-cheek-volume-decr':.4},hauttint=(.68,.51,.39,1),haltung='geht',kleid=('male_casualsuit03','shoes03'),haar='short04',weight=.2,tint={'short04':DU}),
+ 'mann2':dict(stil='alt',grau=.72,form={'nose-scale-vert-incr':.5,'nose-hump-incr':.5,'head-fat-incr':.3},hauttint=(.62,.46,.35,1),haltung='steht',haut='old_lightskinned_male_diffuse',age='old',galabeya='#b9b2a0|',kleid=('shoes03',),haar='short01',weight=.5,tint={'short01':(1.6,1.6,1.6,1)}),
+ 'mann3':dict(stil='alt',grau=.55,form={'nose-point-down':.5,'head-oval':.5,'b-eye-bag-incr':.5},hauttint=(.56,.41,.31,1),haltung='sitzt',haut='old_lightskinned_male_diffuse',age='old',galabeya='#7d8a94',kleid=('shoes03',),haar='short01',weight=.35,tint={'short01':(1.3,1.3,1.3,1)}),
+ 'mann4':dict(stil='locken',form={'nose-width2-incr':.5,'mouth-lowerlip-volume-incr':.4,'chin-prominent-incr':.3},hauttint=(.50,.36,.27,1),haltung='handy',kleid=('male_casualsuit06','shoes02'),haar='short01',afr=.5,tint={'short01':DU,'male_casualsuit06':(.8,.8,.78,1)}),
+ 'mann5':dict(stil='kurz',form={'head-diamond':.5,'nose-hump-incr':.35,'mouth-scale-horiz-incr':.4},hauttint=(.64,.47,.36,1),haltung='sitzt',kleid=('toigo_fisherman_sweater','toigo_wool_pants','shoes04'),haar='short04',weight=.1,tint={'toigo_fisherman_sweater':(.3,.5,.8,1),'short04':DU}),
+ 'frau1':dict(stil='frau',form={'nose-hump-incr':.3,'b-eye-scale-incr':.35,'mouth-upperlip-volume-incr':.3},hauttint=(.70,.53,.41,1),haltung='geht',sex='female',weight=.2,galabeya='#1c1b20',tuch='#b9a68a',kleid=('shoes03',)),
+ 'frau2':dict(stil='frau',form={'head-round':.4,'nose-point-width-incr':.3,'b-eye-scale-incr':.25},hauttint=(.64,.48,.37,1),haltung='steht',sex='female',weight=.1,galabeya='#4a2438',tuch='#cfc4b6',kleid=('shoes03',)),
+ 'junge':dict(stil='junge',hauttint=(.68,.50,.38,1),haltung='geht',age='child',kleid=('toigo_fisherman_sweater','toigo_wool_pants','shoes06'),haar='short01',tint={'short01':DU,'toigo_fisherman_sweater':(.9,.8,.3,1)}),
+ 'bolya':dict(stil='locken',form={'head-square':.5,'nose-width1-incr':.4,'nose-scale-horiz-incr':.3,'chin-jaw-drop-incr':.3},hauttint=(.52,.38,.29,1),haltung='huefte',kleid=('male_casualsuit01','shoes05'),haar='afro01',weight=.3,afr=.45,tint={'male_casualsuit01':(.7,.7,.75,1),'afro01':DU}),
 }

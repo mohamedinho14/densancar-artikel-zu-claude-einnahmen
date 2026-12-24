@@ -319,6 +319,8 @@ def main():
     ci=bpy.data.collections.new('Bauteile'); sc.collection.children.link(ci); co=bpy.data.collections.new('Stadt'); sc.collection.children.link(co)
     for me,c in C.big: o=bpy.data.objects.new(me.name,me); o.color=c; co.objects.link(o)
     for i,(m_,mx,c) in enumerate(C.inst): o=bpy.data.objects.new(f'{m_}.{i}',ME[m_]); o.matrix_world=mx; o.color=c; ci.objects.link(o)
+    for i,(m_,mx,c) in enumerate(C.inst): # echte Haare
+        if m_ in leute.HAARE: o=bpy.data.objects.new(f'HAAR_{m_}.{i}',leute.HAARE[m_]); o.matrix_world=mx; ci.objects.link(o)
     # Licht: tiefe Nachmittagssonne
     wd=bpy.data.worlds.new('w'); sc.world=wd; wd.use_nodes=True; t=wd.node_tree; tc=t.nodes.new('ShaderNodeTexCoord'); mp=t.nodes.new('ShaderNodeMapping'); en=t.nodes.new('ShaderNodeTexEnvironment'); en.image=bpy.data.images.load(HC+'/tex/ph/kloppenheim_06_puresky_4k.hdr'); t.links.new(tc.outputs['Generated'],mp.inputs[0]); t.links.new(mp.outputs[0],en.inputs[0]); bg=[x for x in t.nodes if x.type=='BACKGROUND'][0]; t.links.new(en.outputs[0],bg.inputs[0]); bg.inputs[1].default_value=2.3
     AZ=math.radians(float(os.environ.get('AZ','268'))); EL=math.radians(float(os.environ.get('EL','50'))); mp.inputs['Rotation'].default_value=(0,0,-(AZ-math.radians(180-360*.612)))

@@ -12,5 +12,5 @@ for ordner,paket in(('a','makehuman_system_assets/makehuman_system_assets_cc0.zi
 d=os.path.join(ZIEL,'d')
 if not os.path.exists(d):
     print('lade Grundfigur und Skelett',flush=True); g=lambda *a:subprocess.run(['git','-C',d,*a],check=True)
-    subprocess.run(['git','clone','-q','--filter=blob:none','--no-checkout','https://github.com/makehumancommunity/makehuman.git',d],check=True); g('sparse-checkout','set','--no-cone','/makehuman/data/3dobjs/base.obj','/makehuman/data/rigs/default*','/makehuman/data/targets/macrodetails/','/LICENSE*'); g('checkout','-q',STAND)
+    subprocess.run(['git','clone','-q','--filter=blob:none','--no-checkout','https://github.com/makehumancommunity/makehuman.git',d],check=True); g('sparse-checkout','set','--no-cone','/makehuman/data/3dobjs/base.obj','/makehuman/data/rigs/default*','/makehuman/data/targets/','/LICENSE*'); g('checkout','-q',STAND)
 print('fertig')
