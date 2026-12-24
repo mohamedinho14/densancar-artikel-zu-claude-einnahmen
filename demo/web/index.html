@@ -4,12 +4,14 @@
 <meta charset="utf-8">
 <title>Alexandria: Ekbal-Straße</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="claude:search" content="Spielbare Demo: mit dem Tuktuk durch die Ekbal-Straße in Alexandria">
+<meta name="claude:search" content="Spielbare 3D-Demo im Browser: Karim faehrt mit dem Tuktuk Fahrgaeste durch die Ekbal-Strasse in Alexandria. Man laeuft, faehrt, hupt und erledigt kleine Auftraege. Open-World-Spiel mit realistischem Licht, auf Arabisch, Englisch und Deutsch.">
 <style>
 :root{--sand:#efe4cf;--tinte:#191511;--gelb:#ffc21a;--tief:rgba(20,16,12,.72);color-scheme:dark}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;overflow:hidden;background:#191511;color:var(--sand);font:16px/1.4 "Avenir Next","Segoe UI",system-ui,sans-serif;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #spiel,#bild{position:fixed;inset:0;width:100%;height:100%}
+#spiel{background:#191511 url(d/start.jpg) center/cover}
+#bild{opacity:0;transition:opacity .6s}.da #bild{opacity:1}
 #bild{display:block;touch-action:none;outline:none}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 button:focus-visible{outline:3px solid var(--gelb);outline-offset:3px}

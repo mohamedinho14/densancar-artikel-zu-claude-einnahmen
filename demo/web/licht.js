@@ -34,7 +34,7 @@ const INDIREKT=`
   radiance+=getIBLRadiance(geometryViewDir,geometryNormal,material.roughness)*o*gS; }
 #endif
 `;
-const DUNST=`{ float d=length(vViewPosition); float f=.2*clamp((d-6.)/150.,0.,1.)+.35*clamp((d-160.)/260.,0.,1.); outgoingLight=mix(outgoingLight,vec3(.8,.77,.7),f); }
+const DUNST=`{ if(!(dot(abs(outgoingLight),vec3(1.))<1e5)) outgoingLight=gC*.3; outgoingLight=clamp(outgoingLight,0.,40.); float d=length(vViewPosition); float f=.2*clamp((d-6.)/150.,0.,1.)+.35*clamp((d-160.)/260.,0.,1.); outgoingLight=mix(outgoingLight,vec3(.8,.77,.7),f); }
 #include <opaque_fragment>`;
 // art: welt | teil | auto | figur | haar | laub | glas
 export function mach(art,{map=null,nor=null,orm=null,side=THREE.FrontSide,glas=0,extra={}}={}){
@@ -82,7 +82,7 @@ void kachel(int l,vec3 c0,float off){ vec3 n=normalize(vWN); bool bo=l==4||l==5|
      haar:`gC=uHf*(.75+.4*abs(vU.x)); gR=.6; gS=.22; gN=normalize(vWN);`,
      laub:`vec4 q=texture2D(uMap,vU); if(q.a<.42) discard; gC=mix(q.rgb,vec3(.26,.255,.12),.28); gR=.6; gN=normalize(vWN*(gl_FrontFacing?1.:-1.)+vec3(0.,0.,.35)); gAO=.8;`,
      glas:`gC=vec3(${glas?'.035,.04,.038':'.02,.025,.025'}); gR=.05; gN=normalize(vWN*(gl_FrontFacing?1.:-1.));`}[art];
-    let g=s.fragmentShader.replace('#include <map_fragment>',F+' diffuseColor.rgb=gC;').replace('#include <roughnessmap_fragment>','float roughnessFactor=gR;').replace('#include <metalnessmap_fragment>','float metalnessFactor=gM;').replace('#include <normal_fragment_begin>',`float faceDirection=1.; ${art==='haar'?'vec3 vv=normalize(cameraPosition-vWP); gN=normalize(cross(cross(gN,vv),gN)+vec3(0.,0.,.4));':''} vec3 normal=normalize((viewMatrix*vec4(gN,0.)).xyz); vec3 nonPerturbedNormal=normal;`).replace('#include <normal_fragment_maps>','').replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=gE;').replace('#include <lights_fragment_maps>',INDIREKT).replace('#include <aomap_fragment>','').replace('#include <color_fragment>','');
+    let g=s.fragmentShader.replace('#include <map_fragment>',F+' if(!(dot(gN,gN)>.01)) gN=vec3(0.,0.,1.); diffuseColor.rgb=gC;').replace('#include <roughnessmap_fragment>','float roughnessFactor=gR;').replace('#include <metalnessmap_fragment>','float metalnessFactor=gM;').replace('#include <normal_fragment_begin>',`float faceDirection=1.; ${art==='haar'?'vec3 vv=normalize(cameraPosition-vWP); gN=normalize(cross(cross(gN,vv),gN)+vec3(0.,0.,.4));':''} vec3 normal=normalize((viewMatrix*vec4(gN,0.)).xyz); vec3 nonPerturbedNormal=normal;`).replace('#include <normal_fragment_maps>','').replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=gE;').replace('#include <lights_fragment_maps>',INDIREKT).replace('#include <aomap_fragment>','').replace('#include <color_fragment>','');
     if(art==='haar') g='uniform vec3 uHf;\n'+g;
     if(art==='figur') g=g.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
  if(vM>1.5){ vec3 n=gN; vec3 s=vec3(.5,.24,.16)*gC; reflectedLight.indirectDiffuse+=s*.16*sonde(vWP,-n); }`);
