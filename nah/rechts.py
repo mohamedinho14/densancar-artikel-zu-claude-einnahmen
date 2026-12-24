@@ -69,7 +69,11 @@ def bauen():
     stell(b,'re_haus',.004); flammen(); tafel('re_tafel',(-11.17,.125,2.57),(-13.08,.125,2.57),(-13.08,.125,3.28),(-11.17,.125,3.28),bildmat('re_flammen',HG+'/out/flammen.png',.35))
     try: # grosser dichter Strassenbaum weiter rechts
         T=modell('island_tree_02','1k'); w=[o for o in T if not o.parent]; print('Baum',[(o.name,[round(v,1) for v in o.dimensions]) for o in T][:6])
-        for i,o in enumerate(w): o.location=(-28.5,1.1,-.1); k=9.5/max(1,max(q.dimensions.z for q in T)); o.scale=[k*v for v in o.scale]
+        o=w[0]; k=6.6/max(1,max(q.dimensions.z for q in T)); r=random.Random(8)
+        for i in range(7): # mehrere Kronen ineinander: dichter Gummibaum wie auf Foto 4
+            q=o if i==0 else o.copy()
+            if i: bpy.context.scene.collection.objects.link(q); [(lambda c:(bpy.context.scene.collection.objects.link(c),setattr(c,'parent',q)))(c.copy()) for c in o.children]
+            q.location=(-27.5+(0 if i==0 else r.uniform(-1.6,1.6)),1.2+(0 if i==0 else r.uniform(-1.,1.4)),-.1+(0 if i==0 else r.uniform(.6,3.2))); q.rotation_mode='XYZ'; q.rotation_euler=(o.rotation_euler.x,o.rotation_euler.y,r.uniform(0,6.3)); q.scale=[k*(1 if i==0 else r.uniform(.85,1.1))]*3
     except Exception as e: print('Baum',e)
     for i,(x,z) in enumerate(((-12.05,5.9),(-16.9,9.4),(-11.2,8.5))):
         V=[o for o in modell('exterior_aircon_unit','1k') if o.type=='MESH']
