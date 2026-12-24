@@ -5,7 +5,7 @@ import bpy,shapely
 from shapely.geometry import Polygon,LineString,Point,box
 from shapely.ops import unary_union
 from mathutils import Matrix,Vector
-import signs,ekbal_echt as EE,echt,mats,modules,gmats,schrift,tuktuk2 as tuktuk,autos,autorund,mikrobus,cars2,leute,props
+import signs,ekbal_echt as EE,meer,echt,mats,modules,gmats,schrift,tuktuk2 as tuktuk,autos,autorund,mikrobus,cars2,leute,props
 from modules import reveal,room,casement,shutter
 from mb import MB
 from city import City,tri,sweep
@@ -92,7 +92,7 @@ def bauteile():
         for x,y in((.1,.12),(-.12,-.05),(.05,-.17)): b.lathe([(.024,.695),(.022,.75),(.03,.79)],'glas_tee',10,(x,y,0)); b.lathe([(.05,.694),(.055,.7)],'pvc',12,(x,y,0))
     mk('TEETISCH',teetisch)
     if EK:
-        alexteile(mk); EE.teile(mk,FH); mk('SHOP_burger',lambda b:EE.burger(b,modules.SH,None)); [mk(f'EK_PALME_{i}',lambda b,i=i:EE.palm(b,i)) for i in range(2)]; mk('EK_FEN',lambda b:(b.box(-.62,.0,-.06,.62,.1,0,'trim'),b.box(-.55,.005,0,.55,.02,1.25,'glas_bronze'),*[b.box(x-.03,0,0,x+.03,.05,1.25,'alu') for x in(-.55,0,.55)],b.box(-.55,0,1.2,.55,.05,1.27,'alu'),b.box(-.55,0,0,.55,.05,.06,'alu')))
+        alexteile(mk); EE.teile(mk,FH); mk('SHOP_burger',lambda b:EE.burger(b,modules.SH,None)); [mk(f'EK_PALME_{i}',lambda b,i=i:EE.palm(b,i)) for i in range(2)]; meer.teile(mk); mk('EK_FEN',lambda b:(b.box(-.62,.0,-.06,.62,.1,0,'trim'),b.box(-.55,.005,0,.55,.02,1.25,'glas_bronze'),*[b.box(x-.03,0,0,x+.03,.05,1.25,'alu') for x in(-.55,0,.55)],b.box(-.55,0,1.2,.55,.05,1.27,'alu'),b.box(-.55,0,0,.55,.05,.06,'alu')))
     return M
 def alexteile(mk):
     """Typische Teile an Alexandriner Wohnhaeusern (nach freien Fotos aus der Stadt, nicht von einem bestimmten Haus): Erker mit getoentem Glas, Balkonmarkisen, Konsolen, Rollladenkaesten"""
@@ -257,9 +257,9 @@ def ekmat():
         im.save(f)
     s=N('laub'); t=s.n('ShaderNodeTexImage',{'Vector':s.n('ShaderNodeUVMap').outputs[0]},image=bpy.data.images.load(f,check_existing=True)); p=s.pbr(s.mix(.3,t.outputs[0],h('#46562f')),.45); s.t.links.new(t.outputs[1],p.inputs['Alpha']); mats.simple('kalk',h('#cfcabb'),.8,noise=.4,sc=6); mats.simple('rinde',h('#5d4f3f'),.9,noise=.6,sc=20)
     s=N('gehweg'); g=s.geo(); c=s.tex('square_concrete_pavers','diff',1.7); c=s.mix(1,c,(1.02,.95,.85,1),'MULTIPLY'); st=s.ramp(s.noise(g,.8,9,.75),.42,.72); c=s.mix(s.math('MULTIPLY',st,.45),c,h('#8f8371')); fl=s.ramp(s.noise(g,1.1,6,.65),.6,.7); c=s.mix(s.math('MULTIPLY',fl,.5),c,h('#3a332a')); s.pbr(c,s.math('ADD',.6,s.math('MULTIPLY',st,.3)),s.nrm('square_concrete_pavers',1.7,1.2,g))
-def strasse(C,E,V,FP,noise):
+def strasse(C,E,V,FP,noise,bett=None):
     """Asphalt, Bordstein (schwarz-weiss gestrichen) und Gehweg; gibt die Bodenhoehe zurueck"""
-    fahr=unary_union([l.buffer(w/2 if c<=4 else w/2-.5 if c<8 else w/2+.4) for c,w,l,_ in E]).buffer(-1.2).buffer(1.2).buffer(2.2).buffer(-2.2).intersection(V); geh=V.difference(fahr); PR=shapely.prepared.prep(fahr); h=lambda x,y:.02*noise.noise((x*.2,y*.2,1.))+.008*noise.noise((x*1.1,y*1.1,4.)); hz=lambda x,y:h(x,y) if PR.contains(Point(x,y)) else .15
+    fahr=unary_union([l.buffer(w/2 if c<=4 else w/2-.5 if c<8 else w/2+.4) for c,w,l,_ in E]).buffer(-1.2).buffer(1.2).buffer(2.2).buffer(-2.2).intersection(V); geh=V.difference(fahr); geh=geh.difference(bett) if bett else geh; BP=shapely.prepared.prep(bett.buffer(.12)) if bett else None; PR=shapely.prepared.prep(fahr); h=lambda x,y:.02*noise.noise((x*.2,y*.2,1.))+.008*noise.noise((x*1.1,y*1.1,4.)); hz=lambda x,y:h(x,y) if PR.contains(Point(x,y)) else .15
     x0,y0,x1,y1=V.bounds; st=1.; g=MB(); ix={}; vs=[]; fs=[]; nah=shapely.prepared.prep(fahr.buffer(1.5))
     def vi(i,j):
         if (i,j) not in ix: x,y=x0+i*st,y0+j*st; ix[i,j]=len(vs); vs.append((x,y,h(x,y)))
@@ -267,7 +267,7 @@ def strasse(C,E,V,FP,noise):
     for i in range(int((x1-x0)/st)):
         for j in range(int((y1-y0)/st)):
             if nah.contains(Point(x0+(i+.5)*st,y0+(j+.5)*st)): fs.append((vi(i,j),vi(i+1,j),vi(i+1,j+1),vi(i,j+1)))
-    g.add(vs,fs,'asphalt',True); C.big.append((g.mesh('gassenboden',0),(1,1,1,1))); b=MB(); in_=geh.buffer(-.16)
+    g.add(vs,fs,'asphalt',True); C.big.append((g.mesh('gassenboden',0),(1,1,1,1))); b=MB(); in_=geh.buffer(-.16); VI=shapely.prepared.prep(V.buffer(-.3))
     for z in getattr(in_,'geoms',[in_]):
         if z.geom_type=='Polygon' and z.area>.5: tri(b,z.simplify(.03),.15,'gehweg')
     for z in getattr(fahr,'geoms',[fahr]):
@@ -275,7 +275,7 @@ def strasse(C,E,V,FP,noise):
             L=ring.length; n=max(3,int(L/.45)); p=[ring.interpolate(L*i/n) for i in range(n+1)]; sg=1
             for i in range(n):
                 a,c=Vector((p[i].x,p[i].y)),Vector((p[i+1].x,p[i+1].y)); d=c-a
-                if d.length<.05 or not V.buffer(-.3).contains(Point(a)): continue
+                if d.length<.05 or not VI.contains(Point(a)) or (BP and BP.contains(Point((a+c)/2))): continue
                 d.normalize(); o=Vector((d.y,-d.x)); m_=a+(c-a)/2+o*.1
                 if PR.contains(Point(m_)): o=-o
                 q=[a,c,c+o*.17,a+o*.17]; k=.158; b.add([(v.x,v.y,-.05) for v in q[:2]]+[(q[0].x+o.x*.02,q[0].y+o.y*.02,k),(q[1].x+o.x*.02,q[1].y+o.y*.02,k)]+[(v.x,v.y,k) for v in q[2:]],[(0,1,3,2),(2,3,4,5)] if o.dot(Vector((d.y,-d.x)))<0 else [(1,0,2,3),(3,2,5,4)],'kerb_a' if i//2%2 else 'kerb_b')
@@ -317,7 +317,7 @@ def gaerten(C,lines,V,FP,road,an,r):
         for sd in(-1,1):
             lauf=[]; s=.5
             while s<l.length-.4:
-                x,y,a=an(s,sd*(w+.12),l); x2,y2,_=an(s,sd*(w+2.6),l); ok=V.contains(Point(x,y)) and FP.distance(Point(x,y))>.25 and not FP.intersects(LineString([(x,y),(x2,y2)])) and min((q.distance(Point(x,y)) for q in lines if q is not l),default=99)>4.3 and road.distance(Point(x,y))>.04
+                x,y,a=an(s,sd*(w+.12),l); x2,y2,_=an(s,sd*(w+2.6),l); ok=V.contains(Point(x,y)) and FP.distance(Point(x,y))>.25 and not FP.intersects(LineString([(x,y),(x2,y2)])) and min((q.distance(Point(x,y)) for q in lines if q is not l),default=99)>4.3 and road.distance(Point(x,y))>.04 and not (MEER and li==0 and sd>0 and s<27)
                 if ok: lauf.append((x,y))
                 if EK and li==0 and ok and len(lauf)>3: # Mauerart wechselt innerhalb eines Laufs: dort trennen
                     q=lambda z: EE.mauerart(l,[z],sd,WEG)
@@ -326,7 +326,7 @@ def gaerten(C,lines,V,FP,road,an,r):
                     if len(lauf)>4: mauer(b,lauf,r,EE.mauerart(l,lauf,sd,WEG) if li==0 else 0); n+=1; ges+=len(lauf)*.5
                     lauf=[]
                 s+=.5
-    C.big.append((b.mesh('mauern',0),(.86,.8,.68,1))); hof=V.difference(road.buffer(1.7)).difference(FP.buffer(1.9)); m=0
+    C.big.append((b.mesh('mauern',0),(.86,.8,.68,1))); hof=V.difference(road.buffer(1.7)).difference(FP.buffer(1.9)); hof=hof.difference(Point(an(16,FAHR/2+GEHW+2.6,lines[0])[:2]).buffer(8)) if MEER else hof; m=0
     for g in getattr(hof,'geoms',[hof]):
         if g.area<9: continue
         x0,y0,x1,y1=g.bounds; T=[]
@@ -353,13 +353,18 @@ def mauer(b,p,r,art=0):
             for x in range(int((L-.4)/.13)): b.tube([(.25+x*.13,0,H+.05),(.25+x*.13,0,2.4)],.008,'iron',4)
             for z in(H+.2,2.25): b.box(.18,-.015,z,L-.18,.015,z+.03,'iron')
     a=p[-1]; b.M=Matrix.Translation((*a,.13)); b.box(-.18,-.18,0,.18,.18,2.55,'plaster'); b.box(-.23,-.23,2.55,.23,.23,2.66,'concrete'); b.M=Matrix.Identity(4)
+MEER=EK and os.environ.get('MEER','1')=='1'
 def main():
-    t0=time.time(); bpy.ops.wm.read_factory_settings(use_empty=True); mats.build(); gmats.build(); echt.HEIL=float(EK); echt.materialien(); (ekmat(),ek_farben(),EE.farben()) if EK else None; tuktuk.materialien(); autos.materialien(); autorund.materialien(); mikrobus.materialien(); sc=bpy.context.scene; C=City(); r=C.r; V=box(-85,-105,85,125)
+    global START
+    t0=time.time(); bpy.ops.wm.read_factory_settings(use_empty=True); mats.build(); gmats.build(); echt.HEIL=float(EK); echt.materialien(); (ekmat(),ek_farben(),EE.farben(),meer.materialien()) if EK else None; tuktuk.materialien(); autos.materialien(); autorund.materialien(); mikrobus.materialien(); sc=bpy.context.scene; C=City(); r=C.r; V=box(-85,-105,85,125)
     E=[(e['c'],e['w'],LineString(P(e['p'])),e['n'][0]) for e in D['e'] if len(e['p'])>3]
     if EK: # Strassenlinien in die freien Gassen zwischen den echten Haeusern ruecken (achse_ekbal.py); 10,6 m von Wand zu Wand
         from shapely.affinity import translate
-        A_=json.load(open(HG+'/achse_ekbal.json')); vx,vz=A_['neben']; E=[(c,min(w,6),translate(l,vx,-vz),n) for c,w,l,n in E if n!=WEG and c<8]+[(4,FAHR,LineString([(x-OX,OZ-z) for x,z in A_['mitte']]),WEG)]
-    hw=lambda c,w:((w/2+(.9 if c<8 else 0) if c>4 else FAHR/2+GEHW) if EK else w/2 if c>4 else w/2+.8); road=unary_union([l.buffer(hw(c,w)) for c,w,l,_ in E]); names=[(n,l) for c,w,l,n in E if n]
+        A_=json.load(open(HG+'/achse_ekbal.json')); vx,vz=A_['neben']; E_=E; AX=LineString([(x-OX,OZ-z) for x,z in A_['mitte']+(A_.get('meer',[]) if MEER else [])]); E=[(c,min(w,6),translate(l,vx,-vz),n) for c,w,l,n in E if n!=WEG and c<8 and c!=1]
+        if MEER:
+            HV=weg([(4,FAHR,AX,WEG)],WEG,box(-600,-105,600,600)); ME=meer.Meer(D,P,HV,A_['neben']); V=unary_union([V,ME.V]); V=max(getattr(V,'geoms',[V]),key=lambda g:g.area); E+=[(1,13.,g,'طريق الجيش') for g in ME.fahr]; EE.B0=AX.project(Point(HV.coords[0])); START=START+EE.B0-461; print('B0',round(EE.B0,1),'Start',round(START,1))
+        E+=[(4,FAHR,AX,WEG)]
+    hw=lambda c,w:((w/2+(.9 if c<8 else 0) if c>4 else w/2+2.2 if w!=FAHR else FAHR/2+GEHW) if EK else w/2 if c>4 else w/2+.8); road=unary_union([l.buffer(hw(c,w)) for c,w,l,_ in E]); names=[(n,l) for c,w,l,n in E if n]
     platz=road.buffer(.05 if EK else .9,join_style=2)
     # Haeuser aus der Karte, dann Luecken zwischen den Strassen fuellen
     fp=[]; tops=[]; n=0
@@ -402,12 +407,13 @@ def main():
     def vi(i,j):
         if (i,j) not in ix: x,y=x0+i*st,y0+j*st; ix[i,j]=len(vs); vs.append((x,y,hz(x,y)))
         return ix[i,j]
-    if EK: hz=strasse(C,E,V,FP,noise)
+    if EK: hz=strasse(C,E,V,FP,noise,ME.bett if MEER else None)
     else: fs=[(vi(i,j),vi(i+1,j),vi(i+1,j+1),vi(i,j+1)) for i,j in ok]; g.add(vs,fs,'gasse',True); C.big.append((g.mesh('gassenboden',0),(1,1,1,1)))
     w=MB(); w.quad((x0,y0,-.044),(x1,y0,-.044),(x1,y1,-.044),(x0,y1,-.044),'pfuetze'); EK or C.big.append((w.mesh('pfuetzen',0),(1,1,1,1)))
     # Hauptgasse
     HA=weg(E,WEG or 'شارع فرنسا',V) if WEG is None or isinstance(WEG,str) else LineString(P(WEG)); rest=[l for c,w,l,_ in E]; free=V.difference(FP.buffer(.35))
     M=bauteile(); [M.__setitem__(f'BAUM_{i}',(baum(i),0)) for i in range(3)] if EK else None; M['TUKTUK']=(lager('TUKTUK',lambda:tuktuk.tuktuk()),0); M['TUKTUK2']=(lager('TUKTUK2',lambda:tuktuk.tuktuk(0)),0); M['CAR_TAXI']=(lager('CAR_TAXI',lambda:autos.limousine(1)),0); M['CAR_LIMO']=(lager('CAR_LIMO',lambda:autos.limousine(0)),0); M['CAR_RUND']=(lager('CAR_RUND',lambda:autorund.rund_limousine(0,1)),0); M['CAR_RUND2']=(lager('CAR_RUND2',lambda:autorund.rund_limousine(0,5,0,(0,1,1,1))),0); M['CAR_RTAXI']=(lager('CAR_RTAXI',lambda:autorund.rund_limousine(1,3)),0); M['CAR_MIKRO']=(lager('CAR_MIKRO',lambda:mikrobus.mikrobus(2,1,1)),0) if EK else M['CAR_LIMO']; M['CAR_HATCH']=(cars2.car('hatch'),0)
+    if MEER: tb=MB(); meer.tram(tb); M['CAR_TRAM']=(tb,0)
     def an(s,off,l=HA): p=l.interpolate(s); q=l.interpolate(s+.4); d=Vector((q.x-p.x,q.y-p.y)).normalized(); nn=Vector((-d.y,d.x)); return p.x+nn.x*off,p.y+nn.y*off,math.atan2(d.y,d.x)
     # Kabel, Wimpel, Lichterketten quer ueber die Gassen
     k=MB(); cnt=0
@@ -417,7 +423,9 @@ def main():
         t=min(math.dist((x,y),c_) for q in getattr(ray,'geoms',[ray]) for c_ in q.coords); return Vector((x+dx*t,y+dy*t,z))
     def seil(a,b,sag,rad,mt,n_=12): pts=[a.lerp(b,i/n_)-Vector((0,0,sag*4*(i/n_)*(1-i/n_))) for i in range(n_+1)]; k.tube(pts,rad,mt,4); return pts
     lines=[HA]+[l for c,w,l,_ in E if c>4 and V.intersects(l) and l.distance(HA)<70 and HA.distance(l.interpolate(.5,True))>4]
-    if os.environ.get('NUR_WEGE'): json.dump({'wege':[[list(map(float,c_)) for c_ in l.coords] for l in lines],'haus':[[list(map(float,c_)) for c_ in p.exterior.coords] for p in fp],'frei':list(V.bounds),'S0':START},open(os.environ['NUR_WEGE'],'w')); print('Wege',len(lines)); sys.exit()
+    if os.environ.get('NUR_WEGE'):
+        zus=[l for c,w,l,n in E if c in(1,4) and l is not HA and not l.equals(AX) and V.intersects(l)] if MEER else []; zus=[q for l in zus for q in getattr(l.intersection(V),'geoms',[l.intersection(V)]) if q.geom_type=='LineString' and q.length>12]; SEED=json.load(open(HG+'/out/meer.json')) if MEER else {}
+        json.dump({**SEED,'quer':[[list(map(float,c_)) for c_ in l.coords] for l in zus],'rand':[list(c_) for c_ in V.exterior.coords],'B0':EE.B0,'wege':[[list(map(float,c_)) for c_ in l.coords] for l in lines],'haus':[[list(map(float,c_)) for c_ in p.exterior.coords] for p in fp],'frei':list(V.bounds),'S0':START},open(os.environ['NUR_WEGE'],'w')); print('Wege',len(lines)); sys.exit()
     for li,l in enumerate(lines):
         s=1.5
         while s<l.length-1:
@@ -450,7 +458,7 @@ def main():
     x,y,a=an(S0,FAHR/2-.85 if EK else .55); bes.append((x,y,1.6)); C.put('TUKTUK',x,y,.0,a+math.pi+.06,HERO); hero=(x,y,a+math.pi+.06); FM=Matrix.Translation((x,y,0))@Matrix.Rotation(a+math.pi+.06,4,'Z')@Matrix.Translation((.07,0,.70)); C.inst.append(('P_karim_fahrer',FM,(1,1,1,1)))
     x,y,a=an(S0-9.5,0); w1=wand(x,y,math.sin(a),-math.cos(a),0); w2=wand(x,y,-math.sin(a),math.cos(a),0); dw=min(math.dist(w1[:2],(x,y)) if w1 else 7.,FAHR/2+GEHW) if EK else math.dist(w1[:2],(x,y)); dv=math.dist(w2[:2],(x,y)) if w2 else 7.; print('Wandabstand',dw,dv)
     xs_,ys_,as_=an(S0-9.5,-dw+1.55); bes.append((xs_,ys_,1.5)); C.put('FALAFEL',xs_,ys_,.0,as_); C.put('P_mama' if ORT=='gasse' else 'P_verkaeufer',*an(S0-9.75,-dw+.72)[:2],.0,as_+math.pi/2+.1)
-    if EK: ekbal_strasse(C,HA,lines,an,free,hz,COL,COLA,mats.h); gaerten(C,lines,V,FP,road,an,random.Random(5)); EE.kulisse(C,HA,lines,an,free,hz,FAHR,GEHW,mats.h,signs,FEST)
+    if EK: ekbal_strasse(C,HA,lines,an,free.difference(ME.bett.buffer(4.6)).difference(unary_union(ME.fahr).buffer(12.5)) if MEER else free,hz,COL,COLA,mats.h); gaerten(C,lines,V.difference(ME.bett.buffer(6)) if MEER else V,FP,road,an,random.Random(5)); SEEDAT=meer.bauen(C,ME,HA,an,V.difference(FP),free,hz,FAHR,GEHW,mats.h,signs,FEST) if MEER else {}; EE.kulisse(C,HA,lines,an,free,hz,FAHR,GEHW,mats.h,signs,FEST)
     for s,off,da in(() if EK else ((S0+15,-1.6,.05),(S0-22,1.75,math.pi-.04),(S0-31,-1.7,.08),(S0+27,1.7,math.pi),(S0-44,1.6,math.pi+.1),(S0+40,-1.5,0))): stell('TUKTUK2',s,off,da,r.choice(COL)) and da and C.inst.append(('P_fahrer2',C.inst[-1][1]@Matrix.Translation((.07,0,.70)),(1,1,1,1)))
     if not EK: stell('CAR_TAXI',S0-14.5,1.85,math.pi+.02,mats.h('#111112'),rad=2.)
     if not EK: stell('PH_covered_car',S0-24.5,-1.75,.03,rad=2.1); stell('PH_covered_car',S0+33,1.7,math.pi,rad=2.1)
@@ -501,7 +509,8 @@ def main():
     for h in D['b']:
         pg=Polygon(P(h['p'])).buffer(0)
         if pg.geom_type=='Polygon' and pg.area>20 and not V.intersects(pg): far.append((shapely.geometry.polygon.orient(pg.simplify(.4)),max(2,h['f'])))
-    if EK: far=[(shapely.geometry.polygon.orient(q.simplify(.4)),etagen(h_)+1) for q,h_ in UM if q.geom_type=='Polygon' and q.area>20 and h_>2 and not V.intersects(q)]
+    osm=[(q,f_) for q,f_ in far if all(UM[j][0].intersection(q).area<.1*q.area for j in UT.query(q)) and (not MEER or q.distance(ME.see)>8)] if EK else []
+    if EK: far=osm+[(shapely.geometry.polygon.orient(q.simplify(.4)),etagen(h_)+1) for q,h_ in UM if q.geom_type=='Polygon' and q.area>20 and h_>2 and not V.intersects(q)]
     BB=box(-228,-178,172,222); g2=BB.difference(V).difference(platz).difference(unary_union([p for p,_ in far]).buffer(.4)).buffer(-2).buffer(2)
     for gx in range(-228,172,14) if not EK else ():
         for gy in range(-178,222,14):
@@ -510,7 +519,11 @@ def main():
                 if z.geom_type=='Polygon' and z.area>45: far.append((shapely.geometry.polygon.orient(Polygon(z.exterior)),r.randint(3,6)))
     for pg,fl in far:
         co=list(pg.exterior.coords)[:-1]; nn=len(co); z=fl*3.05+1.2; f.add([(x,y,0) for x,y in co]+[(x,y,z) for x,y in co],[(i,(i+1)%nn,nn+(i+1)%nn,nn+i) for i in range(nn)]+[tuple(range(nn,2*nn))],'farwall'); fv+=[mats.h(r.choice(CO))]*(2*nn)
-    k0=len(f.v); f.quad((-600,-600,-.08),(600,-600,-.08),(600,600,-.08),(-600,600,-.08),'gasse'); fv+=[(.5,.5,.5,1)]*4; me=f.mesh('umgebung',0); at=me.color_attributes.new('c','FLOAT_COLOR','POINT'); at.data.foreach_set('color',[x for c in fv[:len(me.vertices)] for x in c]); C.big.append((me,(1,1,1,1)))
+    k0=len(f.v); 
+    if MEER: # fester Boden rundum nur auf der Landseite
+        c_=list(ME.ufer.coords); a_,b_=Vector(c_[0]),Vector(c_[-1]); u_=(b_-a_).normalized(); n_=Vector((-u_.y,u_.x)); n_=n_ if n_.dot(a_)<0 else -n_; land=Polygon([tuple(a_-u_*600),*c_,tuple(b_+u_*600),tuple(b_+u_*600+n_*900),tuple(a_-u_*600+n_*900)]).buffer(0).difference(V.buffer(-.4)); [tri(f,z_,-.05,'gasse') for z_ in getattr(land,'geoms',[land])]
+    else: f.quad((-600,-600,-.08),(600,-600,-.08),(600,600,-.08),(-600,600,-.08),'gasse')
+    fv+=[(.5,.5,.5,1)]*(len(f.v)-k0); me=f.mesh('umgebung',0); at=me.color_attributes.new('c','FLOAT_COLOR','POINT'); at.data.foreach_set('color',[x for c in fv[:len(me.vertices)] for x in c]); C.big.append((me,(1,1,1,1)))
     if EK: # Schilder echter Orte an das naechste Ladenschild derselben Strassenseite
         SI_=[i for i,t in enumerate(C.inst) if t[0].startswith('SIGN_') and int(t[0][5:]) not in FEST]; pos_=lambda i:C.inst[i][1].translation; paar=[]
         for j,e in enumerate(signs.EK_ECHT):
@@ -587,5 +600,6 @@ def main():
             if free.contains(Point(x,y)) and box(-78,-98,78,118).contains(Point(x,y)): HL.append([round(x*100),round(-y*100),round(hz(x,y)*100)])
             s+=12
     json.dump({'start':[round(hero[0]*100),round(-hero[1]*100),0,round(-math.degrees(hero[2]),1)],'mama':[round(xs_*100),round(-ys_*100),0],'halte':HL},open(HG+('/out/orte.json' if ORT=='gasse' else f'/out/orte_{ORT}.json'),'w')); print('Haltepunkte',len(HL))
+    MEER and json.dump(SEEDAT,open(HG+'/out/meer.json','w'))
     json.dump(cam,open(HG+('/out/kameras.json' if ORT=='gasse' else f'/out/kameras_{ORT}.json'),'w')); bpy.ops.wm.save_as_mainfile(filepath=f'{HG}/out/{ORT}.blend',compress=True); print('fertig',round(time.time()-t0),'s')
 if __name__=='__main__': main()

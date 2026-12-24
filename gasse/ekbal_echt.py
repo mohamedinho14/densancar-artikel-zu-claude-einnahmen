@@ -15,10 +15,16 @@ HAUS={
  151:dict(stil=3,col='#c9b996',alle=1,laden=[('',4,'ek_blau','SHOP_roll',0),('RED LINE CAFE',2,'ek_blau','SHOP_roll',0)]),
  452:dict(stil=5,col='#d8c8a4',alle=1,laden=[('IVANCCI',2,'ek_schwarz','SHOP_glass',0),('IVANCCI',2,'ek_schwarz','SHOP_glass',0)]),
  140:dict(stil=7,col='#cdbb98',ecke=3.,alle=1),
+ # Abschnitt Tram - Meer, Laeden vom Landesinneren zum Meer
+ 213:dict(stil=9,col='#d9d0bd',laden=[('CUENCA COFFEE',2,'ek_braun','SHOP_cafe',0),('الخواجة ينّاكي',1,'ek_blau','SHOP_glass',0),('مخبوزات قصر رابين',2,'ek_bronze','SHOP_glass',0),('PAPA CARLO',2,'ek_rot','SHOP_burger',0),('TUER',1),('STELLA CAFE',3,'ek_schwarz','SHOP_cafe',0),('SAIL & SEA',2,'ek_blau','SHOP_glass',0),('ALLURA',1,'ek_weiss','SHOP_glass',0),('LA POMME',3,'ek_gruen','SHOP_glass',1)]),
+ 190:dict(stil=0,col='#c9b79a',laden=[('SEL ET SUCRE',2,'ek_weiss','SHOP_glass',1),('TUER',1),('GLOBUS ENERGY',2,'ek_grau','SHOP_glass',0)]),
+ 209:dict(stil=1,col='#b9a88c',laden=[('مصاعد مجموعة طارق',1,'ek_grau','SHOP_roll',0),('TUER',1),('MISTER BREAD',2,'ek_braun','SHOP_cafe',0)]),
+ 120:dict(stil=7,col='#d8c7a6',ecke=2.5,alle=1,laden=[('GUZELLA',2,'ek_weiss','SHOP_glass',0),('TUER',1),('EASY ENGLISH ACADEMY',2,'ek_grau','SHOP_glass',0)]),
+ 3:dict(stil=5,col='#cdbd9c',laden=[('SEDRA TRADE',2,'ek_grau','SHOP_roll',0),('TUER',1)]),
 }
 def farben():
     from mats import simple,h
-    for n,c,ro in(('weiss','#dcdad4',.5),('grau','#6e6a65',.45),('schwarz','#141414',.35),('bronze','#4d3b2b',.4),('blau','#86a9c6',.6),('rot','#b01218',.4),('braun','#5c4433',.8),('beton','#a8a294',.9)): simple('ek_'+n,h(c),ro,noise=.14)
+    for n,c,ro in(('weiss','#dcdad4',.5),('grau','#6e6a65',.45),('schwarz','#141414',.35),('bronze','#4d3b2b',.4),('blau','#86a9c6',.6),('rot','#b01218',.4),('gruen','#5d8f2e',.45),('braun','#5c4433',.8),('beton','#a8a294',.9)): simple('ek_'+n,h(c),ro,noise=.14)
     import bpy # Bordsteine sind dort kaum noch gestrichen: verblasstes Grau statt Schwarz-Weiss
     for n,c in(('kerb_a','#aaa396'),('kerb_b','#716c63')): o=bpy.data.materials.get(n); (bpy.data.materials.remove(o) if o else None); simple(n,h(c),.8,noise=.5,sc=3)
     for i,c in enumerate(('#7d8a96','#3b3f49','#a89f92','#8c3a3a','#5b7f86','#c9b7ac','#b0707a','#2c4a6b')): simple(f'tuch{i}',h(c),.95,noise=.3)
@@ -152,19 +158,24 @@ def fassade(P_,loch,b,r,seed,stil,k,nb,f,fl,x0,xc,z0,z1,m,BW,WM,DM,WF,WH):
         X=1.5; loch(x0,x0+BW,z0,z1,(xc-X,xc+X,z0,z0+2.72),m); P_('EK_LOGGIA',xc,z0); r.random()<.3 and P_('WASH',xc,z0+.05,-.9)
     elif stil==8: # Schulgebaeude: breite Fensterreihen, Betonbaender
         loch(x0,x0+BW,z0,z1,(xc-WM[0]/2,xc+WM[0]/2,z0+.95,z0+.95+WM[1]),m); P_(('WM_a','WM_b')[k%2],xc,z0+.95); b.box(x0,0,z0+.75,x0+BW,.12,z0+.9,'trim'); b.box(x0-.14,0,z0,x0+.14,.16,z1,'trim')
+    elif stil==9: # Wellenhaus: Fenstertueren hinter durchlaufenden, geschwungenen Betonbalkonen
+        loch(x0,x0+BW,z0,z1,(xc-DM[0]/2,xc+DM[0]/2,z0+.05,z0+.05+DM[1]),m); P_('DM_a',xc,z0+.05); P_('EK_WELLE',xc,z0+.02); r.random()<.18 and P_('WASH',xc,z0+.05); r.random()<.35 and P_('AC',xc+1.35,z0+1.5)
     else: # 7: glattes Eckhaus der 50er mit umlaufenden Fensterbaendern
         fen('HW_alu' if r.random()<.7 else 'HW_zu_brown'); b.box(x0,0,z0+.8,x0+BW,.07,z0+.9,'trim'); b.box(x0,0,z0+2.5,x0+BW,.1,z0+2.58,'trim'); r.random()<.5 and P_('AC',xc+r.choice((-1.,1.)),z0+.15)
 def mauerart(l,p,sd,weg):
     from shapely.geometry import Point
-    s=B0-l.project(Point(p[len(p)//2])); return ('stein' if s>322 else 'schule') if sd>0 and 214<s<342 else 'kirche' if sd<0 and 376<s<406 else 0
+    s=B0-l.project(Point(p[len(p)//2]))
+    if s>500: return 'pfeiler' if sd<0 else 'stein'
+    return ('stein' if s>322 else 'schule') if sd>0 and 214<s<342 else 'kirche' if sd<0 and 376<s<406 else 0
 def mauer(b,p,art):
     from mathutils import Vector
-    H={'schule':2.75,'stein':2.7,'kirche':1.5}[art]
+    H={'schule':2.75,'stein':2.7,'kirche':1.5,'pfeiler':2.9}[art]
     for i in range(0,len(p)-1,6):
         q=p[i:i+7]; a,c=Vector(q[0]),Vector(q[-1]); d=c-a; L=d.length
         if L<.2: continue
         b.M=Matrix.Translation((a.x,a.y,.13))@Matrix.Rotation(math.atan2(d.y,d.x),4,'Z')
         if art=='schule': b.box(0,-.12,0,L,.12,H,'concrete'); b.box(0,-.17,H,L,.17,H+.1,'concrete')
+        elif art=='pfeiler': b.box(0,-.12,0,L,.12,H,'plaster'); b.box(0,-.18,H,L,.18,H+.1,'trim'); b.box(0,-.16,0,L,.16,.5,'trim'); b.box(-.27,-.27,0,.27,.27,3.25,'plaster'); b.box(-.34,-.34,3.25,.34,.34,3.42,'trim'); b.box(.55,-.14,.8,L-.55,.14,H-.35,'plaster')
         elif art=='stein': b.box(0,-.12,0,L,.12,H,'plaster'); b.box(0,-.17,H,L,.17,H+.1,'trim'); b.box(0,-.17,0,L,.17,1.62,'ziegel2'); b.box(0,-.20,1.62,L,.20,1.70,'trim'); [b.box(x-.03,-.135,1.7,x+.03,.135,H,'trim') for x in(.03,L/2)]
         else:
             b.box(0,-.12,0,L,.12,H,'plaster'); b.box(0,-.17,H,L,.17,H+.08,'trim'); b.box(-.22,-.22,0,.22,.22,2.7,'plaster'); b.box(-.28,-.28,2.7,.28,.28,2.85,'trim')

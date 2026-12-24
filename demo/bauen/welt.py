@@ -3,7 +3,7 @@ import bpy,sys,os,re,json,time,numpy as np
 HD=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HD+'/../../unreal'); import export as X; from PIL import Image; from types import SimpleNamespace as NS
 ZIEL=sys.argv[1]; t0=time.time(); bpy.ops.wm.open_mainfile(filepath=HD+'/../../gasse/out/'+os.environ.get('ORT','ekbal')+'.blend'); sc=bpy.context.scene; X.SC=sc; WEB=HD+'/../web/d'
 SCH=['plaster','concrete','ziegel','ziegel2','asphalt','roof','farwall','gehweg']; GR=[8.,6.,3.8,4.,12.,6.,12.,6.8]; NUR=os.environ.get('NUR','0,4,7').split(',')
-obs=[NS(name=o.name,data=o.data,color=tuple(o.color),M=np.array(o.matrix_world)) for o in sc.objects if o.type=='MESH' and (o.name.startswith('haus_') or o.name.split('.')[0] in('gassenboden','mauern','gehweg','kabel_wimpel','kleinmuell','umgebung','pfuetzen'))]
+obs=[NS(name=o.name,data=o.data,color=tuple(o.color),M=np.array(o.matrix_world)) for o in sc.objects if o.type=='MESH' and (o.name.startswith('haus_') or o.name.split('.')[0] in('gassenboden','mauern','gehweg','kabel_wimpel','kleinmuell','umgebung','pfuetzen','bahn','strand'))]
 bod=next(o for o in obs if o.name.startswith('gassenboden')); 
 for o in obs: o.data.use_fake_user=True
 bpy.data.batch_remove(list(sc.objects)); sc.world=None; sc.render.engine='CYCLES'; sc.cycles.samples=4; sc.cycles.use_denoising=False; sc.render.use_compositing=False; sc.render.threads_mode='FIXED'; sc.render.threads=2
@@ -31,7 +31,7 @@ for o in obs:
         else: col[s]=flach(m,o.color)
     if o.name.startswith('umgebung'):
         a=me.color_attributes['c']; c=np.empty(len(me.vertices)*4,'f'); a.data.foreach_get('color',c); c=c.reshape(-1,4)[:,:3][vi]; s=lay==6; col[s]=c[s]
-        s=(lay==4)|(col.sum(1)<0); ok=~s; p,q,lay,col=p[ok],q[ok],lay[ok],col[ok]  # Unterboden macht das Spiel selbst
+        s=(col.sum(1)<0) if os.path.exists(HD+'/../../gasse/out/meer.json') else (lay==4)|(col.sum(1)<0); ok=~s; p,q,lay,col=p[ok],q[ok],lay[ok],col[ok]  # Unterboden macht das Spiel selbst
     h=int(re.sub(r'\D','',o.name.split('.')[0]) or 0) if o.name.startswith('haus_') else 0
     P.append(p);N.append(q);C.append(col);L.append(lay);O.append(np.full(len(p),(h*37)%251,'u1'))
 P,N,C,L,O=map(np.concatenate,(P,N,C,L,O)); print('Ecken',len(P),{(SCH+['flach'])[min(k,8)]:int((L==k).sum()//3) for k in np.unique(L)},round(time.time()-t0),'s',flush=True)

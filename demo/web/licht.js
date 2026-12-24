@@ -1,6 +1,6 @@
 // Gemeinsames Licht fuer alle Materialien: vorgerechnete Lichtsonden (Cycles), Bodenlicht, zwei Sonnenschatten (fest + beweglich), Dunst.
 import * as THREE from 'three';
-export const U={uL:{value:null},uLs:{value:new THREE.Vector4()},uLn:{value:new THREE.Vector3()},uB:{value:null},uBr:{value:new THREE.Vector4()},uBk:{value:3},uAO:{value:null},uAOr:{value:new THREE.Vector4(0,0,64,0)},uA:{value:null},uN:{value:null},uPb:{value:null},uGr:{value:[8,6,3.8,4,12,6,12,6.8]},uT:{value:0},uEnv:{value:.55},uPx:{value:.001},uNa:{value:0},uGl:{value:0},uDu:{value:new THREE.Color().setRGB(.8,.77,.7)}};
+export const U={uL:{value:null},uLs:{value:new THREE.Vector4()},uLn:{value:new THREE.Vector3()},uSch:{value:0},uB:{value:null},uBr:{value:new THREE.Vector4()},uBk:{value:3},uAO:{value:null},uAOr:{value:new THREE.Vector4(0,0,64,0)},uA:{value:null},uN:{value:null},uPb:{value:null},uGr:{value:[8,6,3.8,4,12,6,12,6.8]},uT:{value:0},uEnv:{value:.55},uPx:{value:.001},uNa:{value:0},uGl:{value:0},uDu:{value:new THREE.Color().setRGB(.8,.77,.7)}};
 const alt=THREE.ShaderChunk.lights_fragment_begin,i0=alt.indexOf('#if ( NUM_DIR_LIGHTS > 0 )'),i1=alt.indexOf('#if ( NUM_RECT_AREA_LIGHTS > 0 )');
 THREE.ShaderChunk.lights_fragment_begin=alt.slice(0,i0)+`
 #if ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )
@@ -13,9 +13,9 @@ THREE.ShaderChunk.lights_fragment_begin=alt.slice(0,i0)+`
 #endif
 `+alt.slice(i1);
 const PARS=`
-uniform highp sampler3D uL; uniform vec4 uLs; uniform vec3 uLn; uniform sampler2D uB; uniform vec4 uBr; uniform float uBk; uniform sampler2D uAO; uniform vec4 uAOr; uniform float uT; uniform float uEnv; uniform float uNa,uGl; uniform vec3 uDu;
+uniform highp sampler3D uL; uniform float uSch; uniform vec4 uLs; uniform vec3 uLn; uniform sampler2D uB; uniform vec4 uBr; uniform float uBk; uniform sampler2D uAO; uniform vec4 uAOr; uniform float uT; uniform float uEnv; uniform float uNa,uGl; uniform vec3 uDu;
 varying vec3 vWP; varying vec3 vWN; float gAO=1.; float gBoden=0.; vec3 gN=vec3(0.,0.,1.);
-vec3 sonde(vec3 p,vec3 n){ float k=min(log(max(p.z-.3,0.)/4.+1.)/.2375,uLn.z-1.); vec2 uv=((p.xy-uLs.xy)/uLs.z+.5)/uLn.xy; vec3 q=n*n; float d=6.*uLn.z; k+=.5;
+vec3 sonde(vec3 p,vec3 n){ float k=min(log(max(p.z-.3,0.)/4.+1.)/.2375,uLn.z-1.); vec2 uv=((vec2(p.x+uSch*p.y,p.y)-uLs.xy)/uLs.z+.5)/uLn.xy; vec3 q=n*n; float d=6.*uLn.z; k+=.5;
  return q.x*texture(uL,vec3(uv,((n.x>0.?0.:1.)*uLn.z+k)/d)).rgb+q.y*texture(uL,vec3(uv,((n.y>0.?2.:3.)*uLn.z+k)/d)).rgb+q.z*texture(uL,vec3(uv,((n.z>0.?4.:5.)*uLn.z+k)/d)).rgb; }
 float h21(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
 float rau(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+1.),f.x),f.y); }
@@ -25,7 +25,7 @@ vec3 lin(vec3 c){ return pow(c,vec3(2.2)); }
 const INDIREKT=`
 #if defined( RE_IndirectDiffuse )
  { vec3 n=normalize((vec4(geometryNormal,0.)*viewMatrix).xyz); vec3 li=sonde(vWP+n*.9,n);
-  if(gBoden>0.){ vec2 q=(vWP.xy-uBr.xy)/uBr.zw; if(q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.){ vec3 b=texture2D(uB,q).rgb; li=mix(li,b*b*uBk,gBoden); } }
+  if(gBoden>0.){ vec2 q=(vec2(vWP.x+uSch*vWP.y,vWP.y)-uBr.xy)/uBr.zw; if(q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.){ vec3 b=texture2D(uB,q).rgb; li=mix(li,b*b*uBk,gBoden); } }
   vec2 a=(vWP.xy-uAOr.xy)/uAOr.z+.5; if(a.x>0.&&a.x<1.&&a.y>0.&&a.y<1.) li*=mix(1.,texture2D(uAO,a).r,clamp(1.-(vWP.z-.12)*1.6,0.,1.)*clamp(n.z*2.+.4,0.,1.));
   iblIrradiance+=li*gAO*PI; }
 #endif

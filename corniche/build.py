@@ -184,4 +184,4 @@ def main():
     su=bpy.data.lights.new('sonne','SUN'); su.energy=5.2; su.color=(1,.83,.62); su.angle=math.radians(.6); so=bpy.data.objects.new('sonne',su); sc.collection.objects.link(so); el=math.radians(19); so.rotation_euler=Vector((-math.cos(AZ)*math.cos(el),-math.sin(AZ)*math.cos(el),-math.sin(el))).to_track_quat('-Z','Y').to_euler()
     sc.render.engine='CYCLES'; c=sc.cycles; c.device='CPU'; c.samples=48; c.use_denoising=True; c.max_bounces=6; c.transparent_max_bounces=12; c.sample_clamp_indirect=4; c.caustics_reflective=c.caustics_refractive=False; sc.render.use_persistent_data=True; sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - Medium High Contrast'
     os.makedirs(H+'/out',exist_ok=True); bpy.ops.wm.save_as_mainfile(filepath=H+'/out/corniche.blend',compress=True); print('fertig',round(time.time()-t0))
-main()
+if __name__=='__main__': main()

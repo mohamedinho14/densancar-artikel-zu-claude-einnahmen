@@ -21,7 +21,15 @@ three.js (MIT), n8ao (CC0), MakeHuman (CC0), Poly Haven (CC0), Kartendaten © Op
 
 ## Geschichte und Kantenglättung
 
-- `web/auftrag.js`: zwei Kapitel mit zwölf Missionen (Gespräche, Fahrgäste, Einsammeln, Liefern, Rennen, Beschatten, Verfolgen, Flucht vor der Polizei), Wegsuche und Speichern im Browser
+- `web/auftrag.js`: drei Kapitel mit sechzehn Missionen (Gespräche, Fahrgäste, Einsammeln, Liefern, Rennen, Beschatten, Verfolgen, Flucht vor der Polizei), Wegsuche und Speichern im Browser
 - `web/story_texte.js`: alle Texte dazu auf Arabisch, Englisch und Deutsch
 - `web/taa.js`: zeitliche Kantenglättung
 - Mittagshimmel (`corniche/tex/ph/himmel_mittag_2k.hdr`): aus „Kloofendal 48d Partly Cloudy“ von Poly Haven (CC0) abgeleitet
+
+## Meer, Straßenbahn, Nacht
+
+- `gasse/achse_meer.py`, `gasse/meer.py`: Verlängerung der Straße über die Ramleh-Straßenbahn bis zur Corniche. Verlauf, Gleise und Fahrbahnen stammen aus den Kartendaten, Bahn, Haltestelle, Promenade und Saftbude sind selbst modelliert.
+- `web/meer.js`: Wasser mit Wellen und Schaum, fahrende Straßenbahn mit Glocke, Verkehr auf der Corniche, Möwen
+- `web/nacht.js` und `MODUS=nacht demo/bauen/licht.py …`: eigenes vorgerechnetes Nachtlicht mit Laternen und Läden (Taste N)
+- `web/radio.js`, `web/voegel.js`: im Browser erzeugte Musik und Tauben
+- `licht.py` legt das Lichtgitter schräg entlang der Straße, `packen.py` übernimmt die Werte aus `gitter.json`

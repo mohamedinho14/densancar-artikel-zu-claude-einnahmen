@@ -20,7 +20,7 @@ def netz(B,P,N,C,U=None,X=None,sk=None):
 w=np.load(Z+'/welt.npz'); P,N,C,L,O=(w[k].copy() for k in 'PNCLO')
 # duenne dunkle Draehte in der Luft bekommen Schicht 248 (werden in der Ferne verbreitert)
 _t=P.reshape(-1,3,3); _k=np.stack([np.linalg.norm(_t[:,i]-_t[:,(i+1)%3],axis=1) for i in range(3)],1); _d=(_k.min(1)<.05)&(_t[:,:,2].min(1)>2.6)&(L.reshape(-1,3)[:,0]==250)&(C.reshape(-1,3,3).max((1,2))<.06); L[np.repeat(_d,3)]=248; print('Draehte',_d.sum())
-ce=P.reshape(-1,3,3).mean(1); fern=np.abs(ce).max(1)>135; key=np.where(fern,-1,(np.floor((ce[:,0]+200)/36)*1000+np.floor((ce[:,1]+200)/36))).astype(int); B=Bin('welt'); META['welt']=[]
+ce=P.reshape(-1,3,3).mean(1); ye=max(p[1] for p in json.load(open(Z+'/wege.json'))['rand']); fern=(ce[:,1]<-135)|(ce[:,1]>ye+25)|(np.abs(ce[:,0]+.692*ce[:,1])>130); key=np.where(fern,-1,(np.floor((ce[:,0]+200)/36)*1000+np.floor((ce[:,1]+200)/36))).astype(int); B=Bin('welt'); META['welt']=[]
 col=np.c_[u8(srgb(C)),L]; nn=np.c_[n8(N),(O//2).astype('i1')]
 for k in np.unique(key): s=np.repeat(key==k,3); META['welt'].append(netz(B,P[s],nn[s],col[s]))
 print('Welt',len(P)//3,'Dreiecke',len(META['welt']),'Felder'); B.zu()
@@ -67,6 +67,7 @@ for n,l in A.items():
     a=np.array(l,'f').reshape(-1,15); a[:,12:15]=srgb(a[:,12:15]); META['orte'][n]=B.add(a)
 B.zu()
 # --- Lichtsonden: 6 Richtungen, tote Sonden (in Haeusern) aus den Nachbarn fuellen
+GI=json.load(open(Z+'/gitter.json')); META['scher']=GI['scher']
 def sonden(x_):
     s=(np.load(Z+f'/sonden{x_}_INDIRECT.npy').astype('f')+np.load(Z+f'/sonden{x_}_DIRECT.npy')); lum=s.sum((3,4)); tot=(lum<(.0025 if x_ else .05)); print('Sonden',s.shape,'tot',tot.mean().round(3),'Mittel',s[~tot].mean((0,)).round(3).tolist())
     v=np.where(tot[...,None,None],0,s); g=(~tot).astype('f')
@@ -75,24 +76,31 @@ def sonden(x_):
     # leicht glaetten gegen Rauschen
     v=np.stack([np.stack([ND.gaussian_filter(v[...,a,b],(.45,.45,.3)) for b in range(3)],-1) for a in range(6)],-2); nx,ny,nz=v.shape[:3]; t=np.ones((6*nz,ny,nx,4),'f2'); 
     for a in range(6): t[a*nz:(a+1)*nz,:,:,:3]=v[:,:,:,a].transpose(2,1,0,3)
-    B=Bin('licht'+x_); META['licht'+x_]=dict(d=B.add(t),n=[nx,ny,nz],x0=-88,y0=-108,schritt=2.); B.zu()
+    B=Bin('licht'+x_); META['licht'+x_]=dict(d=B.add(t),n=[nx,ny,nz],x0=GI['x0'],y0=GI['y0'],schritt=2.); B.zu()
 sonden('')
 if os.path.exists(Z+'/sonden_n_DIRECT.npy'): sonden('_n'); META['lampen']=[[round(q,3) for q in l] for l in json.load(open(Z+'/lampen.json'))]
 # --- Bodenlicht
 for x_,mx_ in(('',3.),('_n',2.)):
     if not os.path.exists(Z+f'/boden{x_}_DIRECT.npy'): continue
-    b=np.load(Z+f'/boden{x_}_INDIRECT.npy').astype('f')+np.load(Z+f'/boden{x_}_DIRECT.npy'); m=b.sum(2)<(.0004 if x_ else .004); w_=ND.gaussian_filter((~m).astype('f'),1.3); b=np.stack([ND.gaussian_filter(np.where(m,0,b[...,i]),1.3)/np.maximum(w_,.05) for i in range(3)],2); print('Boden',b.mean((0,1)),np.percentile(b,99.5)); Image.fromarray(u8(np.sqrt(b/mx_))[::-1]).save(WEB+f'/boden{x_}.jpg',quality=93); META['boden'+x_]=[-70,-105,140,230,mx_]
+    b=np.load(Z+f'/boden{x_}_INDIRECT.npy').astype('f')+np.load(Z+f'/boden{x_}_DIRECT.npy'); m=b.sum(2)<(.0004 if x_ else .004); g_=lambda sg:(lambda w_:(np.stack([ND.gaussian_filter(np.where(m,0,b[...,i]),sg)/np.maximum(w_,.02) for i in range(3)],2),w_[...,None]))(ND.gaussian_filter((~m).astype('f'),sg)); f_,w_=g_(4.5 if x_ else 1.3); f2,w2=g_(16.); t_=np.clip(w_*2-.4,0,1); b=f_*t_+f2*(1-t_); print('Boden',b.mean((0,1)),np.percentile(b,99.5)); Image.fromarray(u8(np.sqrt(b/mx_))[::-1]).save(WEB+f'/boden{x_}.jpg',quality=93); META['boden'+x_]=[*GI['boden'],mx_]
 # --- Karte: Abstand zu Waenden, Gehwegkante, Wege
 H=json.load(open(Z+'/wege.json')); x0,y0,x1,y1=H['frei']; r=.25; W_,H_=int((x1-x0)/r),int((y1-y0)/r); im=Image.new('L',(W_,H_),0); d=ImageDraw.Draw(im); q=lambda p:[((x-x0)/r,(y-y0)/r) for x,y in p]
 for p in H['haus']: d.polygon(q(p),fill=1)
 for n,l in A.items():
-    k=.22 if n.startswith(('BAUM','MAST')) else 1.1 if n=='FALAFEL' else .5 if n=='TEETISCH' else 1. if n in('EK_FEIGEN','EK_MUETZEN') else .15 if n in('EK_TAFEL','EK_HALT') else 0
+    k=.22 if n.startswith(('BAUM','MAST','EK_LAMPE')) else .55 if n=='EK_BANK' else 1.1 if n=='FALAFEL' else .5 if n=='TEETISCH' else 1. if n in('EK_FEIGEN','EK_MUETZEN') else .15 if n in('EK_TAFEL','EK_HALT') else 0
     if k:
         for i in l: x,y=(i[3]-x0)/r,(i[7]-y0)/r; d.ellipse((x-k/r,y-k/r,x+k/r,y+k/r),fill=1)
 for p in H.get('mauern',[]): d.line(q(p),fill=1,width=2)
+if 'ufer' in H: # Ufermauer, Bahnsteige, Saftbude; ausserhalb des Baufelds ist Schluss
+    d.line(q(H['ufer']),fill=1,width=4)
+    def kasten(x,y,a,l,b): c_,s_=math.cos(a),math.sin(a); d.polygon(q([(x+u*c_-v*s_,y+u*s_+v*c_) for u,v in((-l,-b),(l,-b),(l,b),(-l,b))]),fill=1)
+    for x,y,a in H['station']: kasten(x,y,a,17,1.35)
+    kasten(*H['bude'][:2],H['bude'][2]+math.pi/2,2.9,1.8)
+    r_=Image.new('L',(W_,H_),1); ImageDraw.Draw(r_).polygon(q(H['rand']),fill=0); im=Image.fromarray(np.maximum(np.array(im),np.array(r_))); d=ImageDraw.Draw(im)
+    META['meer']={k:[[round(float(v),2) for v in p] for p in H[k]] for k in('ufer','strand','station')}|{k:[[[round(float(v),2) for v in p] for p in l] for l in H[k]] for k in('gleise','corniche')}|dict(kreuz=[round(v,2) for v in H['kreuz']],bude=[round(v,2) for v in H['bude']]); META['rand']=[[round(v,1) for v in p] for p in H['rand']]; META['s0']=round(H['B0']-461,2)
 fest=np.array(im)>0; dist=np.where(fest,-ND.distance_transform_edt(fest),ND.distance_transform_edt(~fest))*r; ge=Image.new('L',(W_,H_),0); d=ImageDraw.Draw(ge); w=np.load(Z+'/welt.npz'); s=w['L'].reshape(-1,3)[:,0]==7
 for t_ in w['P'].reshape(-1,3,3)[s]: d.polygon(q(t_[:,:2]),fill=1)
-B=Bin('karte'); META['karte']=dict(x0=x0,y0=y0,r=r,w=W_,h=H_,ab=B.add(u8((dist+1)/8.)),geh=B.add(np.array(ge).astype('u1'))); B.zu(); META['wege']=[[[round(v,2) for v in p] for p in w_] for w_ in H['wege']]; META['haus']=[[[round(v,1) for v in p] for p in w_] for w_ in H['haus']]
+B=Bin('karte'); META['karte']=dict(x0=x0,y0=y0,r=r,w=W_,h=H_,ab=B.add(u8((dist+1)/8.)),geh=B.add(np.array(ge).astype('u1'))); B.zu(); META['wege']=[[[round(v,2) for v in p] for p in w_] for w_ in H['wege']+H.get('quer',[])]; META['haus']=[[[round(v,1) for v in p] for p in w_] for w_ in H['haus']]
 # --- Figuren
 for f in sorted(glob.glob(Z+'/fig_*.npz')):
     n=os.path.basename(f)[4:-4]; d=np.load(f); B=Bin('fig_'+n); P=d['P'].reshape(-1,3).astype('f').copy(); N_=d['N'].reshape(-1,3); M_=d['M'].reshape(-1)
