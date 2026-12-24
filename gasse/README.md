@@ -55,3 +55,12 @@ Neu holen: `python tools/umrisse.py`.
 - Dunst nach Entfernung, Überstrahlung, Tiefenschärfe, leichtes Bildkorn
 
 Diese Schicht gilt für die Blender-Bilder. Für Unreal ist sie noch nicht neu exportiert und geprüft.
+
+## Echte Häuser nach Foto (`akkad.py`)
+
+`python akkad.py` baut zwei Häuser der Abbas-El-Akkad-Straße (شارع عباس محمود العقاد) nach, `python bild.py foto04,foto03 1000 750 14 akkad` macht Bilder aus derselben Kameraposition wie auf den Fotos.
+
+- Vorlage: „Abbas Mahmoud El-Akad Street 03“ und „04“, Marsupium, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Abbas_Mahmoud_El-Akad_Street_04.jpg), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Nachgebaut als 3D-Modell, die Fotos selbst sind nicht im Spiel.
+- Allgemeine Namen stehen wie im Original auf den Schildern. Logos, Marken und Namen von Privatpersonen sind nicht übernommen.
+- Maße sind aus den Fotos geschätzt.
+- Schriften Aref Ruqaa und Amiri: SIL Open Font License, Texte in `../corniche/fonts`.

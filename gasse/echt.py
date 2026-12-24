@@ -12,11 +12,11 @@ def ab(s,f,a,b): return s.n('ShaderNodeMath',{0:s.math('DIVIDE',s.math('SUBTRACT
 def kante(s,r=.012): return s.n('ShaderNodeBevel',{'Radius':r},samples=3).outputs[0]
 def abrieb(s,bv):
     g=s.n('ShaderNodeNewGeometry').outputs['Normal']; d=s.n('ShaderNodeVectorMath',{0:bv,1:g},operation='DOT_PRODUCT').outputs[1]; return ab(s,d,.995,.9)
-def schmutz(s,c,g,st=.6):
+def schmutz(s,c,g,st=.6,unten=.85):
     z=s.n('ShaderNodeSeparateXYZ',{0:g}).outputs[2]
     f=s.noise(s.map(g,(3.2,3.2,.11)),1.,7,.68); c=s.mix(s.math('MULTIPLY',s.ramp(f,.5,.78),.55*st),c,h('#5e5346'))
     f=s.noise(s.map(g,(9,9,.2)),1.,5,.6); c=s.mix(s.math('MULTIPLY',s.ramp(f,.58,.74),.35*st),c,h('#2f2921'))
-    lo=s.math('MAXIMUM',s.math('SUBTRACT',1,s.math('DIVIDE',z,1.5)),0); lo=s.math('MULTIPLY',lo,s.math('ADD',.35,s.noise(g,3.1,7,.7))); c=s.mix(s.math('MINIMUM',lo,.85),c,h('#8a7a64'))
+    lo=s.math('MAXIMUM',s.math('SUBTRACT',1,s.math('DIVIDE',z,1.5)),0); lo=s.math('MULTIPLY',lo,s.math('ADD',.35,s.noise(g,3.1,7,.7))); c=s.mix(s.math('MINIMUM',lo,unten),c,h('#8a7a64'))
     ao=s.n('ShaderNodeAmbientOcclusion',{'Distance':.3},samples=3).outputs[1]; return s.mix(s.math('MULTIPLY',ab(s,ao,.8,.25),.55*st),c,h('#2e261e'))
 def putz(name,k=1.,bruch=1.,dirt=1.):
     s=N(name); g=s.geo(); c0=s.n('ShaderNodeObjectInfo').outputs['Color']; t='yellow_plaster'
