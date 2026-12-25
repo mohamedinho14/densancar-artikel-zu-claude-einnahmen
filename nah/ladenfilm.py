@@ -4,8 +4,8 @@ from basis import *
 import time, innen, schuhladen as sl
 from video import misch, weich, linear, FPS
 N=288
-WEG=[(0,(1.0,5.3,1.64)),(3.,(.2,4.5,1.64)),(5.3,(-1.7,2.6,1.64)),(6.8,(-2.72,.85,1.66)),(8.,(-2.74,-.55,1.77)),(9.4,(-2.62,-1.30,1.77)),(12.,(-2.80,-1.72,1.77))]
-BLICK=[(0,(-2.5,0,1.95)),(3.,(-2.6,0,1.75)),(5.3,(-2.85,-1.2,1.6)),(6.8,(-2.95,-3.5,1.55)),(8.,(-3.5,-3.6,1.55)),(9.2,(-4.75,-2.7,1.45)),(10.4,(-3.70,-3.7,1.62)),(12.,(-3.74,-3.7,1.62))]
+WEG=[(0,(-.9,5.5,1.64)),(3.,(-1.3,4.6,1.64)),(5.3,(-2.2,2.6,1.64)),(6.8,(-2.72,.85,1.66)),(8.,(-2.74,-.55,1.77)),(9.4,(-2.62,-1.30,1.77)),(12.,(-2.80,-1.72,1.77))]
+BLICK=[(0,(-3.3,0,1.95)),(3.,(-3.0,0,1.75)),(5.3,(-2.85,-1.2,1.6)),(6.8,(-2.95,-3.5,1.55)),(8.,(-3.5,-3.6,1.55)),(9.2,(-4.75,-2.7,1.45)),(10.4,(-3.70,-3.7,1.62)),(12.,(-3.74,-3.7,1.62))]
 def zw(t,a,b): return weich(max(0,min(1,(t-a)/(b-a))))
 def stand(t):
     """-> Hub des Rollladens, Tuerwinkel, Licht 0..1, Gruss 0..1, Belichtung"""
@@ -16,10 +16,10 @@ def main():
     bpy.ops.wm.open_mainfile(filepath=HG+'/out/neutral.blend'); s=bpy.context.scene; weg=[]
     for o in s.objects:
         if o.type not in('MESH','CURVE'): continue
-        e=[o.matrix_world@Vector(q) for q in o.bound_box]; x0,x1=min(v.x for v in e),max(v.x for v in e); y0,y1=min(v.y for v in e),max(v.y for v in e)
-        if o.name.startswith('au_') and x1>-5.6 and x0<2.6 and y1>1. and y0<6.5: weg.append(o); print('Auto weg',o.name,round(x0,1),round(x1,1)) # Platz vor dem Laden
+        e=[o.matrix_world@Vector(q) for q in o.bound_box]; x0,x1=min(v.x for v in e),max(v.x for v in e)
+        if o.name.startswith('ap_weiss_1_'): weg.append(o) # Platz vor dem Laden: hier laeuft die Kamera durch
         elif x0>40: weg.append(o)
-    bpy.data.batch_remove(weg); cam=kamera(WEG[0][1],BLICK[0][1],21.); r=s.render; r.use_persistent_data=True; r.use_motion_blur=False
+    assert any(o.name.startswith('ap_weiss_1_') for o in weg); bpy.data.batch_remove(weg); cam=kamera(WEG[0][1],BLICK[0][1],21.); r=s.render; r.use_persistent_data=True; r.use_motion_blur=False
     leu=bpy.data.materials['in_leuchte'].node_tree.nodes; em=next(n for n in leu if n.type=='BSDF_PRINCIPLED').inputs['Emission Strength']; L=[(o.data,o.data.energy) for o in s.objects if o.name.startswith('in_licht')]
     for f in range(N+1):
         t=min(f/FPS,N/FPS-.001); v=misch(WEG,t); g=t*1.75*math.tau; tempo=1 if t<9 else max(0,1-(t-9)/1.); v+=Vector((0,.010*math.sin(g/2),.014*math.sin(g)))*tempo; z=misch(BLICK,t); cam.rotation_mode='QUATERNION'; cam.location=v; cam.rotation_quaternion=(z-v).to_track_quat('-Z','Y'); cam.keyframe_insert('location',frame=f); cam.keyframe_insert('rotation_quaternion',frame=f)
