@@ -255,7 +255,7 @@ def schildbild(ziel,art,ziffern,buchst):
     from PIL import Image,ImageDraw,ImageFont,ImageFilter
     os.makedirs(os.path.dirname(ziel),exist_ok=True); B,H=1400,680; im=Image.new('RGB',(B,H),'#eeeeea'); d=ImageDraw.Draw(im); band={'privat':'#5fa8dc','taxi':'#f07a1c'}[art]; F=lambda n,g:ImageFont.truetype(f'{HG}/../corniche/fonts/{n}',g)
     d.rectangle((0,0,B,205),fill=band); d.text((300,100),'EGYPT',font=F('LalezarLat.ttf',150),fill='#16181c',anchor='mm'); d.text((B-240,86),'مصر',font=F('Cairo.ttf',170),fill='#16181c',anchor='mm',direction='rtl',stroke_width=4,stroke_fill='#16181c')
-    for t,x,rt in((ziffern,360,'ltr'),(buchst,1040,'rtl')): d.text((x,430),t,font=F('Cairo.ttf',300),fill='#16181c',anchor='mm',direction=rt,stroke_width=8,stroke_fill='#16181c')
+    for t,x,rt in((ziffern,360,'ltr'),(buchst,1040,'rtl')): d.text((x,440),t,font=F('Cairo.ttf',222),fill='#16181c',anchor='mm',direction=rt,stroke_width=6,stroke_fill='#16181c')
     d.line((700,235,700,H-40),fill='#16181c',width=10); d.rounded_rectangle((8,8,B-9,H-9),46,outline='#16181c',width=14); a=np.array(im.filter(ImageFilter.GaussianBlur(1.2))).astype(float); r=np.random.default_rng(len(ziffern)+ord(buchst[0])); k=np.zeros((H,B))
     for g in(4,9,30,80): k+=np.array(Image.fromarray((r.random((g//2+2,g+2))*255).astype('uint8')).resize((B,H),Image.BICUBIC)).astype(float)/255
     k=np.clip((k/4-.38)*1.5,0,.55)[...,None]; a=a*(1-k)+np.array([150,135,110])*k; Image.fromarray(a.astype('uint8')).save(ziel)
