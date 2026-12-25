@@ -2,7 +2,7 @@
 Dach schwarz, Chromstossstangen, breite rote Rueckleuchten. Bauweise wie autos_park, vorn -x, z=0 Fahrbahn. Kennzeichen erfunden, keine Marke."""
 from autos_park import *
 from autos_park import smin,feld,fertig,stelle,raeder,radkasten,unterbau,sitze,lenkrad,spiegel,wischer,griff,schild,kennzeichen,innenhaut
-from autos_nah import smax,sst
+from autos_nah import smax,sst,GELB
 class D_:
     VR,HR,RA,ZC=-1.375,1.050,.330,.288
     D=Pch([.1,.2,.30,.42,.60,.735,.765,.86,.93,1.2],[.085,.045,.022,.008,0,.003,.012,.022,.040,.12])
@@ -20,7 +20,7 @@ class D_:
 def werkstoffe_taxi():
     werkstoffe_park()
     if 'tx_gelb' in bpy.data.materials: return
-    lack('tx_gelb','#f0a400',staub=.10,unten=.45,rost=.3,c3=None); lack('tx_schwarz','#08080a',staub=.07,unten=.32,rost=.2,ton='#8f8772'); stoff('tx_chrom','#c4c7ca',.14,1.,staub=.16,unten=.3); linse('tx_rot','#c8121a',.2,'#a00a10'); linse('tx_orange','#f0791a',.3,'#d8600c'); stoff('tx_sitz','#3b2a22',.6,staub=.15,unten=0.); stoff('tx_fell','#7c1d1f',.95,staub=.1,unten=0.,korn=260.,Sheen_Weight=.6)
+    lack('tx_gelb',GELB,staub=.10,unten=.45,rost=.3,c3=None); lack('tx_schwarz','#08080a',staub=.07,unten=.32,rost=.2,ton='#8f8772'); stoff('tx_chrom','#c4c7ca',.14,1.,staub=.16,unten=.3); linse('tx_rot','#c8121a',.2,'#a00a10'); linse('tx_orange','#f0791a',.3,'#d8600c'); stoff('tx_sitz','#3b2a22',.6,staub=.15,unten=0.); stoff('tx_fell','#7c1d1f',.95,staub=.1,unten=0.,korn=260.,Sheen_Weight=.6)
 def nummer():
     from autos_nah import schildbild,schildstoff
     p=f'{HG}/tex/au_schild/taxi1.png'

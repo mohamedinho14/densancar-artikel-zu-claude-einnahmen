@@ -63,7 +63,7 @@ def mauer():
     x=-14.2
     while x<X1-1: b.box(x-.02,YM+.09,HM-.02,x+.02,YM+.12,HM+R.uniform(.06,.17),'os_rost') if R.random()<.8 else b.tube([(x,YM+.1,HM),(x+.02,YM+.05,HM+.15),(x+.1,YM-.03,HM+.17)],.009,'os_rost',6); x+=R.uniform(1.2,2.1)
     for x in(-5.4,-7.0,-2.9,1.3,2.9,6.9,11.3,15.9,20.9,23.1,24.9,27.1,29.0,30.8,32.9,36.2):
-        O=b.M; b.M=Matrix.Translation((x,YM+.12,HM+.0))@Matrix.Rotation(R.uniform(-.3,.3),4,'Z')@Matrix.Rotation(R.uniform(-.06,.06),4,'X'); a=.13
+        O=b.M; b.M=Matrix.Translation((x,YM+.12,HM+.0))@Matrix.Rotation(R.uniform(-.3,.3),4,'Z')@Matrix.Rotation(R.uniform(-.06,.06),4,'X')@Matrix.Scale(.72,4); a=.13
         b.box(-.05,-.05,0,.05,.05,.06,'os_schwarz'); [b.box(u*a-.012,v*a-.012,.05,u*a+.012,v*a+.012,.24,'os_schwarz') for u in(-1,1) for v in(-1,1)]; b.box(-.1,-.1,.06,.1,.1,.2,'os_schwarz'); b.box(-.2,-.2,.24,.2,.2,.26,'os_schwarz'); b.add([(-.2,-.2,.26),(.2,-.2,.26),(.2,.2,.26),(-.2,.2,.26),(0,0,.36)],[(0,1,4),(1,2,4),(2,3,4),(3,0,4)],'os_schwarz'); b.M=O
     stell(b,'os_eisen',.003)
 def tafeln():
