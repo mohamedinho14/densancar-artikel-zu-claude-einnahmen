@@ -10,7 +10,7 @@ def zw(t,a,b): return weich(max(0,min(1,(t-a)/(b-a))))
 def stand(t):
     """-> Hub des Rollladens, Tuerwinkel, Licht 0..1, Gruss 0..1, Belichtung"""
     hub=2.36*zw(t,.9,4.2); tuer=-1.50*zw(t,4.6,6.2); an=0. if t<2.3 else .5 if t<2.42 else .05 if t<2.55 else .8 if t<2.67 else .3 if t<2.75 else 1.
-    g=zw(t,9.7,10.6); g*=1-.10*(.5-.5*math.cos((t-10.6)*math.tau*1.3)) if t>10.6 else 1; return hub,tuer,an,g,.1+.45*zw(t,5.4,8.2)
+    g=zw(t,9.7,10.6); g*=1-.10*(.5-.5*math.cos((t-10.6)*math.tau*1.3)) if t>10.6 else 1; return hub,tuer,an,g,.1+.25*zw(t,5.4,8.2)
 def main():
     a=sys.argv; o_,b,hh,p,k=a[1],*map(int,a[2:6]); schritt=int(a[6]) if len(a)>6 else 1; einzeln=[int(x) for x in a[7].split(',')] if len(a)>7 else None; Z=f'{HG}/out/{o_}'; os.makedirs(Z,exist_ok=True)
     bpy.ops.wm.open_mainfile(filepath=HG+'/out/neutral.blend'); s=bpy.context.scene; weg=[]
