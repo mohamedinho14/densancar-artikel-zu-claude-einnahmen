@@ -63,17 +63,33 @@ def bauen():
     for k in range(7): z=3.36+.03*k+R.uniform(-.02,.02); b.tube([(-18+.77*i,.07+.012*k+R.uniform(0,.03),z-.10*abs(math.sin(i*1.1+k*.7))) for i in range(11)],R.choice((.006,.009,.013)),'re_kabel',6)
     [b.tube([(-13.9+.3*math.cos(i*.7)*(.6+.05*k),.1+.02*k,2.95+.17*math.sin(i*.7)+.02*k) for i in range(10)],.008,'re_kabel',6) for k in range(4)]
     # gruen verkleideter Laden am Nachbarhaus, Papierlaterne, dunkle Tafel mit Flammen
-    for x_ in(-20.9,-23.9): b.box(x_-.2,-.1,0,x_+.2,.35,3.4,'re_gruen')
-    b.box(-24.1,-.1,2.75,-20.7,.5,3.5,'re_gruen')
+    farbe('re_laden','#0c5a30',.38,schmutz=.75); farbe('re_ladenw','#d9dcd6',.4,schmutz=.35)
+    for x_ in(-20.9,-23.9): # Pfeiler aus einzelnen Blechtafeln mit Fugen, Sockel und Kante
+        for z0,z1 in((.32,1.22),(1.235,2.05),(2.065,2.74)): b.box(x_-.2,-.1,z0,x_+.2,.12,z1,'re_laden')
+        b.box(x_-.195,-.1,.3,x_+.195,.113,2.75,'re_schwarz'); b.box(x_-.21,-.1,0,x_+.21,.135,.31,'re_beton'); b.box(x_-.205,.0,.32,x_-.185,.128,2.74,'re_rahmen')
+    for k in range(4): b.box(-24.1+.85*k+.005,-.1,2.76,-23.25+.85*k-.005,.2,3.44,'re_laden')
+    b.box(-24.12,-.1,3.44,-20.68,.23,3.5,'re_rahmen'); b.box(-24.12,-.1,2.72,-20.68,.23,2.76,'re_rahmen'); b.box(-24.09,-.1,2.76,-20.71,.19,3.44,'re_schwarz')
+    b.box(-23.7,-.95,0,-21.1,-.9,2.72,'re_innen'); b.box(-23.7,-.9,-.02,-21.1,.05,.06,'re_beton') # zurueckgesetzter Eingang: Glastuer und Fenster
+    for x0,x1 in((-23.68,-22.5),(-22.48,-21.8),(-21.78,-21.12)):
+        for u,v,w,q in((x0,.06,x0+.05,2.7),(x1-.05,.06,x1,2.7),(x0,2.63,x1,2.7),(x0,.06,x1,.16)): b.box(u,-.3,v,w,-.24,q,'re_rahmen')
+        b.quad((x0,-.27,.1),(x1,-.27,.1),(x1,-.27,2.7),(x0,-.27,2.7),'re_glas')
+    for z in(.5,.95,1.4,1.85): b.box(-23.6,-.8,z,-22.55,-.5,z+.02,'re_ladenw'); [b.box(-23.55+.11*k,-.72,z+.02,-23.47+.11*k,-.62,z+.02+R.uniform(.09,.24),R.choice(('re_ladenw','re_laden','re_holz','re_rahmen'))) for k in range(9)]
+    b.box(-21.95,-.23,1.0,-21.92,-.19,1.3,'re_rahmen')
+    b.box(-20.78,.25,3.55,-20.62,1.0,4.6,'re_laden'); b.box(-20.79,.23,3.53,-20.61,.26,4.62,'re_rahmen'); b.box(-20.79,.99,3.53,-20.61,1.02,4.62,'re_rahmen'); b.tube([(-20.7,0,3.8),(-20.7,.27,3.8)],.02,'re_eisen',6); b.tube([(-20.7,0,4.4),(-20.7,.27,4.4)],.02,'re_eisen',6)
     farbe('re_later','#b98a52',.7,schmutz=.4); O=b.M; b.M=Matrix.Translation((-10.75,.45,2.75)); b.lathe([(0,0),(.09,.0),(.11,.05),(.1,.26),(.13,.28),(.05,.36),(.012,.42),(0,.43)],'re_later',6,smooth=False); b.tube([(0,0,.42),(0,-.1,.95)],.003,'re_kabel',5); b.M=O
     stell(b,'re_haus',.004); flammen(); tafel('re_tafel',(-11.17,.125,2.57),(-13.08,.125,2.57),(-13.08,.125,3.28),(-11.17,.125,3.28),bildmat('re_flammen',HG+'/out/flammen.png',.35))
     try: # grosser dichter Strassenbaum weiter rechts
         T=modell('island_tree_02','1k'); w=[o for o in T if not o.parent]; print('Baum',[(o.name,[round(v,1) for v in o.dimensions]) for o in T][:6])
         o=w[0]; k=6.6/max(1,max(q.dimensions.z for q in T)); r=random.Random(8)
+        import bmesh # Stamm und Krone trennen: nur ein Stamm, sonst haengen die Fuesse der Kopien in der Luft
+        def teil(m,weg,name):
+            q=m.copy(); q.name=name; e=bmesh.new(); e.from_mesh(q); bmesh.ops.delete(e,geom=[f for f in e.faces if (f.material_index==0)==weg],context='FACES'); e.to_mesh(q); e.free(); return q
+        gz=o.data; st=o.copy(); st.data=teil(gz,False,'baum_stamm'); bpy.context.scene.collection.objects.link(st); o.data=teil(gz,True,'baum_krone'); bpy.data.meshes.remove(gz)
         for i in range(7): # mehrere Kronen ineinander: dichter Gummibaum wie auf Foto 4
             q=o if i==0 else o.copy()
             if i: bpy.context.scene.collection.objects.link(q); [(lambda c:(bpy.context.scene.collection.objects.link(c),setattr(c,'parent',q)))(c.copy()) for c in o.children]
             q.location=(-27.5+(0 if i==0 else r.uniform(-1.6,1.6)),1.2+(0 if i==0 else r.uniform(-1.,1.4)),-.1+(0 if i==0 else r.uniform(.6,3.2))); q.rotation_mode='XYZ'; q.rotation_euler=(o.rotation_euler.x,o.rotation_euler.y,r.uniform(0,6.3)); q.scale=[k*(1 if i==0 else r.uniform(.85,1.1))]*3
+            if i==0: st.location,st.rotation_mode,st.rotation_euler,st.scale=q.location.copy(),'XYZ',q.rotation_euler.copy(),q.scale.copy()
     except Exception as e: print('Baum',e)
     for i,(x,z) in enumerate(((-12.05,5.9),(-16.9,9.4),(-11.2,8.5))):
         V=[o for o in modell('exterior_aircon_unit','1k') if o.type=='MESH']
@@ -81,4 +97,4 @@ def bauen():
             if k!=(i%len(V)): bpy.data.objects.remove(o); continue
             o.parent=None; o.location=(x,.32,z); o.rotation_euler=(math.pi/2 if False else o.rotation_euler[0],0,math.pi); o.name='re_klima'
 if __name__=='__main__':
-    leer(); licht(); bauen(); pbr('w','concrete_floor_worn_001',3.); b=MB(); b.box(-30,0,-.3,8,14,0,'w'); stell(b,'w'); kamera((-7.8,4.8,2.),(-15,.6,2.3),20); bild(HG+'/out/re.png',640,560,20,2)
+    leer(); licht(); bauen(); pbr('w','concrete_floor_worn_001',3.); b=MB(); b.box(-30,0,-.3,8,14,0,'w'); stell(b,'w'); kamera((-18.,4.2,1.7),(-22.6,0,2.2),22); bild(HG+'/out/re2.png',800,600,16,2)
