@@ -25,5 +25,9 @@ for i,o in enumerate(s.objects): # Ostseite seewaerts: auf Foto 4 braun-beige Ho
     if o.name.startswith('haus_') and o.type=='MESH':
         c=o.matrix_world@(sum((Vector(q) for q in o.bound_box),Vector())/8)
         if -190<c.x<-24 and 8<c.y<45: o.color=TON[i%4]
+o=s.objects['gehweg']; bpy.context.view_layer.update(); m=o.matrix_world.copy(); i_=m.inverted() # alter Gehweg darf neben dem schmaleren neuen nicht herausschauen
+for v in o.data.vertices:
+    w=m@v.co
+    if -19.5<w.x<32 and .2<w.y<4.9 and w.z<.2: w.z-=.3; v.co=i_@w
 s.render.use_compositing=False; s.use_nodes=False if hasattr(s,'use_nodes') else None
 print(len(s.objects)); bpy.ops.outliner.orphans_purge(do_recursive=True); bpy.ops.wm.save_as_mainfile(filepath=HG+'/out/umgebung.blend',compress=False)

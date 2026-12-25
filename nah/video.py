@@ -33,7 +33,7 @@ def main():
         if o.type in('MESH','CURVE') and not o.name.startswith('au_taxi_1') and min((o.matrix_world@Vector(q)).x for q in o.bound_box)>48: weg.append(o)
     bpy.data.batch_remove(weg); s.render.use_simplify=True; s.render.simplify_subdivision=6; s.render.use_overwrite=False; s.render.use_placeholder=False
     q=[time.time()]
-    def fertig(*_): print(s.frame_current,round(time.time()-q[0],1),flush=True); q[0]=time.time(); rss=int(open('/proc/self/statm').read().split()[1])*4096/1e9; (rss>6.5 and s.frame_current+schritt<N) and (print('neu',round(rss,1),flush=True),os._exit(3)) # Speicher waechst je Bild: neu starten und weitermachen
+    def fertig(*_): print(s.frame_current,round(time.time()-q[0],1),flush=True); q[0]=time.time(); rss=int(open('/proc/self/statm').read().split()[1])*4096/1e9; (rss>12 and s.frame_current+schritt<N) and (print('neu',round(rss,1),flush=True),os._exit(3)) # Speicher waechst je Bild: neu starten und weitermachen
     bpy.app.handlers.render_write.append(fertig)
     bild(f'{Z}/',b,hh,p,k,.1,True,True)
 import time
