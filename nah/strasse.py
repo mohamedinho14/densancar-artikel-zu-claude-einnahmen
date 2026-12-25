@@ -5,11 +5,11 @@ from shapely.geometry import Polygon,Point,LineString,box
 from shapely.ops import unary_union
 from shapely.prepared import prep
 from mathutils import noise
-GW=1.95; RT=-.14 # Breite des Gehwegs bis Aussenkante Bordstein, Hoehe der Fahrbahn
+GW=1.35; RT=-.14 # Breite des Gehwegs bis Aussenkante Bordstein, Hoehe der Fahrbahn
 R=random.Random(11)
 def ecke(x0,rich):
     """Gehweg vor einer Hausecke: rich=-1 Haus liegt bei x<x0, rich=1 bei x>x0; schmaler Streifen auch in der Seitenstrasse"""
-    r=1.5; s=.95; X=x0-rich*s; far=x0+rich*(10.45 if rich<0 else 22); P=[(far,0),(far,GW)]; P+=[(X+rich*r-rich*r*math.sin(a),GW-r+r*math.cos(a)) for a in [i/12*math.pi/2 for i in range(13)]]; P+=[(X,-16),(x0,-16),(x0,0)]
+    r=1.0; s=.95; X=x0-rich*s; far=x0+rich*(10.45 if rich<0 else 22); P=[(far,0),(far,GW)]; P+=[(X+rich*r-rich*r*math.sin(a),GW-r+r*math.cos(a)) for a in [i/12*math.pi/2 for i in range(13)]]; P+=[(X,-16),(x0,-16),(x0,0)]
     return Polygon(P)
 def material():
     s=N('st_pflaster'); f=textur('concrete_wall_008','2k'); uv=s.n('ShaderNodeTexCoord').outputs['UV']; a=s.n('ShaderNodeAttribute',attribute_name='ton').outputs['Color']; g=s.n('ShaderNodeTexImage',{'Vector':uv},image=bpy.data.images.load(f['diff'],check_existing=True)).outputs[0]
@@ -38,7 +38,7 @@ def senke(x,y): return .012*n2(x,y,.35)+.004*n2(x,y,2.)
 def bauen():
     material(); G=unary_union([ecke(0,-1),ecke(8,1)]); innen=prep(G.buffer(-.14)); L=.2; B_=.1; farben=['#d9c9b8','#cfbdac','#d6c4b5','#c8b8aa','#dccfbf','#c9b3a2','#bfb2a6']
     V=[];F=[];T=[];UV=[]
-    fehlt=[(R.uniform(-10,-1),R.uniform(.2,1.7)) for _ in range(3)]+[(R.uniform(9,28),R.uniform(.2,1.7)) for _ in range(6)]
+    fehlt=[(R.uniform(-10,-1),R.uniform(.2,1.15)) for _ in range(3)]+[(R.uniform(9,28),R.uniform(.2,1.15)) for _ in range(6)]
     def stein(cx,cy,w,d):
         if not innen.contains(Point(cx,cy)) or any(math.dist((cx,cy),q)<R.uniform(.08,.24) for q in fehlt): return
         t=h(R.choice(farben)); k=R.uniform(.82,1.08); t=tuple(k*v for v in t[:3])+(1,); z=senke(cx,cy)*.8+R.gauss(0,.0016); kx,ky=R.gauss(0,.006),R.gauss(0,.006); a=R.gauss(0,.008); g=.0022; u,v=R.random()*4,R.random()*4; f=.006; n0=len(V)
@@ -88,7 +88,7 @@ def kleinkram():
     # Papier, Kippen, Kiesel, Laub entlang Bord und Hauswand
     farbe('st_pap','#d8d4c8',.8,schmutz=.5); farbe('st_kippe','#c9a46a',.8,schmutz=.3); farbe('st_blatt','#6d5a34',.8,schmutz=.4); farbe('st_kies','#8f8778',.9,schmutz=.4); b=MB()
     for i in range(1500):
-        x=R.uniform(-19,30); u=R.random(); y,z=(R.uniform(.02,.12),0) if u<.25 else (GW+abs(R.gauss(0,.28))+.02,RT-.015) if u<.8 else (R.uniform(.1,1.8),.001) if u<.88 else (R.uniform(2.1,10),RT)
+        x=R.uniform(-19,30); u=R.random(); y,z=(R.uniform(.02,.12),0) if u<.25 else (GW+abs(R.gauss(0,.28))+.02,RT-.015) if u<.8 else (R.uniform(.1,1.2),.001) if u<.88 else (R.uniform(2.1,10),RT)
         if .0<x<8 and y<GW: continue
         if -20<x<-10.35 and y<3.4: continue
         O=b.M; b.M=Matrix.Translation((x,y,z+senke(x,y)+.002))@Matrix.Rotation(R.uniform(0,6.3),4,'Z'); k=R.random()
