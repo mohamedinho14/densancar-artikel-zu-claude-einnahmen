@@ -267,8 +267,8 @@ def bekleidung():
     for c,x,z,r in zip('SALE',(-1.29,-1.52,-1.86,-2.10),(1.97,1.79,1.99,1.80),(.06,-.05,.04,-.07)): wort(c,'sl_sale',bpy.data.materials['sl_papier'],.225,(x,.002,z),.003,'popx',.0002,roll=r); wort(c,'sl_sale',bpy.data.materials['sl_rosa'],.18,(x,.005,z),.003,'popx',.0002,roll=r)
     # Schriftzug (eigener Entwurf): Scheibe mit Welle, daneben schmale Buchstaben
     zm=2.86; wort(NAME_A,'sl_name_a',bpy.data.materials['sl_navy'],.21,(-2.72,.10,zm),.045,'pop',.004,sperr=.10)
-    b=MB(); b.M=Matrix.Translation((-1.98,.103,zm))@Matrix.Rotation(-math.pi/2,4,'X'); b.lathe([(.165,0),(.165,.03),(.155,.04),(.0001,.04)],'sl_senf',48); b.M=Matrix.Identity(4)
-    for q in(-.045,.03): b.tube([(-1.98-.11+.22*t,.147,zm+q+.018*math.sin(t*math.tau*1.5)) for t in(i/24 for i in range(25))],.011,'sl_paneel',8)
+    b=MB(); b.M=Matrix.Translation((-1.85,.103,zm))@Matrix.Rotation(-math.pi/2,4,'X'); b.lathe([(.165,0),(.165,.03),(.155,.04),(.0001,.04)],'sl_senf',48); b.M=Matrix.Identity(4)
+    for q in(-.045,.03): b.tube([(-1.85-.11+.22*t,.147,zm+q+.018*math.sin(t*math.tau*1.5)) for t in(i/24 for i in range(25))],.011,'sl_paneel',8)
     stell(b,'sl_name_a_scheibe',0)
 def tuer():
     b=MB(); u,o=.16,2.0; xm=(XT0+XT1)/2; hb=(XT0-XT1)/2; W='sl_holz'; fh=.36; y0=-.13
